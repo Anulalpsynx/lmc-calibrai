@@ -1,0 +1,86 @@
+{
+ "key": "d7753f65f7dbfb3850bf18f8fbf70e2925afcb50d17dfa5ecaf041f92abd95d5",
+ "stage": "filter_same",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 938,
+  "output_tokens": 161
+ },
+ "request": {
+  "stage": "filter_same",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "For each pair of task ideas, answer: is B essentially the same task as A, reworded or renamed (same behaviour, rules and interactions)? Different behaviour, rules or interactions means NOT the same.\n\nPAIR (3,8)\nA: ANSI-Stripped Confirmation Prompts: A new keyword argument strip_color=True on confirm() strips any ANSI escape codes from the rendered prompt message before printing. RULES ['Default behaviour (strip_color=False) retains existing ANSI styling behavior in confirm().', 'When strip_color=True, unstyle() is applied to the prompt text prior to output.', 'Does not affect user input parsing or return values, only the display string of the prompt.']\nB: Interactive Multi-Select Prompt: Adds a new 'multiselect' function that displays a list of choices and allows the user to toggle selections, returning a list of chosen values. RULES ['The function returns a list of selected values.', \"If 'default' is provided, it must be an iterable of values present in 'choices'.\", 'The prompt supports arrow key navigation and spacebar to toggle selection.', 'The prompt returns when the user presses Enter.', \"If 'abort' is True, the function raises Abort on Ctrl+C.\"]\n\nPAIR (0,1)\nA: Context-Aware Help Section Sorting: HelpFormatter and Command.format_options / format_arguments can reorder or prioritize help sections based on custom ordering functions or weights stored in Context.meta or context_settings. RULES ['If no custom sort order is configured in Context, the default relative ordering of help sections (Options, Arguments, Commands) is preserved exactly.', 'Custom section ordering keys/weights are specified via a new context setting or formatter registration.', 'Hidden sections or options maintain their internal relative stability.', 'Does not alter help text formatting or wrapping mechanics, only the sequence in which sections are emitted.']\nB: Help Page Footer Banner via Epilog Formatting Flag: When a new opt-in parameter or command attribute (e.g. frame_epilog=True) is set, Command.format_epilog wraps the epilog text inside a decorative box border. RULES ['Default behaviour (frame_epilog=False) leaves epilogs unbordered, preserving all existing help tests.', 'When frame_epilog=True, lines in the epilog are enclosed with ASCII border characters (e.g., top/bottom bars and side pipes).', 'Indentation and wrapping of the epilog text are preserved within the frame.', 'Empty epilogs produce no frame.']"
+   }
+  ],
+  "schema": "SameJudge",
+  "schema_def": {
+   "$defs": {
+    "SamePair": {
+     "properties": {
+      "a": {
+       "title": "A",
+       "type": "integer"
+      },
+      "b": {
+       "title": "B",
+       "type": "integer"
+      },
+      "same_task_reworded": {
+       "title": "Same Task Reworded",
+       "type": "boolean"
+      },
+      "rationale": {
+       "title": "Rationale",
+       "type": "string"
+      }
+     },
+     "required": [
+      "a",
+      "b",
+      "same_task_reworded",
+      "rationale"
+     ],
+     "title": "SamePair",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "pairs": {
+     "items": {
+      "$ref": "#/$defs/SamePair"
+     },
+     "title": "Pairs",
+     "type": "array"
+    }
+   },
+   "required": [
+    "pairs"
+   ],
+   "title": "SameJudge",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"pairs\": [\n    {\n      \"a\": 3,\n      \"b\": 8,\n      \"same_task_reworded\": false,\n      \"rationale\": \"Task A adds a strip_color option to confirmation prompts to remove ANSI escape codes, whereas Task B introduces an entirely new interactive multi-select prompt function with list selection and navigation.\"\n    },\n    {\n      \"a\": 0,\n      \"b\": 1,\n      \"same_task_reworded\": false,\n      \"rationale\": \"Task A involves reordering help sections based on custom priority rules, while Task B focuses on wrapping epilog text inside a decorative ASCII border box.\"\n    }\n  ]\n}",
+ "parsed": {
+  "pairs": [
+   {
+    "a": 3,
+    "b": 8,
+    "same_task_reworded": false,
+    "rationale": "Task A adds a strip_color option to confirmation prompts to remove ANSI escape codes, whereas Task B introduces an entirely new interactive multi-select prompt function with list selection and navigation."
+   },
+   {
+    "a": 0,
+    "b": 1,
+    "same_task_reworded": false,
+    "rationale": "Task A involves reordering help sections based on custom priority rules, while Task B focuses on wrapping epilog text inside a decorative ASCII border box."
+   }
+  ]
+ }
+}

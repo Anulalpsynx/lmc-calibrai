@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "evidence/harbor/click-get-envvar-name-cf19179/oracle-1",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "tasks/click-get-envvar-name-cf19179"
+        }
+    ]
+}

@@ -1,0 +1,33 @@
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..be6d8da 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -293,6 +293,7 @@ def confirm(
+     prompt_suffix: str = ": ",
+     show_default: bool = True,
+     err: bool = False,
++    strip_color: bool = False,
+ ) -> bool:
+     """Prompts for confirmation (yes/no question).
+ 
+@@ -308,6 +309,10 @@ def confirm(
+     :param show_default: shows or hides the default value in the prompt.
+     :param err: if set to true the file defaults to ``stderr`` instead of
+                 ``stdout``, the same as with echo.
++    :param strip_color: whether to strip ANSI styling from the prompt.
++
++    .. versionchanged:: 8.5.0
++        Added the ``strip_color`` parameter.
+ 
+     .. versionchanged:: 8.3.1
+         A space is no longer appended to the prompt.
+@@ -318,6 +323,9 @@ def confirm(
+     .. versionadded:: 4.0
+         Added the ``err`` parameter.
+     """
++    if strip_color:
++        text = unstyle(text)
++
+     prompt = _build_prompt(
+         text,
+         prompt_suffix,

@@ -1,0 +1,79 @@
+{
+ "key": "c208a66de7f311f5925faf4e464f7d4fd0e488f8dd0d7ac9e152a1ce14f21eb1",
+ "stage": "arbitrate_envvar-source-prefix-filter_0",
+ "tier": "strong",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 2022,
+  "output_tokens": 118
+ },
+ "request": {
+  "stage": "arbitrate_envvar-source-prefix-filter_0",
+  "tier": "strong",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "A reference implementation and hidden tests were written independently from the same specification.\nThese tests fail against the reference implementation: ['test_context_and_command_accept_strict_envvar_prefix'].\nFor each failing test decide who is wrong: \"implementation\" (it deviates from the specification), \"test\" (the test\nchecks something the specification does not say, or contradicts it), or \"unclear\".\n\nSPECIFICATION:\n# Environment Variable Source Prefix Filter\n\n## Context\n\nCLI developers using click often enable automatic environment variable prefix matching via auto_envvar_prefix to load configuration. However, broad prefixes can accidentally scoop up unrelated environment variables from the surrounding execution environment. This feature introduces opt-in strict prefix filtering to ensure auto_envvar_prefix only considers environment variables matching specific allowed namespaces or exact structures.\n\n## Required behaviour\n\n1. When strict_envvar_prefix is enabled on Context or Command, environment variable lookup enforces strict prefix matching rules.\n2. Existing auto_envvar_prefix behavior remains completely unchanged by default when strict_envvar_prefix is not enabled or set to False.\n3. If strict_envvar_prefix is enabled, environment variables lacking the exact normalized prefix structure are ignored rather than raising unexpected parsing issues.\n4. Works alongside ParameterSource tracking to properly record when a parameter value is sourced from an environment variable that satisfies the strict prefix constraint.\n\n## Public API\n\n- `click.Context(..., strict_envvar_prefix: bool = False)`\n  Adds the strict_envvar_prefix boolean parameter to Context constructor, defaulting to False.\n- `click.Command(..., strict_envvar_prefix: bool = False)`\n  Adds the strict_envvar_prefix boolean parameter to Command constructor, defaulting to False, and forwards it when making a context.\n\n## Errors\n\n- No new user-facing errors are introduced; non-matching environment variables are silently ignored when strict prefix filtering is active.\n\n## Examples\n\n### Default behavior without strict prefix filtering\n\n```python\nimport os\nimport click\nfrom click.testing import CliRunner\n\nos.environ['OTHER_VAR'] = 'val'\n@click.command()\n@click.option('--other-var', envvar='OTHER_VAR')\ndef cli(other_var):\n    click.echo(other_var)\n\nrunner = CliRunner()\nresult = runner.invoke(cli, auto_envvar_prefix='MYCLI')\nprint(result.output)\n```\n\nExpected:\n\n```\nval\n```\n\n### Strict prefix filtering ignores unrelated environment variables\n\n```python\nimport os\nimport click\nfrom click.testing import CliRunner\n\nos.environ['OTHER_VAR'] = 'val'\n@click.command(strict_envvar_prefix=True)\n@click.option('--other-var', envvar='OTHER_VAR')\ndef cli(other_var):\n    click.echo(str(other_var))\n\nrunner = CliRunner()\nresult = runner.invoke(cli, auto_envvar_prefix='MYCLI')\nprint(result.output)\n```\n\nExpected:\n\n```\nNone\n```\n\n## Acceptance criteria\n\n- AC1: Context and Command accept the strict_envvar_prefix parameter defaulting to False.\n- AC2: When strict_envvar_prefix is False, auto_envvar_prefix successfully loads environment variables defined directly via explicit envvar or auto prefix fallback.\n- AC3: When strict_envvar_prefix is True, environment variables that do not match the exact expected prefix structure are ignored.\n- AC4: ParameterSource tracking correctly identifies ENVIRONMENT source when a strictly-prefixed environment variable supplies the value.\n\n## Backward compatibility\n\nFully backward compatible. The strict_envvar_prefix parameter defaults to False, ensuring all existing click applications retain their exact prior behavior.\nAll of click's existing tests must keep passing, and behaviour that this document does not mention must not change.\n\n## Constraints\n\n- The repository is click at commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, checked out in `/app`.\n- Make all changes inside `src/click/`. Changes anywhere else (including tests) are discarded before grading.\n- Do not add third-party dependencies.\n- Anything the Public API section names as `click.<name>` must be importable from the top-level `click` package.\n\n## Out of scope\n\n- Custom regex pattern matching for prefix filtering.\n- Changes to how manually supplied envvar arguments on individual Option parameters behave.\n\n\nTEST MODULE:\n```python\nimport click\nimport pytest\n\n\ndef test_context_and_command_accept_strict_envvar_prefix(runner):\n    from click import Context, Command\n    \n    ctx = Context(Command(\"test\"), strict_envvar_prefix=True)\n    assert ctx.strict_envvar_prefix is True\n\n    cmd = Command(\"test\", strict_envvar_prefix=True)\n    assert cmd.strict_envvar_prefix is True\n\n    ctx_default = Context(Command(\"test\"))\n    assert ctx_default.strict_envvar_prefix is False\n\n    cmd_default = Command(\n        \"test\"\n    )\n    assert cmd_default.strict_envvar_prefix is False\n\n\ndef test_default_behavior_without_strict_prefix(runner, monkeypatch):\n    monkeypatch.setenv(\"OTHER_VAR\", \"val\")\n\n    @click.command()\n    @click.option(\"--other-var\", envvar=\"OTHER_VAR\")\n    def cli(other_var):\n        click.echo(other_var)\n\n    result = runner.invoke(cli, auto_envvar_prefix=\"MYCLI\")\n    assert result.exit_code == 0\n    assert result.output.strip() == \"val\"\n\n\ndef test_strict_prefix_ignores_unrelated_envvars(runner, monkeypatch):\n    monkeypatch.setenv(\"OTHER_VAR\", \"val\")\n    monkeypatch.setenv(\"MYCLI_OTHER_VAR\", \"prefixed_val\")\n\n    @click.command(strict_envvar_prefix=True)\n    @click.option(\"--other-var\")\n    def cli(other_var):\n        click.echo(str(other_var))\n\n    result = runner.invoke(cli, auto_envvar_prefix=\"MYCLI\")\n    assert result.exit_code == 0\n    assert result.output.strip() == \"prefixed_val\"\n\n\ndef test_strict_prefix_ignores_non_matching_auto_envvars(runner, monkeypatch):\n    monkeypatch.setenv(\"OTHER_VAR\", \"val\")\n\n    @click.command(strict_envvar_prefix=True)\n    @click.option(\"--other-var\")\n    def cli(other_var):\n        click.echo(str(other_var))\n\n    result = runner.invoke(cli, auto_envvar_prefix=\"MYCLI\")\n    assert result.exit_code == 0\n    assert result.output.strip() == \"None\"\n\n\ndef test_parameter_source_tracking_with_strict_prefix(runner, monkeypatch):\n    monkeypatch.setenv(\"MYCLI_MY_OPT\", \"correct_val\")\n    monkeypatch.setenv(\"MY_OPT\", \"wrong_val\")\n\n    source_captured = None\n\n    @click.command(strict_envvar_prefix=True)\n    @click.option(\"--my-opt\")\n    def cli(my_opt):\n        nonlocal source_captured\n        ctx = click.get_current_context()\n        source_captured = ctx.get_parameter_source(\"my_opt\")\n        click.echo(my_opt)\n\n    result = runner.invoke(cli, auto_envvar_prefix=\"MYCLI\")\n    assert result.exit_code == 0\n    assert result.output.strip() == \"correct_val\"\n\n    from click import ParameterSource\n    assert source_captured == ParameterSource.ENVIRONMENT\n\n```\n\nFAILURE OUTPUT:\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_____________ test_context_and_command_accept_strict_envvar_prefix _____________\ntests/test_factory_envvar_source_prefix_filter.py:12: in test_context_and_command_accept_strict_envvar_prefix\n    assert cmd.strict_envvar_prefix is True\n           ^^^^^^^^^^^^^^^^^^^^^^^^\nE   AttributeError: 'Command' object has no attribute 'strict_envvar_prefix'\n1 failed\n\n"
+   }
+  ],
+  "schema": "Arbitration",
+  "schema_def": {
+   "$defs": {
+    "Verdict": {
+     "properties": {
+      "test": {
+       "title": "Test",
+       "type": "string"
+      },
+      "fault": {
+       "enum": [
+        "implementation",
+        "test",
+        "unclear"
+       ],
+       "title": "Fault",
+       "type": "string"
+      },
+      "rationale": {
+       "title": "Rationale",
+       "type": "string"
+      }
+     },
+     "required": [
+      "test",
+      "fault",
+      "rationale"
+     ],
+     "title": "Verdict",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "verdicts": {
+     "items": {
+      "$ref": "#/$defs/Verdict"
+     },
+     "title": "Verdicts",
+     "type": "array"
+    }
+   },
+   "required": [
+    "verdicts"
+   ],
+   "title": "Arbitration",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"verdicts\": [\n    {\n      \"test\": \"test_context_and_command_accept_strict_envvar_prefix\",\n      \"fault\": \"implementation\",\n      \"rationale\": \"The specification explicitly mandates under Public API that click.Command adds the strict_envvar_prefix boolean parameter to its constructor and stores it as an attribute (or otherwise makes it accessible), but the implementation failed to store `strict_envvar_prefix` on the Command instance, leading to an AttributeError.\"\n    }\n  ]\n}",
+ "parsed": {
+  "verdicts": [
+   {
+    "test": "test_context_and_command_accept_strict_envvar_prefix",
+    "fault": "implementation",
+    "rationale": "The specification explicitly mandates under Public API that click.Command adds the strict_envvar_prefix boolean parameter to its constructor and stores it as an attribute (or otherwise makes it accessible), but the implementation failed to store `strict_envvar_prefix` on the Command instance, leading to an AttributeError."
+   }
+  ]
+ }
+}

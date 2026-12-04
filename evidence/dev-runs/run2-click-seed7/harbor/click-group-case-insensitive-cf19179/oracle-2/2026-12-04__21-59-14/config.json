@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "evidence/harbor/click-group-case-insensitive-cf19179/oracle-2",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "tasks/click-group-case-insensitive-cf19179"
+        }
+    ]
+}

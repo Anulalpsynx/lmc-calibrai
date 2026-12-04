@@ -1,0 +1,265 @@
+{
+ "key": "b0f04341499b67a8bb378d2472dab7f6b85e162bd1afce5404d81a19fc9ee7b8",
+ "stage": "ideate_2",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash",
+ "usage": {
+  "input_tokens": 6342,
+  "output_tokens": 2094
+ },
+ "request": {
+  "stage": "ideate_2",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "You design realistic feature-development tasks for the Python CLI library click (version at our base commit).\nPropose exactly 4 candidate features, one per grid cell below, in the same order. Each must be substantively\ndifferent in behaviour, rules or interactions from the others (not the same idea renamed).\n\nGrid cells:\n1. subsystem=help_formatting (Help pages, usage lines, HelpFormatter, text wrapping, sections, epilogs.); change kind=new_rule_or_constraint: a new rule or constraint that click enforces (validation across values or parameters, with exact error messages)\n2. subsystem=help_formatting (Help pages, usage lines, HelpFormatter, text wrapping, sections, epilogs.); change kind=opt_in_behaviour_change: an opt-in change to existing behaviour (a new flag/parameter that changes how an existing feature behaves; default behaviour unchanged)\n3. subsystem=testing_utilities (click.testing: CliRunner, Result, isolated filesystem, input/output capture.); change kind=new_rule_or_constraint: a new rule or constraint that click enforces (validation across values or parameters, with exact error messages)\n4. subsystem=option_argument_parsing (How options and arguments are declared and parsed: Option/Argument, flags, multiple, nargs, the parser.); change kind=new_interaction: a new interaction between existing components (e.g. how groups pass data to subcommands, how defaults interact with envvars, how types interact with help)\n\nHard requirements for every candidate:\n- It is a FEATURE or an opt-in behaviour change. NOT a bug fix, NOT a refactor, NOT docs or typing only.\n- Default behaviour of existing code stays exactly the same (backward compatible); all existing tests keep passing.\n- It must not already exist in click (check the API listing and changelog below) and must not be a known upstream addition.\n- Implementable inside src/click/ in roughly 40-250 lines, without new dependencies.\n- Checkable by deterministic offline pytest tests (click.testing.CliRunner, direct API calls); no TTY, network, credentials, sleeping or timing.\n- Realism comes from genuine needs of people writing command-line tools with click. Do NOT add any industry or business story.\n- No security vulnerabilities, malicious code, network access or real credentials.\n- Use precise names: give every new public identifier in new_identifiers, and exact signatures in api_surface.\n\nPublic API of click: Abort, Argument, BOOL, BadArgumentUsage, BadOptionUsage, BadParameter, Choice, ClickException, Command, CommandCollection, Context, DateTime, FLOAT, File, FileError, FloatRange, Group, HelpFormatter, INT, IntRange, MissingParameter, NoSuchCommand, NoSuchOption, Option, ParamType, Parameter, ParameterSource, Path, STRING, Tuple, UNPROCESSED, UUID, UsageError, argument, clear, command, confirm, confirmation_option, custom_version_option, echo, echo_via_pager, edit, format_filename, get_app_dir, get_current_context, get_pager_file, getchar, group, help_option, launch, make_pass_decorator, open_file, option, pass_context, pass_obj, password_option, pause, progressbar, prompt, secho, style, unstyle, version_option, wrap_text\n\nRelevant modules (signatures):\n# module _textwrap.py (188 lines)\nclass TextWrapper(textwrap.TextWrapper):  # ``textwrap.TextWrapper`` variant that measures widths by visible character count.\n    def extra_indent(self, indent: str) -> cabc.Iterator[None]\n    def indent_only(self, text: str) -> str\n\n# module core.py (3825 lines)\ndef batch(iterable: cabc.Iterable[V], batch_size: int) -> list[tuple[V, ...]]  # \ndef augment_usage_errors(ctx: Context, param: Parameter | None=None) -> cabc.Generator[None]  # Context manager that attaches extra information to exceptions.\ndef iter_params_for_processing(invocation_order: cabc.Sequence[Parameter], declaration_order: cabc.Sequence[Parameter]) -> list[Parameter]  # Returns all declared parameters in the order they should be processed.\nclass ParameterSource(enum.IntEnum):  # This is an :class:`~enum.IntEnum` that indicates the source of a parameter's value.\nclass Context():  # The context is a special internal object that holds state relevant for the script execution at every\n    def __init__(self, command: Command, parent: Context | None=None, info_name: str | None=None, obj: t.Any | None=None, auto_envvar_prefix: str | None=None, default_map: cabc.MutableMapping[str, t.Any] | None=None, terminal_width: int | None=None, max_content_width: int | None=None, resilient_parsing: bool=False, allow_extra_args: bool | None=None, allow_interspersed_args: bool | None=None, ignore_unknown_options: bool | None=None, help_option_names: list[str] | None=None, token_normalize_func: t.Callable[[str], str] | None=None, color: bool | None=None, show_default: bool | None=None) -> None\n    def protected_args(self) -> list[str]\n    def to_info_dict(self) -> dict[str, t.Any]\n    def scope(self, cleanup: bool=True) -> cabc.Generator[Context]\n    def meta(self) -> dict[str, t.Any]\n    def make_formatter(self) -> HelpFormatter\n    def with_resource(self, context_manager: AbstractContextManager[V]) -> V\n    def call_on_close(self, f: t.Callable[..., t.Any]) -> t.Callable[..., t.Any]\n    def close(self) -> None\n    def command_path(self) -> str\n    def find_root(self) -> Context\n    def find_object(self, object_type: type[V]) -> V | None\n    def ensure_object(self, object_type: type[V]) -> V\n    def lookup_default(self, name: str, call: t.Literal[True]=True) -> t.Any | None\n    def lookup_default(self, name: str, call: t.Literal[False]=...) -> t.Any | t.Callable[[], t.Any] | None\n    def lookup_default(self, name: str, call: bool=True) -> t.Any | None\n    def fail(self, message: str) -> t.NoReturn\n    def abort(self) -> t.NoReturn\n    def exit(self, code: int=0) -> t.NoReturn\n    def get_usage(self) -> str\n    def get_help(self) -> str\n    def invoke(self, callback: t.Callable[..., V], /, *args: t.Any, **kwargs: t.Any) -> V\n    def invoke(self, callback: Command, /, *args: t.Any, **kwargs: t.Any) -> t.Any\n    def invoke(self, callback: Command | t.Callable[..., V], /, *args: t.Any, **kwargs: t.Any) -> t.Any | V\n    def forward(self, cmd: Command, /, *args: t.Any, **kwargs: t.Any) -> t.Any\n    def set_parameter_source(self, name: str, source: ParameterSource) -> None\n    def get_parameter_source(self, name: str) -> ParameterSource | None\nclass Command():  # Commands are the basic building block of command line interfaces in Click.  A basic command handles \n    def __init__(self, name: str | None, context_settings: cabc.MutableMapping[str, t.Any] | None=None, callback: t.Callable[..., t.Any] | None=None, params: list[Parameter] | None=None, help: str | None=None, epilog: str | None=None, short_help: str | None=None, options_metavar: str | None='[OPTIONS]', add_help_option: bool=True, no_args_is_help: bool=False, hidden: bool=False, deprecated: bool | str=False) -> None\n    def to_info_dict(self, ctx: Context) -> dict[str, t.Any]\n    def get_usage(self, ctx: Context) -> str\n    def get_params(self, ctx: Context) -> list[Parameter]\n    def format_usage(self, ctx: Context, formatter: HelpFormatter) -> None\n    def collect_usage_pieces(self, ctx: Context) -> list[str]\n    def get_help_option_names(self, ctx: Context) -> list[str]\n    def get_help_option(self, ctx: Context) -> Option | None\n    def make_parser(self, ctx: Context) -> _OptionParser\n    def get_help(self, ctx: Context) -> str\n    def get_short_help_str(self, limit: int=45) -> str\n    def format_help(self, ctx: Context, formatter: HelpFormatter) -> None\n    def format_help_text(self, ctx: Context, formatter: HelpFormatter) -> None\n    def format_options(self, ctx: Context, formatter: HelpFormatter) -> None\n    def format_arguments(self, ctx: Context, formatter: HelpFormatter) -> None\n    def format_epilog(self, ctx: Context, formatter: HelpFormatter) -> None\n    def make_context(self, info_name: str | None, args: list[str], parent: Context | None=None, **extra: t.Any) -> Context\n    def parse_args(self, ctx: Context, args: list[str]) -> list[str]\n    def invoke(self, ctx: Context) -> t.Any\n    def shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]\n    def main(self, args: cabc.Sequence[str] | None=None, prog_name: str | None=None, complete_var: str | None=None, standalone_mode: t.Literal[True]=True, **extra: t.Any) -> t.NoReturn\n    def main(self, args: cabc.Sequence[str] | None=None, prog_name: str | None=No\n\n# module formatting.py (320 lines)\ndef measure_table(rows: cabc.Iterable[tuple[str, str]]) -> tuple[int, ...]  # \ndef iter_rows(rows: cabc.Iterable[tuple[str, str]], col_count: int) -> cabc.Iterator[tuple[str, ...]]  # \ndef wrap_text(text: str, width: int=78, initial_indent: str='', subsequent_indent: str='', preserve_paragraphs: bool=False) -> str  # A helper function that intelligently wraps text.  By default, it assumes that it operates on a singl\ndef join_options(options: cabc.Iterable[str]) -> tuple[str, bool]  # Given a list of option strings this joins them in the most appropriate way and returns them in the f\nclass HelpFormatter():  # This class helps with formatting text-based help pages.  It's usually just needed for very special i\n    def __init__(self, indent_increment: int=2, width: int | None=None, max_width: int | None=None) -> None\n    def write(self, string: str) -> None\n    def indent(self) -> None\n    def dedent(self) -> None\n    def write_usage(self, prog: str, args: str='', prefix: str | None=None) -> None\n    def write_heading(self, heading: str) -> None\n    def write_paragraph(self) -> None\n    def write_text(self, text: str) -> None\n    def write_dl(self, rows: cabc.Iterable[tuple[str, str]], col_max: int=30, col_spacing: int=2) -> None\n    def section(self, name: str) -> cabc.Generator[None]\n    def indentation(self) -> cabc.Generator[None]\n    def getvalue(self) -> str\n\n# module parser.py (533 lines)\nclass _Option():  # \n    def __init__(self, obj: CoreOption, opts: cabc.Sequence[str], dest: str | None, action: str | None=None, nargs: int=1, const: t.Any | None=None)\n    def takes_value(self) -> bool\n    def process(self, value: t.Any, state: _ParsingState) -> None\nclass _Argument():  # \n    def __init__(self, obj: CoreArgument, dest: str | None, nargs: int=1)\n    def process(self, value: str | cabc.Sequence[str | T_UNSET] | T_UNSET, state: _ParsingState) -> None\nclass _ParsingState():  # \n    def __init__(self, rargs: list[str]) -> None\nclass _OptionParser():  # The option parser is an internal class that is ultimately used to parse options and arguments.  It's\n    def __init__(self, ctx: Context | None=None) -> None\n    def add_option(self, obj: CoreOption, opts: cabc.Sequence[str], dest: str | None, action: str | None=None, nargs: int=1, const: t.Any | None=None) -> None\n    def add_argument(self, obj: CoreArgument, dest: str | None, nargs: int=1) -> None\n    def parse_args(self, args: list[str]) -> tuple[dict[str, t.Any], list[str], list[CoreParameter]]\n\n# module testing.py (796 lines)\ndef make_input_stream(input: str | bytes | t.IO[t.Any] | None, charset: str) -> t.BinaryIO  # \nclass EchoingStdin():  # \n    def __init__(self, input: t.BinaryIO, output: t.BinaryIO) -> None\n    def read(self, n: int=-1) -> bytes\n    def read1(self, n: int=-1) -> bytes\n    def readline(self, n: int=-1) -> bytes\n    def readlines(self) -> list[bytes]\nclass _FDCapture():  # Redirect a file descriptor to a temporary file for capture.\n    def __init__(self, targetfd: int) -> None\n    def start(self) -> None\n    def stop(self) -> bytes\nclass BytesIOCopy(io.BytesIO):  # Patch ``io.BytesIO`` to let the written stream be copied to another.\n    def __init__(self, copy_to: io.BytesIO) -> None\n    def flush(self) -> None\n    def write(self, b: ReadableBuffer) -> int\nclass StreamMixer():  # Mixes `<stdout>` and `<stderr>` streams.\n    def __init__(self) -> None\nclass _NamedTextIOWrapper(io.TextIOWrapper):  # A :class:`~io.TextIOWrapper` with custom ``name`` and ``mode`` that does not close its underlying bu\n    def __init__(self, buffer: t.BinaryIO, name: str, mode: str, **kwargs: t.Any) -> None\n    def close(self) -> None\n    def fileno(self) -> int\n    def name(self) -> str\n    def mode(self) -> str\nclass Result():  # Holds the captured result of an invoked CLI script.\n    def __init__(self, runner: CliRunner, stdout_bytes: bytes, stderr_bytes: bytes, output_bytes: bytes, return_value: t.Any, exit_code: int, exception: BaseException | None, exc_info: ExceptionInfo | None=None) -> None\n    def output(self) -> str\n    def stdout(self) -> str\n    def stderr(self) -> str\nclass CliRunner():  # The CLI runner provides functionality to invoke a Click command line script for unittesting purposes\n    def __init__(self, charset: str='utf-8', env: cabc.Mapping[str, str | None] | None=None, echo_stdin: bool=False, catch_exceptions: bool=True, capture: CaptureMode='sys') -> None\n    def get_default_prog_name(self, cli: Command) -> str\n    def make_env(self, overrides: cabc.Mapping[str, str | None] | None=None) -> cabc.Mapping[str, str | None]\n    def isolation(self, input: str | bytes | t.IO[t.Any] | None=None, env: cabc.Mapping[str, str | None] | None=None, color: bool=False) -> cabc.Generator[tuple[io.BytesIO, io.BytesIO, io.BytesIO]]\n    def invoke(self, cli: Command, args: str | cabc.Sequence[str] | None=None, input: str | bytes | t.IO[t.Any] | None=None, env: cabc.Mapping[str, str | None] | None=None, catch_exceptions: bool | None=None, color: bool=False, **extra: t.Any) -> Result\n    def isolated_filesystem(self, temp_dir: str | os.PathLike[str] | None=None) -> cabc.Generator[str]\n\nRecent changelog of click (features that already exist; do not propose these):\n## Version 8.5.1\n\nReleased 2026-11-09\n\n- Fix `copy.deepcopy()` and `pickle` on a `Parameter`, `Option` or `Command`. {pr}`3805`\n- A `KeyboardInterrupt` arriving while `Command.main()` reports an abort or an error,\n  or while it exits, no longer escapes as an unhandled traceback. The command still\n  exits with the intended code; only the message may be lost. {issue}`3802`\n- Add {meth}`Option.get_help_spec`, which returns the option's left help\n  column even when the option is hidden. {meth}`Option.get_help_record` still\n  returns `None` for hidden options, so help screens are unchanged. {pr}`3821`\n- The `Positional arguments` help section lists every argument of the command,\n  not only the documented ones. An argument with no `help` gets an empty\n  description, the same way an option with no `help` does. {pr}`3860`\n- {meth}`Argument.get_help_record` always returns a tuple. It used to return\n  `None` for an argument with no `help`. {pr}`3860`\n- Document which types are inferred from `default`, and what an unrecognized\n  `type` callable does to a command-line value. {issue}`3036` {pr}`3808`\n- `path_type` narrows the converted value's type for `convert` and `prompt`.\n  {issue}`3822` {pr}`3858`\n- {class}`Parameter` accepts a new `help` argument and {class}`Option` and {class}`Argument`\n  inherits it. {meth}`Parameter.to_info_dict` now reports `help` for every kind of parameter.\n  {pr}`3861`\n- A command's short help no longer stops at an abbreviation such as `vs.` or `e.g.`\n  inside the first sentence. A period ends the sentence only when it closes the text\n  or the next word does not start in lowercase. {pr}`3865`\n- With `show_envvar=True`, an option's error message now prints all variables of an\n  `envvar` sequence instead of the `repr` of the sequence. {pr}`3884`\n- An empty `envvar`, such as `[]` or `\"\"`, shows the same help and error message as\n  no `envvar` when `show_envvar=True`. The help screen used to show `[env var: ]`.\n  {pr}`3884`\n- Align command's deprecated help text to options and arguments: do not translate the\n  command's own help text, only the `(DEPRECATED)` label. {pr}`3901`\n\n## Version 8.5.0\n\nReleased 2026-08-24\n\n- Add built-in shell completion support for PowerShell (Windows PowerShell\n  5.1+ and pwsh 7+) alongside the existing `bash`, `zsh`, and `fish`\n  completers. Use `_FOO_BAR_COMPLETE=powershell_source foo-bar` to generate\n  the completion script. {issue}`2672` {pr}`3637`\n- Supported versions of Windows enable ANSI terminal styles by default.\n  Colorama is no longer a dependency and is not used. {issue}`2986` {pr}`3505`\n- {class}`Argument` accepts a `help` parameter, and help output includes\n  a `Positional arguments` section when argument help is available. {issue}`2983` {pr}`3473`\n- `confirm()` and `prompt()` strip ANSI color and style codes from the\n  prompt when the output stream does not support them, matching `echo()`.\n  This stripping was lost in `8.4.0` when {pr}`2969` began writing the\n  prompt with `input()` directly. {issue}`3572` {pr}`3653`\n- Fix test failures when using pytest >= 9.1. {pr}`3656`\n- {class}`Path` with `allow_dash=True` no longer triggers a `BytesWarning`,\n  an error under `python -bb`, when checking a value against the `-`\n  convention. {issue}`2877` {pr}`3642`\n- Add {func}`custom_version_option`, a `--version` option whose output is\n  produced by a callback, covering cases {func}`version_option` intentionally\n  does not. The feature set of {func}`version_option` is now frozen. {pr}`3581`\n- `style()` and `secho()` no longer silently drop the 256-color index `0`\n  (black) passed as `fg` or `bg`, and now validate color arguments. Invalid\n  colors raise a `ValueError` instead of a `TypeError`. {pr}`3677`\n- The automatic help option stores its value under the reserved name\n  `_click_default_help` instead of `help`, so a parameter named `help` no\n  longer breaks parsing. The new name is visible in\n  {meth}`Command.to_info_dict` output. Parameters that overwrite each other's\n  value trigger a warning: an argument sharing its name with another\n  parameter, or any parameter claiming the reserved name. Options may still\n  share a name to compete for the same value (feature switches).\n  {issue}`2819` {pr}`3678`\n- `unstyle` and the ANSI handling behind help-text wrapping now strip the full\n  CSI escape-sequence grammar. {pr}`3681`\n- Streamline `Option` flag handling: the flag-kind, type, lazy-default and\n  validation steps in `Option.__init__` move into focused helpers, and\n  `flag_value` and `default` keep their unset sentinel at construction\n  (resolved lazily on read) so `is UNSET` reliably tells a user-supplied value\n  from an auto-derived one. Runtime behavior is unchanged, but\n  {meth}`Parameter.to_info_dict` now resolves `default=True` on a feature\n  switch to its `flag_value`, matching what the function receives at call\n  time. {pr}`3641`\n- {func}`get_binary_stream` and {func}`get_text_stream` are deprecated and\n  will be removed in Click 9.0. {issue}`3481` {pr}`3695`\n- The following `click.utils` names were never intentionally public and are\n  now private (`_`-prefixed). The old names remain available with a\n  `DeprecationWarning` until Click 9.0: `LazyFile`, `KeepOpenFile`,\n  `make_default_short_help`, `PacifyFlushWrapper`, and `safecall`.\n  {issue}`3099` {pr}`3695`\n- Deprecate {meth}`CliRunner.isolated_filesystem`. It relies on\n  {func}`os.chdir`, which mutates process-global state and is not\n  thread-safe. The helper predates Python 3 and modern pytest: use a\n  temporary directory ({class}`tempfile.TemporaryDirectory` or pytest's\n  `tmp_path` fixture) with absolute paths instead. For running tests in\n  parallel, use process-based isolation (such as `pytest-xdist`) rather\n  than threads, since {meth}`CliRunner.invoke` also redirects the\n  process-global standard streams. {issue}`3501` {issue}`3700` {pr}`3704`\n- `prompt()` is now generically typed and returns the type produced by\n  `type`, `value_proc`, or a matching `default` instead of `A\n"
+   }
+  ],
+  "schema": "CandidateBatch",
+  "schema_def": {
+   "$defs": {
+    "Candidate": {
+     "properties": {
+      "title": {
+       "title": "Title",
+       "type": "string"
+      },
+      "slug": {
+       "description": "short kebab-case name, 2-5 words, e.g. 'choice-aliases'",
+       "title": "Slug",
+       "type": "string"
+      },
+      "subsystem": {
+       "title": "Subsystem",
+       "type": "string"
+      },
+      "change_kind": {
+       "title": "Change Kind",
+       "type": "string"
+      },
+      "user_story": {
+       "description": "As a CLI developer using click, I want ... so that ...",
+       "title": "User Story",
+       "type": "string"
+      },
+      "behaviour_delta": {
+       "description": "exactly what behaves differently after the change",
+       "title": "Behaviour Delta",
+       "type": "string"
+      },
+      "rules": {
+       "description": "precise behavioural rules, including edge cases and error behaviour",
+       "items": {
+        "type": "string"
+       },
+       "title": "Rules",
+       "type": "array"
+      },
+      "interactions": {
+       "description": "how it interacts with existing click features",
+       "items": {
+        "type": "string"
+       },
+       "title": "Interactions",
+       "type": "array"
+      },
+      "api_surface": {
+       "description": "new or changed public API: full signatures with defaults",
+       "items": {
+        "type": "string"
+       },
+       "title": "Api Surface",
+       "type": "array"
+      },
+      "new_identifiers": {
+       "description": "every NEW public name (functions, classes, parameters, attributes) the feature introduces",
+       "items": {
+        "type": "string"
+       },
+       "title": "New Identifiers",
+       "type": "array"
+      },
+      "touched_modules": {
+       "description": "files under src/click/ expected to change, e.g. 'types.py'",
+       "items": {
+        "type": "string"
+       },
+       "title": "Touched Modules",
+       "type": "array"
+      },
+      "why_realistic": {
+       "title": "Why Realistic",
+       "type": "string"
+      },
+      "difficulty": {
+       "enum": [
+        "easy",
+        "medium",
+        "hard"
+       ],
+       "title": "Difficulty",
+       "type": "string"
+      }
+     },
+     "required": [
+      "title",
+      "slug",
+      "subsystem",
+      "change_kind",
+      "user_story",
+      "behaviour_delta",
+      "rules",
+      "interactions",
+      "api_surface",
+      "new_identifiers",
+      "touched_modules",
+      "why_realistic",
+      "difficulty"
+     ],
+     "title": "Candidate",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "candidates": {
+     "items": {
+      "$ref": "#/$defs/Candidate"
+     },
+     "title": "Candidates",
+     "type": "array"
+    }
+   },
+   "required": [
+    "candidates"
+   ],
+   "title": "CandidateBatch",
+   "type": "object"
+  }
+ },
+ "response_text": "```json\n{\n  \"candidates\": [\n    {\n      \"title\": \"Validate Single-Line Non-Empty Section Headings in HelpFormatter\",\n      \"slug\": \"validate-help-headings\",\n      \"subsystem\": \"help_formatting\",\n      \"change_kind\": \"new_rule_or_constraint\",\n      \"user_story\": \"As a CLI developer using click, I want HelpFormatter to validate section headings so that empty, whitespace-only, or multi-line section titles raise an explicit exception rather than corrupting help layout.\",\n      \"behaviour_delta\": \"Calling HelpFormatter.write_heading or HelpFormatter.section with an invalid heading (empty, whitespace-only, containing newline characters, or with leading/trailing whitespace) now raises a ValueError with an exact error message instead of emitting corrupted output.\",\n      \"rules\": [\n        \"HelpFormatter.write_heading(heading) validates that heading is a string.\",\n        \"If heading is empty or contains only whitespace, raise ValueError('Help section heading cannot be empty or whitespace-only.')\",\n        \"If heading contains newline characters ('\\\\n' or '\\\\r'), raise ValueError('Help section heading cannot contain newline characters.')\",\n        \"If heading has leading or trailing whitespace, raise ValueError('Help section heading cannot have leading or trailing whitespace.')\",\n        \"HelpFormatter.section(name) validates name using the exact same constraints prior to entering the section context.\"\n      ],\n      \"interactions\": [\n        \"Interacts with HelpFormatter.section context manager and HelpFormatter.write_heading method.\",\n        \"Ensures custom section rendering in Command.format_help or custom HelpFormatter subclasses fails fast on malformed section titles.\"\n      ],\n      \"api_surface\": [\n        \"HelpFormatter.write_heading(heading: str) -> None\",\n        \"HelpFormatter.section(name: str) -> cabc.Generator[None]\"\n      ],\n      \"new_identifiers\": [],\n      \"touched_modules\": [\n        \"src/click/formatting.py\"\n      ],\n      \"why_realistic\": \"CLI developers often dynamically generate help sections or split command docs into custom groups. Passing blank or multi-line strings as section headers causes silently broken indentation and unreadable CLI outputs.\",\n      \"difficulty\": \"easy\"\n    },\n    {\n      \"title\": \"Display Required Flag in Option Help Output\",\n      \"slug\": \"show-required-option-help\",\n      \"subsystem\": \"help_formatting\",\n      \"change_kind\": \"opt_in_behaviour_change\",\n      \"user_story\": \"As a CLI developer using click, I want an opt-in show_required setting on Context or Option so that required options automatically display '[required]' in their help description.\",\n      \"behaviour_delta\": \"When show_required=True is set on an Option or enabled via Context.show_required, options that have required=True append '[required]' to their help text column. By default (show_required=None/False), standard help output is unchanged.\",\n      \"rules\": [\n        \"Context.__init__ accepts show_required: bool | None = None (default None).\",\n        \"Option.__init__ accepts show_required: bool | None = None (default None).\",\n        \"When resolving help for an option in Option.get_help_record(ctx), if option.show_required is not None, use option.show_required; else if ctx is provided and ctx.show_required is not None, use ctx.show_required; else default to False.\",\n        \"If the resolved show_required is True and option.required is True, '[required]' is appended to the option's help text record.\",\n        \"If the option already has help text, '[required]' is appended separated by a space (e.g. 'The API key. [required]'). If help text is absent, '[required]' becomes the help description.\"\n      ],\n      \"interactions\": [\n        \"Interacts with Option.get_help_record and Context context settings.\",\n        \"Complements existing show_default functionality by giving users a consistent way to surface mandatory options in help pages.\"\n      ],\n      \"api_surface\": [\n        \"Context.__init__(..., show_required: bool | None = None)\",\n        \"Option.__init__(..., show_required: bool | None = None)\"\n      ],\n      \"new_identifiers\": [\n        \"show_required\"\n      ],\n      \"touched_modules\": [\n        \"src/click/core.py\"\n      ],\n      \"why_realistic\": \"CLI applications with many optional and mandatory flags often need clear visual cues in standard --help output so users immediately recognize mandatory flags without attempting invocation first.\",\n      \"difficulty\": \"easy\"\n    },\n    {\n      \"title\": \"Validate Environment Variable Key Names in CliRunner\",\n      \"slug\": \"validate-clirunner-env-keys\",\n      \"subsystem\": \"testing_utilities\",\n      \"change_kind\": \"new_rule_or_constraint\",\n      \"user_story\": \"As a CLI developer using click, I want CliRunner to validate environment variable keys in env overrides so that invalid keys like non-strings or keys containing '=' or NUL characters fail with explicit error messages.\",\n      \"behaviour_delta\": \"Passing invalid environment variable keys in the env dictionary to CliRunner.invoke or CliRunner.make_env now raises explicit TypeError or ValueError exceptions during environment construction instead of causing silent failures or OS-level process errors.\",\n      \"rules\": [\n        \"CliRunner.make_env(overrides) iterates through all keys in overrides.\",\n        \"If any key is not a str instance, raise TypeError(f\\\"Environment variable key must be a string, got {type(key).__name__}: {key!r}\\\").\",\n        \"If any key is an empty string, raise ValueError(\\\"Environment variable key cannot be an empty string.\\\").\",\n        \"If any key contains '=' or '\\\\0', raise ValueError(f\\\"Invalid environment variable key {key!r}: key must not contain '=' or null characters.\\\").\",\n        \"CliRunner.invoke passes its env mapping through make_env, enforcing these rules prior to command execution.\"\n      ],\n      \"interactions\": [\n        \"Interacts with CliRunner.invoke and CliRunner.make_env test runner methods.\",\n        \"Protects tests from hard-to-debug os.environ mutation issues during isolated execution.\"\n      ],\n      \"api_surface\": [\n        \"CliRunner.make_env(overrides: cabc.Mapping[str, str | None] | None = None) -> cabc.Mapping[str, str | None]\"\n      ],\n      \"new_identifiers\": [],\n      \"touched_modules\": [\n        \"src/click/testing.py\"\n      ],\n      \"why_realistic\": \"Developers writing CLI unit tests occasionally pass misconfigured env dictionaries (such as passing integer keys or full 'KEY=VAL' strings as dictionary keys) which lead to confusing execution failures inside process environment setup.\",\n      \"difficulty\": \"easy\"\n    },\n    {\n      \"title\": \"Custom Environment Variable Delimiter for Multi-Value Options\",\n      \"slug\": \"option-envvar-split-delimiter\",\n      \"subsystem\": \"option_argument_parsing\",\n      \"change_kind\": \"new_interaction\",\n      \"user_story\": \"As a CLI developer using click, I want to specify envvar_split on an Option so that environment variable values for multiple or tuple options are split using custom delimiters like commas or colons.\",\n      \"behaviour_delta\": \"When an Option with multiple=True or nargs != 1 parses its value from an environment variable, specifying envvar_split determines the delimiter used to split the raw environment string instead of defaulting to whitespace splitting.\",\n      \"rules\": [\n        \"Option.__init__ accepts envvar_split: str | None = None.\",\n        \"When an option value is resolved from ParameterSource.ENVIRONMENT for multiple=True or nargs > 1 options:\",\n        \"If envvar_split is set to a non-empty string (e.g. envvar_split=','), the raw environment string is split using value.split(envvar_split).\",\n        \"If envvar_split is not whitespace, items in the split result have leading and trailing whitespace stripped.\",\n        \"If envvar_split is None (default), existing behavior using ParamType.split_envvar_value (whitespace splitting) remains unchanged.\"\n      ],\n      \"interactions\": [\n        \"Interacts with Option.consume_value, Option.resolve_envvar_value, and envvar environment parsing.\",\n        \"Allows multiple options to correctly parse comma-separated environment variables (e.g., PATH-like strings or CSV lists) without requiring custom ParamType subclasses.\"\n      ],\n      \"api_surface\": [\n        \"Option.__init__(..., envvar_split: str | None = None)\"\n      ],\n      \"new_identifiers\": [\n        \"envvar_split\"\n      ],\n      \"touched_modules\": [\n        \"src/click/core.py\"\n      ],\n      \"why_realistic\": \"Environment variables for lists (e.g., FOO_PORTS=8000,8001,8002 or PATH-style entries) frequently use commas or colons rather than spaces, requiring CLI tools to cleanly parse non-whitespace-delimited envvars.\",\n      \"difficulty\": \"medium\"\n    }\n  ]\n}\n```",
+ "parsed": {
+  "candidates": [
+   {
+    "title": "Validate Single-Line Non-Empty Section Headings in HelpFormatter",
+    "slug": "validate-help-headings",
+    "subsystem": "help_formatting",
+    "change_kind": "new_rule_or_constraint",
+    "user_story": "As a CLI developer using click, I want HelpFormatter to validate section headings so that empty, whitespace-only, or multi-line section titles raise an explicit exception rather than corrupting help layout.",
+    "behaviour_delta": "Calling HelpFormatter.write_heading or HelpFormatter.section with an invalid heading (empty, whitespace-only, containing newline characters, or with leading/trailing whitespace) now raises a ValueError with an exact error message instead of emitting corrupted output.",
+    "rules": [
+     "HelpFormatter.write_heading(heading) validates that heading is a string.",
+     "If heading is empty or contains only whitespace, raise ValueError('Help section heading cannot be empty or whitespace-only.')",
+     "If heading contains newline characters ('\\n' or '\\r'), raise ValueError('Help section heading cannot contain newline characters.')",
+     "If heading has leading or trailing whitespace, raise ValueError('Help section heading cannot have leading or trailing whitespace.')",
+     "HelpFormatter.section(name) validates name using the exact same constraints prior to entering the section context."
+    ],
+    "interactions": [
+     "Interacts with HelpFormatter.section context manager and HelpFormatter.write_heading method.",
+     "Ensures custom section rendering in Command.format_help or custom HelpFormatter subclasses fails fast on malformed section titles."
+    ],
+    "api_surface": [
+     "HelpFormatter.write_heading(heading: str) -> None",
+     "HelpFormatter.section(name: str) -> cabc.Generator[None]"
+    ],
+    "new_identifiers": [],
+    "touched_modules": [
+     "src/click/formatting.py"
+    ],
+    "why_realistic": "CLI developers often dynamically generate help sections or split command docs into custom groups. Passing blank or multi-line strings as section headers causes silently broken indentation and unreadable CLI outputs.",
+    "difficulty": "easy"
+   },
+   {
+    "title": "Display Required Flag in Option Help Output",
+    "slug": "show-required-option-help",
+    "subsystem": "help_formatting",
+    "change_kind": "opt_in_behaviour_change",
+    "user_story": "As a CLI developer using click, I want an opt-in show_required setting on Context or Option so that required options automatically display '[required]' in their help description.",
+    "behaviour_delta": "When show_required=True is set on an Option or enabled via Context.show_required, options that have required=True append '[required]' to their help text column. By default (show_required=None/False), standard help output is unchanged.",
+    "rules": [
+     "Context.__init__ accepts show_required: bool | None = None (default None).",
+     "Option.__init__ accepts show_required: bool | None = None (default None).",
+     "When resolving help for an option in Option.get_help_record(ctx), if option.show_required is not None, use option.show_required; else if ctx is provided and ctx.show_required is not None, use ctx.show_required; else default to False.",
+     "If the resolved show_required is True and option.required is True, '[required]' is appended to the option's help text record.",
+     "If the option already has help text, '[required]' is appended separated by a space (e.g. 'The API key. [required]'). If help text is absent, '[required]' becomes the help description."
+    ],
+    "interactions": [
+     "Interacts with Option.get_help_record and Context context settings.",
+     "Complements existing show_default functionality by giving users a consistent way to surface mandatory options in help pages."
+    ],
+    "api_surface": [
+     "Context.__init__(..., show_required: bool | None = None)",
+     "Option.__init__(..., show_required: bool | None = None)"
+    ],
+    "new_identifiers": [
+     "show_required"
+    ],
+    "touched_modules": [
+     "src/click/core.py"
+    ],
+    "why_realistic": "CLI applications with many optional and mandatory flags often need clear visual cues in standard --help output so users immediately recognize mandatory flags without attempting invocation first.",
+    "difficulty": "easy"
+   },
+   {
+    "title": "Validate Environment Variable Key Names in CliRunner",
+    "slug": "validate-clirunner-env-keys",
+    "subsystem": "testing_utilities",
+    "change_kind": "new_rule_or_constraint",
+    "user_story": "As a CLI developer using click, I want CliRunner to validate environment variable keys in env overrides so that invalid keys like non-strings or keys containing '=' or NUL characters fail with explicit error messages.",
+    "behaviour_delta": "Passing invalid environment variable keys in the env dictionary to CliRunner.invoke or CliRunner.make_env now raises explicit TypeError or ValueError exceptions during environment construction instead of causing silent failures or OS-level process errors.",
+    "rules": [
+     "CliRunner.make_env(overrides) iterates through all keys in overrides.",
+     "If any key is not a str instance, raise TypeError(f\"Environment variable key must be a string, got {type(key).__name__}: {key!r}\").",
+     "If any key is an empty string, raise ValueError(\"Environment variable key cannot be an empty string.\").",
+     "If any key contains '=' or '\\0', raise ValueError(f\"Invalid environment variable key {key!r}: key must not contain '=' or null characters.\").",
+     "CliRunner.invoke passes its env mapping through make_env, enforcing these rules prior to command execution."
+    ],
+    "interactions": [
+     "Interacts with CliRunner.invoke and CliRunner.make_env test runner methods.",
+     "Protects tests from hard-to-debug os.environ mutation issues during isolated execution."
+    ],
+    "api_surface": [
+     "CliRunner.make_env(overrides: cabc.Mapping[str, str | None] | None = None) -> cabc.Mapping[str, str | None]"
+    ],
+    "new_identifiers": [],
+    "touched_modules": [
+     "src/click/testing.py"
+    ],
+    "why_realistic": "Developers writing CLI unit tests occasionally pass misconfigured env dictionaries (such as passing integer keys or full 'KEY=VAL' strings as dictionary keys) which lead to confusing execution failures inside process environment setup.",
+    "difficulty": "easy"
+   },
+   {
+    "title": "Custom Environment Variable Delimiter for Multi-Value Options",
+    "slug": "option-envvar-split-delimiter",
+    "subsystem": "option_argument_parsing",
+    "change_kind": "new_interaction",
+    "user_story": "As a CLI developer using click, I want to specify envvar_split on an Option so that environment variable values for multiple or tuple options are split using custom delimiters like commas or colons.",
+    "behaviour_delta": "When an Option with multiple=True or nargs != 1 parses its value from an environment variable, specifying envvar_split determines the delimiter used to split the raw environment string instead of defaulting to whitespace splitting.",
+    "rules": [
+     "Option.__init__ accepts envvar_split: str | None = None.",
+     "When an option value is resolved from ParameterSource.ENVIRONMENT for multiple=True or nargs > 1 options:",
+     "If envvar_split is set to a non-empty string (e.g. envvar_split=','), the raw environment string is split using value.split(envvar_split).",
+     "If envvar_split is not whitespace, items in the split result have leading and trailing whitespace stripped.",
+     "If envvar_split is None (default), existing behavior using ParamType.split_envvar_value (whitespace splitting) remains unchanged."
+    ],
+    "interactions": [
+     "Interacts with Option.consume_value, Option.resolve_envvar_value, and envvar environment parsing.",
+     "Allows multiple options to correctly parse comma-separated environment variables (e.g., PATH-like strings or CSV lists) without requiring custom ParamType subclasses."
+    ],
+    "api_surface": [
+     "Option.__init__(..., envvar_split: str | None = None)"
+    ],
+    "new_identifiers": [
+     "envvar_split"
+    ],
+    "touched_modules": [
+     "src/click/core.py"
+    ],
+    "why_realistic": "Environment variables for lists (e.g., FOO_PORTS=8000,8001,8002 or PATH-style entries) frequently use commas or colons rather than spaces, requiring CLI tools to cleanly parse non-whitespace-delimited envvars.",
+    "difficulty": "medium"
+   }
+  ]
+ }
+}

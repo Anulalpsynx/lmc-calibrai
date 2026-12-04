@@ -1,0 +1,79 @@
+{
+ "key": "61bd97022699c5a87a053842c2f2c498be8d8571e9d77058658381f35d8e5de2",
+ "stage": "arbitrate_interactive-default-option_1",
+ "tier": "strong",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 1977,
+  "output_tokens": 123
+ },
+ "request": {
+  "stage": "arbitrate_interactive-default-option_1",
+  "tier": "strong",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "A reference implementation and hidden tests were written independently from the same specification.\nThese tests fail against the reference implementation: ['test_interactive_option_validation_error'].\nFor each failing test decide who is wrong: \"implementation\" (it deviates from the specification), \"test\" (the test\nchecks something the specification does not say, or contradicts it), or \"unclear\".\n\nSPECIFICATION:\n# Interactive Default Value Resolver Option\n\n## Context\n\nCommand-line interface developers frequently want to offer a guided experience where users are prompted interactively for missing option values without writing manual callback logic. This feature adds an `interactive` parameter to `Option` to automate prompt fallback when options are omitted from the command line, environment variables, and default maps.\n\n## Required behaviour\n\n1. When `interactive=True` is set on an `Option`, and the option value is missing from command line arguments, environment variables, and default_map, click prompts the user using `click.prompt` with the option's help or name as the prompt text.\n2. The prompted value goes through normal type conversion and validation as if passed via the command line.\n3. If input is aborted, such as via EOF or Ctrl+C, click handles it through standard abort mechanisms.\n4. Interactive prompting does not trigger if any default value other than undefined is already present unless explicitly requested.\n5. When `prompt_message` is provided along with `interactive=True`, that string is used as the prompt text instead of the option's help or name.\n\n## Public API\n\n- `click.Option(..., interactive: bool = False, prompt_message: str | None = None)`\n  Adds interactive prompting parameters to Option to support fallback prompting when values are missing.\n\n## Errors\n\n- Type conversion failures during interactive prompting raise click.BadParameter with exact formatting conventions matching standard option validation errors.\n- Aborted interactive inputs raise click.Abort, resulting in exit code 1 and standard abort output when handled by click run execution.\n\n## Examples\n\n### Basic Interactive Option Prompting\n\n```python\nimport click\n\n@click.command()\n@click.option('--name', interactive=True, help='Your name')\ndef cli(name):\n    click.echo(f'Hello {name}!')\n\nfrom click.testing import CliRunner\nrunner = CliRunner()\nresult = runner.invoke(cli, input='Alice\\n')\nprint(result.output)\n```\n\nExpected:\n\n```\nYour name: Alice\nHello Alice!\n```\n\n### Interactive Option Skipped When Provided\n\n```python\nimport click\n\n@click.command()\n@click.option('--name', interactive=True, help='Your name')\ndef cli(name):\n    click.echo(f'Hello {name}!')\n\nfrom click.testing import CliRunner\nrunner = CliRunner()\nresult = runner.invoke(cli, ['--name', 'Bob'])\nprint(result.output)\n```\n\nExpected:\n\n```\nHello Bob!\n```\n\n## Acceptance criteria\n\n- AC1: When `interactive=True` is set and the option is omitted, `click.prompt` is invoked and the entered value is parsed and assigned.\n- AC2: When `interactive=True` is set but a command-line argument is supplied, prompting does not occur.\n- AC3: When `interactive=True` is set and an environment variable supplies the value, prompting does not occur.\n- AC4: When `interactive=True` is set and `default_map` supplies the value, prompting does not occur.\n- AC5: When `interactive=True` and a parameter default is configured on the option, prompting does not occur unless the default is undefined.\n- AC6: When `prompt_message` is specified alongside `interactive=True`, the custom message is passed to `click.prompt`.\n- AC7: Invalid user input during interactive prompting raises a validation error conforming to click standards.\n\n## Backward compatibility\n\nExisting options without `interactive=True` retain their exact default behavior, ensuring complete backward compatibility.\nAll of click's existing tests must keep passing, and behaviour that this document does not mention must not change.\n\n## Constraints\n\n- The repository is click at commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, checked out in `/app`.\n- Make all changes inside `src/click/`. Changes anywhere else (including tests) are discarded before grading.\n- Do not add third-party dependencies.\n- Anything the Public API section names as `click.<name>` must be importable from the top-level `click` package.\n\n## Out of scope\n\n- Interactive prompting for positional arguments.\n- Multi-value or flag option interactive collection customization beyond standard click.prompt capabilities.\n\n\nTEST MODULE:\n```python\nimport click\nimport pytest\n\n\ndef test_interactive_option_prompting(runner):\n    @click.command()\n    @click.option('--name', interactive=True, help='Your name')\n    def cli(name):\n        click.echo(f'Hello {name}!')\n\n    result = runner.invoke(cli, input='Alice\\n')\n    assert result.exit_code == 0\n    assert 'Your name: ' in result.output\n    assert 'Hello Alice!' in result.output\n\n\ndef test_interactive_option_skipped_when_provided(runner):\n    @click.command()\n    @click.option('--name', interactive=True, help='Your name')\n    def cli(name):\n        click.echo(f'Hello {name}!')\n\n    result = runner.invoke(cli, ['--name', 'Bob'])\n    assert result.exit_code == 0\n    assert 'Your name:' not in result.output\n    assert 'Hello Bob!' in result.output\n\n\ndef test_interactive_option_env_variable(runner, monkeypatch):\n    monkeypatch.setenv('CLI_NAME', 'Charlie')\n\n    @click.command()\n    @click.option('--name', interactive=True, envvar='CLI_NAME', help='Your name')\n    def cli(name):\n        click.echo(f'Hello {name}!')\n\n    result = runner.invoke(cli, [])\n    assert result.exit_code == 0\n    assert 'Your name:' not in result.output\n    assert 'Hello Charlie!' in result.output\n\n\n\n\ndef test_interactive_option_with_default(runner):\n    @click.command()\n    @click.option('--name', interactive=True, default='Eve', help='Your name')\n    def cli(name):\n        click.echo(f'Hello {name}!')\n\n    result = runner.invoke(cli, [])\n    assert result.exit_code == 0\n    assert 'Your name:' not in result.output\n    assert 'Hello Eve!' in result.output\n\n\ndef test_interactive_option_custom_prompt_message(runner):\n    @click.command()\n    @click.option('--name', interactive=True, prompt_message='Please tell me your name', help='Your name')\n    def cli(name):\n        click.echo(f'Hello {name}!')\n\n    result = runner.invoke(cli, input='Frank\\n')\n    assert result.exit_code == 0\n    assert 'Please tell me your name: ' in result.output\n    assert 'Hello Frank!' in result.output\n\n\ndef test_interactive_option_validation_error(runner):\n    @click.command()\n    @click.option('--age', interactive=True, type=int, help='Your age')\n    def cli(age):\n        click.echo(f'Age {age}!')\n\n    result = runner.invoke(cli, input='not-an-int\\n')\n    assert result.exit_code == 2\n    assert 'is not a valid integer' in result.output\n\n```\n\nFAILURE OUTPUT:\nF                                                                        [100%]\n=================================== FAILURES ===================================\n___________________ test_interactive_option_validation_error ___________________\ntests/test_factory_interactive_default_option.py:76: in test_interactive_option_validation_error\n    assert result.exit_code == 2\nE   assert 1 == 2\nE    +  where 1 = <Result SystemExit(1)>.exit_code\n1 failed\n\n"
+   }
+  ],
+  "schema": "Arbitration",
+  "schema_def": {
+   "$defs": {
+    "Verdict": {
+     "properties": {
+      "test": {
+       "title": "Test",
+       "type": "string"
+      },
+      "fault": {
+       "enum": [
+        "implementation",
+        "test",
+        "unclear"
+       ],
+       "title": "Fault",
+       "type": "string"
+      },
+      "rationale": {
+       "title": "Rationale",
+       "type": "string"
+      }
+     },
+     "required": [
+      "test",
+      "fault",
+      "rationale"
+     ],
+     "title": "Verdict",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "verdicts": {
+     "items": {
+      "$ref": "#/$defs/Verdict"
+     },
+     "title": "Verdicts",
+     "type": "array"
+    }
+   },
+   "required": [
+    "verdicts"
+   ],
+   "title": "Arbitration",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"verdicts\": [\n    {\n      \"test\": \"test_interactive_option_validation_error\",\n      \"fault\": \"implementation\",\n      \"rationale\": \"The specification states under Errors: 'Type conversion failures during interactive prompting raise click.BadParameter with exact formatting conventions matching standard option validation errors.' In click, standard option validation errors (like BadParameter) are handled by the command execution and result in exit code 2. The implementation incorrectly raises an exception resulting in exit code 1 instead of exit code 2.\"\n    }\n  ]\n}",
+ "parsed": {
+  "verdicts": [
+   {
+    "test": "test_interactive_option_validation_error",
+    "fault": "implementation",
+    "rationale": "The specification states under Errors: 'Type conversion failures during interactive prompting raise click.BadParameter with exact formatting conventions matching standard option validation errors.' In click, standard option validation errors (like BadParameter) are handled by the command execution and result in exit code 2. The implementation incorrectly raises an exception resulting in exit code 1 instead of exit code 2."
+   }
+  ]
+ }
+}

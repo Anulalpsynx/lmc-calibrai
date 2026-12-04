@@ -1,0 +1,85 @@
+{
+ "key": "97efaa4e068081ac4c13715d3325aab849e9f98c885b81f3aa2bd83940234020",
+ "stage": "align_validate-help-headings_0",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 2130,
+  "output_tokens": 219
+ },
+ "request": {
+  "stage": "align_validate-help-headings_0",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "You review hidden tests for a coding task. The agent sees only the specification; the tests decide pass/fail.\n\nSPECIFICATION:\n# Validate Single-Line Non-Empty Section Headings in HelpFormatter\n\n## Context\n\nWhen developing command-line interfaces with click, custom help formatters and commands often organize output into distinct sections using headings. Malformed section headings such as empty strings, whitespace-only titles, or multi-line titles previously corrupted help layout silently or produced malformed text. This feature adds robust validation to HelpFormatter to fail fast with clear error messages.\n\n## Required behaviour\n\n1. HelpFormatter.write_heading validates that the provided heading string is not empty or composed solely of whitespace.\n2. HelpFormatter.write_heading validates that the heading does not contain any newline or carriage return characters.\n3. HelpFormatter.write_heading validates that the heading does not have any leading or trailing whitespace.\n4. HelpFormatter.section validates its name argument using the exact same constraints prior to entering the section context.\n\n## Public API\n\n- `HelpFormatter.write_heading(heading: str) -> None`\n  Writes a validated heading into the buffer.\n- `HelpFormatter.section(name: str) -> cabc.Generator[None]`\n  Context manager that validates the section name, writes a paragraph and heading, and indents.\n\n## Errors\n\n- Raising a ValueError with message 'Help section heading cannot be empty or whitespace-only.' if heading is empty or whitespace-only.\n- Raising a ValueError with message 'Help section heading cannot contain newline characters.' if heading contains '\\n' or '\\r'.\n- Raising a ValueError with message 'Help section heading cannot have leading or trailing whitespace.' if heading has leading or trailing whitespace.\n\n## Examples\n\n### Valid heading writing\n\n```python\nfrom click.formatting import HelpFormatter\nformatter = HelpFormatter()\nformatter.write_heading('Options')\nprint(formatter.getvalue())\n```\n\nExpected:\n\n```\n  Options:\n```\n\n### Empty heading raises ValueError\n\n```python\nfrom click.formatting import HelpFormatter\nformatter = HelpFormatter()\ntry:\n    formatter.write_heading('   ')\nexcept ValueError as e:\n    print(e)\n```\n\nExpected:\n\n```\nHelp section heading cannot be empty or whitespace-only.\n```\n\n### Newline in heading raises ValueError\n\n```python\nfrom click.formatting import HelpFormatter\nformatter = HelpFormatter()\ntry:\n    formatter.write_heading('Commands\\nSubcommands')\nexcept ValueError as e:\n    print(e)\n```\n\nExpected:\n\n```\nHelp section heading cannot contain newline characters.\n```\n\n### Leading or trailing whitespace raises ValueError\n\n```python\nfrom click.formatting import HelpFormatter\nformatter = HelpFormatter()\ntry:\n    formatter.section(' Options ')\nexcept ValueError as e:\n    print(e)\n```\n\nExpected:\n\n```\nHelp section heading cannot have leading or trailing whitespace.\n```\n\n## Acceptance criteria\n\n- AC1: Calling HelpFormatter.write_heading('') or HelpFormatter.write_heading('   ') raises ValueError with message 'Help section heading cannot be empty or whitespace-only.'\n- AC2: Calling HelpFormatter.write_heading('Line1\\nLine2') or HelpFormatter.write_heading('Line1\\rLine2') raises ValueError with message 'Help section heading cannot contain newline characters.'\n- AC3: Calling HelpFormatter.write_heading(' Options') or HelpFormatter.write_heading('Options ') or HelpFormatter.write_heading(' Options ') raises ValueError with message 'Help section heading cannot have leading or trailing whitespace.'\n- AC4: Calling HelpFormatter.section('') or HelpFormatter.section('\\t') raises ValueError with message 'Help section heading cannot be empty or whitespace-only.'\n- AC5: Calling HelpFormatter.section('Options\\n') raises ValueError with message 'Help section heading cannot contain newline characters.'\n- AC6: Calling HelpFormatter.section(' Options') raises ValueError with message 'Help section heading cannot have leading or trailing whitespace.'\n- AC7: Valid headings passed to HelpFormatter.write_heading or HelpFormatter.section succeed without raising exceptions and format correctly.\n\n## Backward compatibility\n\nFully backward compatible for all valid, single-line, non-empty section headings without leading or trailing whitespace. Only malformed headings that previously caused corrupted formatting now raise ValueError.\nAll of click's existing tests must keep passing, and behaviour that this document does not mention must not change.\n\n## Constraints\n\n- The repository is click at commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, checked out in `/app`.\n- Make all changes inside `src/click/`. Changes anywhere else (including tests) are discarded before grading.\n- Do not add third-party dependencies.\n- Anything the Public API section names as `click.<name>` must be importable from the top-level `click` package.\n\n## Out of scope\n\n- Automatic stripping or sanitization of malformed headings.\n- Validation of normal body text or definition list terms.\n\n\nTESTS:\n```python\nimport pytest\n\n\ndef test_write_heading_empty_or_whitespace():\n    from click.formatting import HelpFormatter\n    formatter = HelpFormatter()\n    \n    with pytest.raises(ValueError) as exc_info:\n        formatter.write_heading(\"\")\n    assert str(exc_info.value) == \"Help section heading cannot be empty or whitespace-only.\"\n\n    with pytest.raises(ValueError) as exc_info:\n        formatter.write_heading(\"   \")\n    assert str(exc_info.value) == \"Help section heading cannot be empty or whitespace-only.\"\n\n\ndef test_write_heading_newlines():\n    from click.formatting import HelpFormatter\n    formatter = HelpFormatter()\n    \n    with pytest.raises(ValueError) as exc_info:\n        formatter.write_heading(\"Line1\\nLine2\")\n    assert str(exc_info.value) == \"Help section heading cannot contain newline characters.\"\n\n    with pytest.raises(ValueError) as exc_info:\n        formatter.write_heading(\"Line1\\rLine2\")\n    assert str(exc_info.value) == \"Help section heading cannot contain newline characters.\"\n\n\ndef test_write_heading_leading_trailing_whitespace():\n    from click.formatting import HelpFormatter\n    formatter = HelpFormatter()\n    \n    with pytest.raises(ValueError) as exc_info:\n        formatter.write_heading(\" Options\")\n    assert str(exc_info.value) == \"Help section heading cannot have leading or trailing whitespace.\"\n\n    with pytest.raises(ValueError) as exc_info:\n        formatter.write_heading(\"Options \")\n    assert str(exc_info.value) == \"Help section heading cannot have leading or trailing whitespace.\"\n\n    with pytest.raises(ValueError) as exc_info:\n        formatter.write_heading(\" Options \")\n    assert str(exc_info.value) == \"Help section heading cannot have leading or trailing whitespace.\"\n\n\ndef test_section_empty_or_whitespace():\n    from click.formatting import HelpFormatter\n    formatter = HelpFormatter()\n    \n    with pytest.raises(ValueError) as exc_info:\n        with formatter.section(\"\"):\n            pass\n    assert str(exc_info.value) == \"Help section heading cannot be empty or whitespace-only.\"\n\n    with pytest.raises(ValueError) as exc_info:\n        with formatter.section(\"\\t\"):\n            pass\n    assert str(exc_info.value) == \"Help section heading cannot be empty or whitespace-only.\"\n\n\ndef test_section_newline():\n    from click.formatting import HelpFormatter\n    formatter = HelpFormatter()\n    \n    with pytest.raises(ValueError) as exc_info:\n        with formatter.section(\"Options\\n\"):\n            pass\n    assert str(exc_info.value) == \"Help section heading cannot contain newline characters.\"\n\n\ndef test_section_leading_trailing_whitespace():\n    from click.formatting import HelpFormatter\n    formatter = HelpFormatter()\n    \n    with pytest.raises(ValueError) as exc_info:\n        with formatter.section(\" Options\"):\n            pass\n    assert str(exc_info.value) == \"Help section heading cannot have leading or trailing whitespace.\"\n\n\ndef test_valid_headings_and_sections():\n    from click.formatting import HelpFormatter\n    formatter = HelpFormatter()\n    formatter.write_heading(\"Options\")\n    assert \"Options\" in formatter.getvalue()\n\n    with formatter.section(\"Commands\"):\n        formatter.write_text(\"test\")\n    assert \"Commands\" in formatter.getvalue()\n\n```\n\n1. criteria_coverage: for every acceptance criterion id (AC1, AC2, ...) list the test functions that check it.\n2. unfair_tests: list test functions that would fail a reasonable implementation which follows the specification\n   exactly, because they check behaviour, wording or formatting the specification does not state (or contradicts).\n   Tests of click's pre-existing behaviour are fair. Be strict but do not flag tests that follow the spec."
+   }
+  ],
+  "schema": "Alignment",
+  "schema_def": {
+   "properties": {
+    "criteria_coverage": {
+     "additionalProperties": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "description": "AC id -> test functions that check it (empty list if none)",
+     "title": "Criteria Coverage",
+     "type": "object"
+    },
+    "unfair_tests": {
+     "description": "test functions that check behaviour the instruction does not specify",
+     "items": {
+      "type": "string"
+     },
+     "title": "Unfair Tests",
+     "type": "array"
+    },
+    "rationale": {
+     "title": "Rationale",
+     "type": "string"
+    }
+   },
+   "required": [
+    "criteria_coverage",
+    "unfair_tests",
+    "rationale"
+   ],
+   "title": "Alignment",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"criteria_coverage\": {\n    \"AC1\": [\n      \"test_write_heading_empty_or_whitespace\"\n    ],\n    \"AC2\": [\n      \"test_write_heading_newlines\"\n    ],\n    \"AC3\": [\n      \"test_write_heading_leading_trailing_whitespace\"\n    ],\n    \"AC4\": [\n      \"test_section_empty_or_whitespace\"\n    ],\n    \"AC5\": [\n      \"test_section_newline\"\n    ],\n    \"AC6\": [\n      \"test_section_leading_trailing_whitespace\"\n    ],\n    \"AC7\": [\n      \"test_valid_headings_and_sections\"\n    ]\n  },\n  \"unfair_tests\": [],\n  \"rationale\": \"All provided tests directly correspond to and verify the requirements, acceptance criteria, and expected error messages specified in the task description without introducing any undocumented or contradictory checks.\"\n}",
+ "parsed": {
+  "criteria_coverage": {
+   "AC1": [
+    "test_write_heading_empty_or_whitespace"
+   ],
+   "AC2": [
+    "test_write_heading_newlines"
+   ],
+   "AC3": [
+    "test_write_heading_leading_trailing_whitespace"
+   ],
+   "AC4": [
+    "test_section_empty_or_whitespace"
+   ],
+   "AC5": [
+    "test_section_newline"
+   ],
+   "AC6": [
+    "test_section_leading_trailing_whitespace"
+   ],
+   "AC7": [
+    "test_valid_headings_and_sections"
+   ]
+  },
+  "unfair_tests": [],
+  "rationale": "All provided tests directly correspond to and verify the requirements, acceptance criteria, and expected error messages specified in the task description without introducing any undocumented or contradictory checks."
+ }
+}

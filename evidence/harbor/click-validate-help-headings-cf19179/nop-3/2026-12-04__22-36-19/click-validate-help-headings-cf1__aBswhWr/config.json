@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "tasks/click-validate-help-headings-cf19179"
+    },
+    "trial_name": "click-validate-help-headings-cf1__aBswhWr",
+    "trials_dir": "evidence/harbor/click-validate-help-headings-cf19179/nop-3/2026-12-04__22-36-19",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "e1b1bc9c-d764-47d4-a315-386d458c92c2"
+}

@@ -1,0 +1,438 @@
+{
+ "selected": [
+  11,
+  4,
+  8,
+  5,
+  0,
+  10,
+  7,
+  3,
+  1
+ ],
+ "log": [
+  {
+   "index": 0,
+   "slug": "context-aware-help-section-sorting",
+   "title": "Context-Aware Help Section Sorting",
+   "cell": [
+    "help_formatting",
+    "new_interaction"
+   ],
+   "quality": 4,
+   "rejected": false,
+   "reasons": [],
+   "selected": true
+  },
+  {
+   "index": 1,
+   "slug": "help-page-footer-banner",
+   "title": "Help Page Footer Banner via Epilog Formatting Flag",
+   "cell": [
+    "help_formatting",
+    "opt_in_behaviour_change"
+   ],
+   "quality": 3,
+   "rejected": false,
+   "reasons": [],
+   "selected": true
+  },
+  {
+   "index": 2,
+   "slug": "argument-default-fallback-to-options",
+   "title": "Argument Default Fallback to Option Values",
+   "cell": [
+    "option_argument_parsing",
+    "new_interaction"
+   ],
+   "quality": 4,
+   "rejected": true,
+   "reasons": [
+    "b: already supported at base (probe output already contains 'Hello World!': Hello World!\n/app/src/click/core.py:1371: UserWarning: The name 'name' is used by an argument and another parameter. They will overwrite each other's value during parsing. Give each parameter a unique name.\n  parser = self.make_parser(ctx)\n/app/src/click)"
+   ],
+   "selected": false
+  },
+  {
+   "index": 3,
+   "slug": "ansi-stripped-confirmation-prompts",
+   "title": "ANSI-Stripped Confirmation Prompts",
+   "cell": [
+    "prompts_termui",
+    "opt_in_behaviour_change"
+   ],
+   "quality": 4,
+   "rejected": false,
+   "reasons": [],
+   "selected": true
+  },
+  {
+   "index": 4,
+   "slug": "parameter-cross-validation",
+   "title": "Parameter Cross-Validation Constraint",
+   "cell": [
+    "parameter_types",
+    "new_rule_or_constraint"
+   ],
+   "quality": 5,
+   "rejected": false,
+   "reasons": [],
+   "selected": true
+  },
+  {
+   "index": 5,
+   "slug": "interactive-default-option",
+   "title": "Interactive Default Value Resolver Option",
+   "cell": [
+    "option_argument_parsing",
+    "new_capability"
+   ],
+   "quality": 4,
+   "rejected": false,
+   "reasons": [],
+   "selected": true
+  },
+  {
+   "index": 6,
+   "slug": "group-context-propagation-hook",
+   "title": "Group-to-Subcommand Context Propagation Hook",
+   "cell": [
+    "prompts_termui",
+    "new_interaction"
+   ],
+   "quality": 4,
+   "rejected": true,
+   "reasons": [
+    "b: already supported at base (probe output already contains 'sub received region: eu-west-1': sub received region: eu-west-1)"
+   ],
+   "selected": false
+  },
+  {
+   "index": 7,
+   "slug": "envvar-source-prefix-filter",
+   "title": "Environment Variable Source Prefix Filter",
+   "cell": [
+    "envvar_default_resolution",
+    "opt_in_behaviour_change"
+   ],
+   "quality": 3,
+   "rejected": false,
+   "reasons": [],
+   "selected": true
+  },
+  {
+   "index": 8,
+   "slug": "multi-select-prompt",
+   "title": "Interactive Multi-Select Prompt",
+   "cell": [
+    "prompts_termui",
+    "new_capability"
+   ],
+   "quality": 5,
+   "rejected": false,
+   "reasons": [],
+   "selected": true
+  },
+  {
+   "index": 9,
+   "slug": "path-case-insensitive",
+   "title": "Path Type Case-Insensitive Matching",
+   "cell": [
+    "parameter_types",
+    "opt_in_behaviour_change"
+   ],
+   "quality": 4,
+   "rejected": true,
+   "reasons": [
+    "b: identifiers already exist at base: ['case_sensitive']"
+   ],
+   "selected": false
+  },
+  {
+   "index": 10,
+   "slug": "runner-output-filter",
+   "title": "CliRunner Output Filtering",
+   "cell": [
+    "testing_utilities",
+    "opt_in_behaviour_change"
+   ],
+   "quality": 4,
+   "rejected": false,
+   "reasons": [],
+   "selected": true
+  },
+  {
+   "index": 11,
+   "slug": "context-default-provider",
+   "title": "Contextual Default Providers",
+   "cell": [
+    "commands_groups_context",
+    "new_interaction"
+   ],
+   "quality": 5,
+   "rejected": false,
+   "reasons": [],
+   "selected": true
+  }
+ ],
+ "similarity": {
+  "0,1": 0.247,
+  "0,2": 0.18,
+  "0,3": 0.066,
+  "0,4": 0.117,
+  "0,5": 0.114,
+  "0,6": 0.136,
+  "0,7": 0.122,
+  "0,8": 0.06,
+  "0,9": 0.084,
+  "0,10": 0.078,
+  "0,11": 0.1,
+  "1,2": 0.146,
+  "1,3": 0.111,
+  "1,4": 0.112,
+  "1,5": 0.158,
+  "1,6": 0.113,
+  "1,7": 0.179,
+  "1,8": 0.08,
+  "1,9": 0.14,
+  "1,10": 0.077,
+  "1,11": 0.069,
+  "2,3": 0.062,
+  "2,4": 0.136,
+  "2,5": 0.161,
+  "2,6": 0.159,
+  "2,7": 0.08,
+  "2,8": 0.077,
+  "2,9": 0.122,
+  "2,10": 0.065,
+  "2,11": 0.121,
+  "3,4": 0.048,
+  "3,5": 0.104,
+  "3,6": 0.068,
+  "3,7": 0.063,
+  "3,8": 0.329,
+  "3,9": 0.095,
+  "3,10": 0.076,
+  "3,11": 0.074,
+  "4,5": 0.151,
+  "4,6": 0.299,
+  "4,7": 0.178,
+  "4,8": 0.07,
+  "4,9": 0.05,
+  "4,10": 0.077,
+  "4,11": 0.116,
+  "5,6": 0.185,
+  "5,7": 0.181,
+  "5,8": 0.109,
+  "5,9": 0.076,
+  "5,10": 0.047,
+  "5,11": 0.185,
+  "6,7": 0.186,
+  "6,8": 0.071,
+  "6,9": 0.043,
+  "6,10": 0.094,
+  "6,11": 0.116,
+  "7,8": 0.036,
+  "7,9": 0.085,
+  "7,10": 0.028,
+  "7,11": 0.11,
+  "8,9": 0.055,
+  "8,10": 0.073,
+  "8,11": 0.084,
+  "9,10": 0.059,
+  "9,11": 0.032,
+  "10,11": 0.07
+ },
+ "screen": {
+  "results": [
+   {
+    "index": 0,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "It adds a new feature for custom help section sorting rather than fixing existing behavior.",
+    "in_scope": true,
+    "scope_rationale": "Completely self-contained and testable offline without network or credentials.",
+    "upstream_overlap": false,
+    "upstream_evidence": "Upstream changes do not contain any features regarding custom sorting weights or order interactively for help sections.",
+    "testable_offline": true,
+    "quality": 4
+   },
+   {
+    "index": 1,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "It adds a new opt-in command flag for epilog border framing.",
+    "in_scope": true,
+    "scope_rationale": "Self-contained feature, fully testable offline.",
+    "upstream_overlap": false,
+    "upstream_evidence": "No mention of epilog border framing or banner formatting in the upstream changes.",
+    "testable_offline": true,
+    "quality": 3
+   },
+   {
+    "index": 2,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "It introduces a new feature allowing an Argument to fall back to an Option's value.",
+    "in_scope": true,
+    "scope_rationale": "Purely parameter parsing logic, testable offline.",
+    "upstream_overlap": false,
+    "upstream_evidence": "Upstream changes contain parameter updates like Parameter.spec, but no option-to-argument fallback defaults.",
+    "testable_offline": true,
+    "quality": 4
+   },
+   {
+    "index": 3,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "It adds an opt-in flag to strip ANSI styling from confirm prompts.",
+    "in_scope": true,
+    "scope_rationale": "Simple string manipulation feature, testable offline.",
+    "upstream_overlap": false,
+    "upstream_evidence": "Upstream changes do not include strip_color options for confirm prompts.",
+    "testable_offline": true,
+    "quality": 4
+   },
+   {
+    "index": 4,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "It introduces a new rule and constraint feature for parameter cross-validation.",
+    "in_scope": true,
+    "scope_rationale": "Self-contained validation logic testable via CliRunner.",
+    "upstream_overlap": false,
+    "upstream_evidence": "Upstream changes contain no parameter cross-validation constraint attributes.",
+    "testable_offline": true,
+    "quality": 5
+   },
+   {
+    "index": 5,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "It adds a new interactive default value resolver option feature.",
+    "in_scope": true,
+    "scope_rationale": "Testable using inputs simulated via CliRunner.",
+    "upstream_overlap": false,
+    "upstream_evidence": "Upstream changes do not add an interactive=True parameter to Option.",
+    "testable_offline": true,
+    "quality": 4
+   },
+   {
+    "index": 6,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "It adds a new group-to-subcommand context propagation hook.",
+    "in_scope": true,
+    "scope_rationale": "Testable completely offline using standard click tests.",
+    "upstream_overlap": false,
+    "upstream_evidence": "Upstream changes do not include group-level option propagation hooks.",
+    "testable_offline": true,
+    "quality": 4
+   },
+   {
+    "index": 7,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "It adds an opt-in flag for environment variable prefix filtering.",
+    "in_scope": true,
+    "scope_rationale": "Testable offline by modifying environment variables in tests.",
+    "upstream_overlap": false,
+    "upstream_evidence": "Upstream changes contain no environment variable namespace filter pattern features.",
+    "testable_offline": true,
+    "quality": 3
+   },
+   {
+    "index": 8,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "It introduces a new multiselect prompt utility function.",
+    "in_scope": true,
+    "scope_rationale": "Termui prompt feature, testable offline via simulated input streams.",
+    "upstream_overlap": false,
+    "upstream_evidence": "Upstream changes do not introduce a multiselect function.",
+    "testable_offline": true,
+    "quality": 5
+   },
+   {
+    "index": 9,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "It adds an opt-in parameter for case-insensitive path matching.",
+    "in_scope": true,
+    "scope_rationale": "Self-contained Path parameter type change, fully testable offline.",
+    "upstream_overlap": false,
+    "upstream_evidence": "Upstream changes touch path/file objects regarding open file objects rather than case_sensitive matching.",
+    "testable_offline": true,
+    "quality": 4
+   },
+   {
+    "index": 10,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "It adds an output filter parameter to CliRunner.invoke.",
+    "in_scope": true,
+    "scope_rationale": "Testing utility enhancement, testable offline.",
+    "upstream_overlap": false,
+    "upstream_evidence": "Upstream changes added context_settings to CliRunner.invoke, but not output_filter.",
+    "testable_offline": true,
+    "quality": 4
+   },
+   {
+    "index": 11,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "It allows passing a callable taking a Context to option defaults.",
+    "in_scope": true,
+    "scope_rationale": "Contextual default resolution feature, fully testable offline.",
+    "upstream_overlap": false,
+    "upstream_evidence": "Upstream changes do not add callable default providers taking a Context argument.",
+    "testable_offline": true,
+    "quality": 5
+   }
+  ]
+ },
+ "exists_checks": {
+  "11": {
+   "already_supported": false,
+   "evidence": "def get_default(self, ctx: Context, call: bool = True) -> t.Any | t.Callable[[], t.Any] | None:\n        value = ctx.lookup_default(self.name, call=False)\n\n        if value is None and not ctx._default_map_has(self.name):\n            value = self.default\n\n        if call and callable(value):\n            value = value()\n\n        return value\n\nCurrently, click calls callables for defaults without passing any arguments (value = value()), whereas the proposed feature requires invoking them with the current Context object: value = value(ctx).",
+   "is_bug_fix": false
+  },
+  "4": {
+   "already_supported": false,
+   "evidence": "Click's `Parameter` class currently does not support `depends_on`, `mutually_exclusive_with`, or `required_with` attributes, and cross-validation constraints between parameters must be implemented manually within individual command callbacks or custom validation logic (e.g., raising `BadParameter` inside the callback as shown in the probe).",
+   "is_bug_fix": false
+  },
+  "8": {
+   "already_supported": false,
+   "evidence": "Click provides `click.prompt` and `click.confirm`, but there is no `multiselect` function or any interactive multi-select choice prompt supporting arrow key navigation and spacebar toggling in `termui.py` or anywhere else in the codebase.",
+   "is_bug_fix": false
+  },
+  "2": {
+   "already_supported": true,
+   "evidence": "probe output already contains 'Hello World!': Hello World!\n/app/src/click/core.py:1371: UserWarning: The name 'name' is used by an argument and another parameter. They will overwrite each other's value during parsing. Give each parameter a unique name.\n  parser = self.make_parser(ctx)\n/app/src/click/core.py:1364: UserWarning: The name 'name' is",
+   "is_bug_fix": false
+  },
+  "5": {
+   "already_supported": false,
+   "evidence": "Option currently has a prompt parameter, but it does not support an `interactive=True` parameter that triggers an interactive `click.prompt()` fallback when the option is omitted from arguments, environment variables, and default maps according to the requested rules.",
+   "is_bug_fix": false
+  },
+  "0": {
+   "already_supported": false,
+   "evidence": "Currently, Command.format_help hardcodes the order of help sections by calling format_usage, format_help_text, format_arguments, format_options, and format_epilog sequentially, and Group.format_options hardcodes options before commands. There is no mechanism to reorder or prioritize help sections based on custom ordering functions or weights stored in Context.meta or context_settings.",
+   "is_bug_fix": false
+  },
+  "10": {
+   "already_supported": false,
+   "evidence": "CliRunner.invoke does not take an output_filter parameter nor apply any callable to transform captured stdout/stderr before instantiating the Result object.",
+   "is_bug_fix": false
+  },
+  "7": {
+   "already_supported": false,
+   "evidence": "Click currently does not support an `envvar_filter_pattern` or `strict_envvar_prefix` mode to filter or strictly enforce prefix validation rules for auto_envvar_prefix beyond the standard prefix joining and `.replace('-', '_')` logic.",
+   "is_bug_fix": false
+  },
+  "3": {
+   "already_supported": false,
+   "evidence": "In termui.py, confirm() builds the prompt using _build_prompt(text, prompt_suffix, show_default, ...) without applying strip_ansi or having a strip_color parameter:\n\n```python\ndef confirm(\n    text: str,\n    default: bool | None = False,\n    abort: bool = False,\n    prompt_suffix: str = ': ',\n    show_default: bool = True,\n    err: bool = False,\n) -> bool:\n    prompt = _build_prompt(\n        text,\n        prompt_suffix,\n        show_default,\n        \"y/n\" if default is None else (\"Y/n\" if default else \"y/N\"),\n    )\n```",
+   "is_bug_fix": false
+  },
+  "6": {
+   "already_supported": true,
+   "evidence": "probe output already contains 'sub received region: eu-west-1': sub received region: eu-west-1",
+   "is_bug_fix": false
+  },
+  "1": {
+   "already_supported": false,
+   "evidence": "def format_epilog(self, ctx: Context, formatter: HelpFormatter) -> None:\n    \"\"\"Writes the epilog into the formatter if it exists.\"\"\"\n    if self.epilog:\n        epilog = inspect.cleandoc(self.epilog)\n        formatter.write_paragraph()\n\n        with formatter.indentation():\n            formatter.write_text(epilog)",
+   "is_bug_fix": false
+  }
+ }
+}

@@ -1,0 +1,29 @@
+/home/user/work/click-task-factory/.venv/bin/harbor run -p tasks-seed11/click-interactive-default-option-cf19179 -a nop -k 1 -o evidence/harbor/click-interactive-default-option-cf19179/nop-1 --no-delete -y
+rc=0
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:35 0:00:00
+adhoc • nop
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 35s
+Results written to 
+evidence/harbor/click-interactive-default-option-cf19179/nop-1/2026-12-04__23-21
+-11/result.json
+Inspect results by running `harbor view 
+evidence/harbor/click-interactive-default-option-cf19179/nop-1`
+Share results by running `harbor upload 
+evidence/harbor/click-interactive-default-option-cf19179/nop-1/2026-12-04__23-21
+-11`
+
+
+fatal: bad revision 'HEAD'

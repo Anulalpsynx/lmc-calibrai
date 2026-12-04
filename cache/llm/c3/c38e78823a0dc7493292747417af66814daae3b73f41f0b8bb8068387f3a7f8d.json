@@ -1,0 +1,84 @@
+{
+ "key": "c38e78823a0dc7493292747417af66814daae3b73f41f0b8bb8068387f3a7f8d",
+ "stage": "align_help-page-footer-banner_10",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 2230,
+  "output_tokens": 280
+ },
+ "request": {
+  "stage": "align_help-page-footer-banner_10",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "You review hidden tests for a coding task. The agent sees only the specification; the tests decide pass/fail.\n\nSPECIFICATION:\n# Help Page Footer Banner via Epilog Formatting Flag\n\n## Context\n\nCommand-line interface developers often want to highlight copyright notices, company branding, or important warnings at the bottom of generated help pages. Without automatic framing, developers must manually construct ASCII borders or leave notices unformatted, which reduces visual clarity. This feature provides an opt-in command flag to automatically enclose help epilogs in a clean decorative box.\n\n## Required behaviour\n\n1. Command accepts an optional boolean attribute frame_epilog defaulting to False.\n2. When frame_epilog is False, Command.format_epilog leaves the epilog unbordered and preserves all existing help formatting behaviour.\n3. When frame_epilog is True and an epilog is present, Command.format_epilog wraps the epilog text inside an ASCII box border consisting of top and bottom horizontal bars and vertical side pipes.\n4. Indentation, paragraph structure, and wrapping of the epilog text are fully preserved within the interior of the decorative frame.\n5. An empty or absent epilog produces no decorative frame even when frame_epilog is set to True.\n\n## Public API\n\n- `click.Command(..., frame_epilog: bool = False)`\n  Initializes a command with an option to frame its help epilog with an ASCII border when enabled.\n\n## Examples\n\n### Unbordered Epilog Default\n\n```python\nimport click\n\n@click.command(epilog=\"Copyright 2026 ACME Corp.\")\ndef cli():\n    pass\n\nfrom click.testing import CliRunner\nresult = CliRunner().invoke(cli, [\"--help\"])\nprint(result.output)\n```\n\nExpected:\n\n```\nUsage: cli [OPTIONS]\n\nOptions:\n  --help  Show this message and exit.\n\nCopyright 2026 ACME Corp.\n```\n\n### Framed Epilog\n\n```python\nimport click\n\n@click.command(epilog=\"Copyright 2026 ACME Corp.\", frame_epilog=True)\ndef cli():\n    pass\n\nfrom click.testing import CliRunner\nresult = CliRunner().invoke(cli, [\"--help\"])\nprint(result.output)\n```\n\nExpected:\n\n```\nUsage: cli [OPTIONS]\n\nOptions:\n  --help  Show this message and exit.\n\n+----------------------------+\n| Copyright 2026 ACME Corp.  |\n+----------------------------+\n```\n\n## Acceptance criteria\n\n- AC1: Instantiating click.Command with frame_epilog=False renders help output with an unbordered epilog matching previous versions.\n- AC2: Instantiating click.Command with frame_epilog=True renders help output with an epilog enclosed in a top bar, bottom bar, and side pipes.\n- AC3: When frame_epilog=True and the epilog spans multiple wrapped lines, each line is padded and enclosed within the side pipes of the decorative box.\n- AC4: When frame_epilog=True and the command has no epilog defined, no box border or empty frame is rendered in the help output.\n- AC5: Subclasses and decorators such as @click.command(frame_epilog=True) correctly forward the attribute to the underlying Command instance.\n\n## Backward compatibility\n\nFully backward compatible. The new parameter frame_epilog defaults to False, ensuring all existing commands retain their current help output structure unless explicitly opted in.\nAll of click's existing tests must keep passing, and behaviour that this document does not mention must not change.\n\n## Constraints\n\n- The repository is click at commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, checked out in `/app`.\n- Make all changes inside `src/click/`. Changes anywhere else (including tests) are discarded before grading.\n- Do not add third-party dependencies.\n- Anything the Public API section names as `click.<name>` must be importable from the top-level `click` package.\n\n## Out of scope\n\n- Customizable border character themes or unicode box-drawing characters.\n- Interactive terminal resizing or dynamic border colorization.\n\n\nTESTS:\n```python\nimport click\nimport pytest\n\n\ndef test_frame_epilog_false_default(runner):\n    @click.command(epilog=\"Copyright 2026 ACME Corp.\", frame_epilog=False)\n    def cli():\n        pass\n\n    result = runner.invoke(cli, [\"--help\"])\n    assert result.exit_code == 0\n    assert \"Copyright 2026 ACME Corp.\" in result.output\n    assert \"+\" not in result.output\n\n\n\n\n\n\ndef test_frame_epilog_empty_absent(runner):\n    @click.command(frame_epilog=True)\n    def cli_absent():\n        pass\n\n    @click.command(epilog=\"\", frame_epilog=True)\n    def cli_empty():\n        pass\n\n    result_absent = runner.invoke(cli_absent, [\"--help\"])\n    assert result_absent.exit_code == 0\n    assert \"+\" not in result_absent.output\n\n    result_empty = runner.invoke(cli_empty, [\"--help\"])\n    assert result_empty.exit_code == 0\n    assert \"+\" not in result_empty.output\n\n\n\n\n\n\ndef test_frame_epilog_decorator_forwarding(runner):\n    @click.command(epilog=\"Footer notice\", frame_epilog=True)\n    def cli():\n        pass\n\n    result = runner.invoke(cli, [\"--help\"])\n    assert result.exit_code == 0\n    assert \"| Footer notice |\" in result.output\n\n\ndef test_frame_epilog_false(runner):\n    @click.command(epilog=\"Copyright 2026 ACME Corp.\", frame_epilog=False)\n    def cli():\n        pass\n\n    result = runner.invoke(cli, [\"--help\"])\n    assert result.exit_code == 0\n    assert \"Copyright 2026 ACME Corp.\" in result.output\n    assert \"+\" not in result.output\n\n\ndef test_frame_epilog_true(runner):\n    @click.command(epilog=\"Copyright 2026 ACME Corp.\", frame_epilog=True)\n    def cli():\n        pass\n\n    result = runner.invoke(cli, [\"--help\"])\n    assert result.exit_code == 0\n    assert \"+----------------------------+\"\n    assert \"| Copyright 2026 ACME Corp.  |\"\n    assert \"+----------------------------+\"\n\n\ndef test_frame_epilog_multiline(runner):\n    @click.command(epilog=\"Line one\\nLine two\", frame_epilog=True)\n    def cli():\n        pass\n\n    result = runner.invoke(cli, [\"--help\"])\n    assert result.exit_code == 0\n    assert \"| Line one                   |\"\n    assert \"| Line two                   |\"\n\n\ndef test_frame_epilog_decorator_subclass(runner):\n    @click.command(epilog=\"Copyright 2026 ACME Corp.\", frame_epilog=True)\n    def cli():\n        pass\n\n    result = runner.invoke(cli, [\"--help\"])\n    assert result.exit_code == 0\n    assert \"+----------------------------+\"\n\n\ndef test_ac1_frame_epilog_false(runner):\n    @click.command(epilog=\"Copyright 2026 ACME Corp.\", frame_epilog=False)\n    def cli():\n        pass\n\n    result = runner.invoke(cli, [\"--help\"])\n    assert result.exit_code == 0\n    assert \"Copyright 2026 ACME Corp.\" in result.output\n    assert \"+\" not in result.output\n\n\n\n\n\n\ndef test_ac4_frame_epilog_absent_or_empty(runner):\n    @click.command(frame_epilog=True)\n    def cli_absent():\n        pass\n\n    @click.command(epilog=\"\", frame_epilog=True)\n    def cli_empty():\n        pass\n\n    res_absent = runner.invoke(cli_absent, [\"--help\"])\n    assert res_absent.exit_code == 0\n    assert \"+\" not in res_absent.output\n\n    res_empty = runner.invoke(cli_empty, [\"--help\"])\n    assert res_empty.exit_code == 0\n    assert \"+\" not in res_empty.output\n\n\ndef test_ac5_frame_epilog_decorator_forwarding(runner):\n    @click.command(epilog=\"Footer notice\", frame_epilog=True)\n    def cli():\n        pass\n\n    result = runner.invoke(cli, [\"--help\"])\n    assert result.exit_code == 0\n    assert \"| Footer notice |\".strip() in result.output\n\n```\n\n1. criteria_coverage: for every acceptance criterion id (AC1, AC2, ...) list the test functions that check it.\n2. unfair_tests: list test functions that would fail a reasonable implementation which follows the specification\n   exactly, because they check behaviour, wording or formatting the specification does not state (or contradicts).\n   Tests of click's pre-existing behaviour are fair. Be strict but do not flag tests that follow the spec."
+   }
+  ],
+  "schema": "Alignment",
+  "schema_def": {
+   "properties": {
+    "criteria_coverage": {
+     "additionalProperties": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "description": "AC id -> test functions that check it (empty list if none)",
+     "title": "Criteria Coverage",
+     "type": "object"
+    },
+    "unfair_tests": {
+     "description": "test functions that check behaviour the instruction does not specify",
+     "items": {
+      "type": "string"
+     },
+     "title": "Unfair Tests",
+     "type": "array"
+    },
+    "rationale": {
+     "title": "Rationale",
+     "type": "string"
+    }
+   },
+   "required": [
+    "criteria_coverage",
+    "unfair_tests",
+    "rationale"
+   ],
+   "title": "Alignment",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"criteria_coverage\": {\n    \"AC1\": [\n      \"test_frame_epilog_false_default\",\n      \"test_frame_epilog_false\",\n      \"test_ac1_frame_epilog_false\"\n    ],\n    \"AC2\": [\n      \"test_frame_epilog_true\",\n      \"test_frame_epilog_decorator_subclass\"\n    ],\n    \"AC3\": [\n      \"test_frame_epilog_multiline\"\n    ],\n    \"AC4\": [\n      \"test_frame_epilog_empty_absent\",\n      \"test_ac4_frame_epilog_absent_or_empty\"\n    ],\n    \"AC5\": [\n      \"test_frame_epilog_decorator_forwarding\",\n      \"test_ac5_frame_epilog_decorator_forwarding\"\n    ]\n  },\n  \"unfair_tests\": [],\n  \"rationale\": \"All provided tests directly correspond to the specified requirements and acceptance criteria (AC1 through AC5), checking parameters, default values, behavior with empty/absent epilogs, multiline text formatting, and decorator/subclass forwarding without imposing unstated requirements.\"\n}",
+ "parsed": {
+  "criteria_coverage": {
+   "AC1": [
+    "test_frame_epilog_false_default",
+    "test_frame_epilog_false",
+    "test_ac1_frame_epilog_false"
+   ],
+   "AC2": [
+    "test_frame_epilog_true",
+    "test_frame_epilog_decorator_subclass"
+   ],
+   "AC3": [
+    "test_frame_epilog_multiline"
+   ],
+   "AC4": [
+    "test_frame_epilog_empty_absent",
+    "test_ac4_frame_epilog_absent_or_empty"
+   ],
+   "AC5": [
+    "test_frame_epilog_decorator_forwarding",
+    "test_ac5_frame_epilog_decorator_forwarding"
+   ]
+  },
+  "unfair_tests": [],
+  "rationale": "All provided tests directly correspond to the specified requirements and acceptance criteria (AC1 through AC5), checking parameters, default values, behavior with empty/absent epilogs, multiline text formatting, and decorator/subclass forwarding without imposing unstated requirements."
+ }
+}

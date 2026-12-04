@@ -1,0 +1,9 @@
+[
+ "tests/test_factory_choice_prefix_matching.py::test_choice_ambiguous_prefix_match",
+ "tests/test_factory_choice_prefix_matching.py::test_choice_exact_match_with_prefix_enabled",
+ "tests/test_factory_choice_prefix_matching.py::test_choice_match_prefix_param_and_info",
+ "tests/test_factory_choice_prefix_matching.py::test_choice_no_match_prefix",
+ "tests/test_factory_choice_prefix_matching.py::test_choice_prefix_case_insensitive",
+ "tests/test_factory_choice_prefix_matching.py::test_choice_prefix_disabled_exact_only",
+ "tests/test_factory_choice_prefix_matching.py::test_choice_unique_prefix_match"
+]

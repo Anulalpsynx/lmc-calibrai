@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "tasks-seed11/click-context-default-provider-cf19179"
+    },
+    "trial_name": "click-context-default-provider-c__omBt4cd",
+    "trials_dir": "evidence/harbor/click-context-default-provider-cf19179/nop-2/2026-12-04__23-17-54",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "72c47200-5625-48bf-b7a0-5f510857490c"
+}

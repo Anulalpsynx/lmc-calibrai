@@ -1,0 +1,47 @@
+{
+ "key": "02b4fb82b83d019ec008bef7b5ff102148b3d6c8ceb0f389bcb606a0eb6498c4",
+ "stage": "filter_probe_option-envvar-split-delimiter",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash",
+ "usage": {
+  "input_tokens": 380,
+  "output_tokens": 170
+ },
+ "request": {
+  "stage": "filter_probe_option-envvar-split-delimiter",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Write a short Python script that uses ONLY click's existing public API\n(click 8.5.1; nothing the proposal adds) to print the CURRENT behaviour most relevant to this proposal, so we can see\nwhether click already does it. Use click.testing.CliRunner for commands and print the output. No network, no TTY.\n\nProposed feature: Custom Environment Variable Delimiter for Multi-Value Options\nBehaviour change: When an Option with multiple=True or nargs != 1 parses its value from an environment variable, specifying envvar_split determines the delimiter used to split the raw environment string instead of defaulting to whitespace splitting.\nRules: ['Option.__init__ accepts envvar_split: str | None = None.', 'When an option value is resolved from ParameterSource.ENVIRONMENT for multiple=True or nargs > 1 options:', \"If envvar_split is set to a non-empty string (e.g. envvar_split=','), the raw environment string is split using value.split(envvar_split).\", 'If envvar_split is not whitespace, items in the split result have leading and trailing whitespace stripped.', 'If envvar_split is None (default), existing behavior using ParamType.split_envvar_value (whitespace splitting) remains unchanged.']"
+   }
+  ],
+  "schema": "Probe",
+  "schema_def": {
+   "properties": {
+    "code": {
+     "description": "a short Python script using ONLY click's existing API that prints the current behaviour most relevant to the proposal (e.g. help output, a resolved value, an error message)",
+     "title": "Code",
+     "type": "string"
+    },
+    "what_it_shows": {
+     "title": "What It Shows",
+     "type": "string"
+    }
+   },
+   "required": [
+    "code",
+    "what_it_shows"
+   ],
+   "title": "Probe",
+   "type": "object"
+  }
+ },
+ "response_text": "{\"code\":\"import click\\nfrom click.testing import CliRunner\\n\\n@click.command()\\n@click.option(\\\"--items\\\", multiple=True, envvar=\\\"MY_ITEMS\\\")\\ndef cli(items):\\n    click.echo(f\\\"Parsed items: {items}\\\")\\n\\nrunner = CliRunner()\\nresult = runner.invoke(cli, env={\\\"MY_ITEMS\\\": \\\"foo,bar,baz\\\"})\\nprint(result.output.strip())\\n\",\"what_it_shows\":\"Demonstrates that Click currently uses whitespace splitting (via ParamType.split_envvar_value) for multi-value option environment variables, parsing 'foo,bar,baz' as a single tuple element ('foo,bar,baz',) rather than splitting on commas.\"}",
+ "parsed": {
+  "code": "import click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option(\"--items\", multiple=True, envvar=\"MY_ITEMS\")\ndef cli(items):\n    click.echo(f\"Parsed items: {items}\")\n\nrunner = CliRunner()\nresult = runner.invoke(cli, env={\"MY_ITEMS\": \"foo,bar,baz\"})\nprint(result.output.strip())\n",
+  "what_it_shows": "Demonstrates that Click currently uses whitespace splitting (via ParamType.split_envvar_value) for multi-value option environment variables, parsing 'foo,bar,baz' as a single tuple element ('foo,bar,baz',) rather than splitting on commas."
+ }
+}

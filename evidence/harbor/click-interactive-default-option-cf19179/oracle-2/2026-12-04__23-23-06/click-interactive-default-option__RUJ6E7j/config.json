@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "tasks-seed11/click-interactive-default-option-cf19179"
+    },
+    "trial_name": "click-interactive-default-option__RUJ6E7j",
+    "trials_dir": "evidence/harbor/click-interactive-default-option-cf19179/oracle-2/2026-12-04__23-23-06",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "6c62a08c-749e-4b51-bc0a-f35ff05326f9"
+}

@@ -1,0 +1,7 @@
+name: anthropic_api
+description: Anthropic API key (optional; only if ANTHROPIC_API_KEY is set).
+tiers:
+  fast:
+    - {backend: anthropic_api, model: claude-sonnet-5-5, api_key_env: ANTHROPIC_API_KEY, requests_per_minute: 30, max_tokens: 16000}
+  strong:
+    - {backend: anthropic_api, model: claude-opus-5-5, api_key_env: ANTHROPIC_API_KEY, requests_per_minute: 20, max_tokens: 32000}

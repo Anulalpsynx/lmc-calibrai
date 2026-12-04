@@ -1,0 +1,40 @@
+{
+ "slug": "ignore-empty-envvar",
+ "status": "discarded",
+ "discard_reason": "crash: BackendError: implement_ignore-empty-envvar_0: no valid JSON after 3 attempts: Expecting ',' delimiter: line 22 column 93 (char 13177)",
+ "traceback": "Traceback (most recent call last):\n  File \"/home/user/work/click-task-factory/factory/pipeline.py\", line 161, in one\n    rec = build_task(ctx, c, i)\n  File \"/home/user/work/click-task-factory/factory/build.py\", line 130, in build_task\n    impl = implement.implement(ctx.llm, instruction, wt, lambda: _sources(ctx, wt, cand), check, ad.package_dir,\n                               cand.slug, cfg.impl_iterations)\n  File \"/home/user/work/click-task-factory/factory/implement.py\", line 177, in implement\n    edits = llm.complete(\n        [{\"role\": \"user\", \"content\": prompt(instruction, sources_fn(), feedback, source_dir)}],\n    ...<2 lines>...\n        f\"{stage_prefix}_{slug}_{it}\",\n    )\n  File \"/home/user/work/click-task-factory/factory/llm.py\", line 150, in complete\n    raise BackendError(f\"{stage}: no valid JSON after {max_attempts} attempts: {last_err}\", retryable=False)\nfactory.llm.BackendError: implement_ignore-empty-envvar_0: no valid JSON after 3 attempts: Expecting ',' delimiter: line 22 column 93 (char 13177)\n",
+ "candidate": {
+  "title": "Ignore Empty Environment Variables Option and Context Setting",
+  "slug": "ignore-empty-envvar",
+  "subsystem": "envvar_default_resolution",
+  "change_kind": "opt_in_behaviour_change",
+  "user_story": "As a CLI developer using click, I want options to ignore empty environment variables so that empty strings set in environment variables do not override configured default values.",
+  "behaviour_delta": "When ignore_empty_envvar is enabled, environment variables resolving to empty strings are ignored, causing resolution to fall back to default_map or default values.",
+  "rules": [
+   "Option.__init__ accepts ignore_empty_envvar: bool | None = None. Context.__init__ accepts ignore_empty_envvars: bool = False.",
+   "If Option.ignore_empty_envvar is None, it inherits Context.ignore_empty_envvars.",
+   "When the effective ignore_empty_envvar setting is True, Option.resolve_envvar_value ignores environment variable values that equal empty string ''.",
+   "If an envvar is ignored due to being empty, click falls back to default_map or parameter default, and Context.get_parameter_source returns ParameterSource.DEFAULT_MAP or ParameterSource.DEFAULT instead of ENVIRONMENT.",
+   "If envvar is a list/tuple of environment variable names, empty values are skipped and subsequent environment variables in the list are checked."
+  ],
+  "interactions": [
+   "Interacts with Option.resolve_envvar_value, Context.auto_envvar_prefix, and ParameterSource tracking."
+  ],
+  "api_surface": [
+   "Context.__init__(..., ignore_empty_envvars: bool = False) -> None",
+   "Context.ignore_empty_envvars: bool",
+   "Option.__init__(..., ignore_empty_envvar: bool | None = None) -> None",
+   "Option.ignore_empty_envvar: bool | None"
+  ],
+  "new_identifiers": [
+   "ignore_empty_envvar",
+   "ignore_empty_envvars"
+  ],
+  "touched_modules": [
+   "core.py"
+  ],
+  "why_realistic": "In automated execution environments or containers, environment variables are frequently defined as empty strings when unset. Treating empty strings as unset prevents unexpected errors or unexpected blank CLI option values.",
+  "difficulty": "medium"
+ },
+ "events": []
+}

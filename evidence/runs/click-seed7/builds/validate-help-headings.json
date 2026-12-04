@@ -1,0 +1,501 @@
+{
+ "slug": "validate-help-headings",
+ "candidate": {
+  "title": "Validate Single-Line Non-Empty Section Headings in HelpFormatter",
+  "slug": "validate-help-headings",
+  "subsystem": "help_formatting",
+  "change_kind": "new_rule_or_constraint",
+  "user_story": "As a CLI developer using click, I want HelpFormatter to validate section headings so that empty, whitespace-only, or multi-line section titles raise an explicit exception rather than corrupting help layout.",
+  "behaviour_delta": "Calling HelpFormatter.write_heading or HelpFormatter.section with an invalid heading (empty, whitespace-only, containing newline characters, or with leading/trailing whitespace) now raises a ValueError with an exact error message instead of emitting corrupted output.",
+  "rules": [
+   "HelpFormatter.write_heading(heading) validates that heading is a string.",
+   "If heading is empty or contains only whitespace, raise ValueError('Help section heading cannot be empty or whitespace-only.')",
+   "If heading contains newline characters ('\\n' or '\\r'), raise ValueError('Help section heading cannot contain newline characters.')",
+   "If heading has leading or trailing whitespace, raise ValueError('Help section heading cannot have leading or trailing whitespace.')",
+   "HelpFormatter.section(name) validates name using the exact same constraints prior to entering the section context."
+  ],
+  "interactions": [
+   "Interacts with HelpFormatter.section context manager and HelpFormatter.write_heading method.",
+   "Ensures custom section rendering in Command.format_help or custom HelpFormatter subclasses fails fast on malformed section titles."
+  ],
+  "api_surface": [
+   "HelpFormatter.write_heading(heading: str) -> None",
+   "HelpFormatter.section(name: str) -> cabc.Generator[None]"
+  ],
+  "new_identifiers": [],
+  "touched_modules": [
+   "formatting.py"
+  ],
+  "why_realistic": "CLI developers often dynamically generate help sections or split command docs into custom groups. Passing blank or multi-line strings as section headers causes silently broken indentation and unreadable CLI outputs.",
+  "difficulty": "easy"
+ },
+ "status": "packaged",
+ "events": [
+  {
+   "stage": "instruction",
+   "criteria": 7,
+   "examples": 4
+  },
+  {
+   "stage": "implement",
+   "ok": true,
+   "iterations": 3
+  },
+  {
+   "stage": "testgen",
+   "tests": 7
+  },
+  {
+   "stage": "classify",
+   "round": 0,
+   "f2p": 6,
+   "fail_on_patch": 0,
+   "regressions": 0,
+   "already_passing": 1
+  },
+  {
+   "stage": "G5_alignment",
+   "unfair": 0,
+   "uncovered": [],
+   "unknown_names": []
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 0,
+   "mutants": 16,
+   "killed": 16,
+   "score": 1.0
+  },
+  {
+   "stage": "packaged",
+   "task_id": "click-validate-help-headings-cf19179",
+   "f2p": 6,
+   "mutation": 1.0
+  }
+ ],
+ "manual_fixes": 0,
+ "implement": {
+  "ok": true,
+  "iterations": 3,
+  "history": [
+   {
+    "iteration": 0,
+    "status": "check_failed",
+    "feedback": "147 existing click tests now fail (backward compatibility broken). First failures:\nFFFFFFFFFF                                                               [100%]\n=================================== FAILURES ===================================\n______________________________ test_argument_help ______________________________\ntests/test_arguments.py:303: in test_argument_help\n    assert result.exit_code == 0, result.output\nE   AssertionError: \nE   assert 1 == 0\nE    +  where 1 = <Result TypeError(\"'>' not supported between instances of 'str' and 'set'\")>.exit_code\n_____________ test_argument_help_deprecated_without_help_lists_all _____________\ntests/test_arguments.py:373: in test_argument_help_deprecated_without_help_lists_all\n    assert result.exit_code == 0, result.output\nE   AssertionError: \nE   assert 1 == 0\nE    +  where 1 = <Result TypeError(\"'>' not supported between instances of 'str' and 'set'\")>.exit_code\n__________________ test_argument_help_empty_string_lists_all ___________________\ntests/test_arguments.py:395: in test_argument_help_empty_string_lists_all\n    assert result.exit_code == 0, result.output\nE   AssertionError: \nE   assert 1 == 0\nE    +  where 1 = <Result TypeError(\"'>' not supported between instances of 'str' and 'set'\")>.exit_code\n_______________ test_argument_help_lists_undocumented_arguments ________________\ntests/test_arguments.py:338: in test_argument_help_lists_undocumented_arguments\n    assert result.exit_code == 0, result.output\nE   AssertionError: \nE   assert 1 == 0\nE    +  where 1 = <Result TypeError(\"'>' not supported between instances of 'str' and 'set'\")>.exit_code\n_____________________ test_argument_help_optional_metavar ______________________\ntests/test_arguments.py:427: in test_argument_help_optional_metavar\n    assert result.exit_code == 0, result.output\nE   AssertionError: \nE   assert 1 == 0\nE    +  where 1 = <Result TypeError(\"'>' not supported between instances of 'str' and 'set'\")>.exit_code\n_____________ test_argument_help_options_only_no_arguments_section _____________\ntests/test_arguments.py:321: in test_argument_help_options_only_no_arguments_section\n    assert result.exit_code == 0, result.output\nE   AssertionError: \nE   assert 1 == 0\nE    +  where 1 = <Result TypeError(\"'>' not supported between instances of 'str' and 'set'\")>.exit_code\n__________ test_argument_help_undocumented_arguments_only_no_section ___________\ntests/test_arguments.py:359: in test_argument_help_undocumented_arguments_only_no_section\n    assert result.exit_code == 0, result.output\nE   AssertionError: \nE   assert 1 == 0\nE    +  where 1 = <Result TypeError(\"'>' not supported between instances of 'str' and 'set'\")>.exit_code\n______________ test_argument_metavar_marks_optional[kwargs0-FOO] _______________\ntests/test_arguments.py:465: in test_argument_metavar_marks_optional\n    assert result.exit_code == 0\nE   assert 1 == 0\nE    +  where 1 = <Result TypeError(\"'>' not supported between instances of 'str' and 'set'\")>.exit_code\n______"
+   },
+   {
+    "iteration": 1,
+    "status": "check_failed",
+    "feedback": "147 existing click tests now fail (backward compatibility broken). First failures:\nFFFFFFFFFF                                                               [100%]\n=================================== FAILURES ===================================\n______________________________ test_argument_help ______________________________\ntests/test_arguments.py:303: in test_argument_help\n    assert result.exit_code == 0, result.output\nE   AssertionError: \nE   assert 1 == 0\nE    +  where 1 = <Result TypeError(\"'>' not supported between instances of 'str' and 'set'\")>.exit_code\n_____________ test_argument_help_deprecated_without_help_lists_all _____________\ntests/test_arguments.py:373: in test_argument_help_deprecated_without_help_lists_all\n    assert result.exit_code == 0, result.output\nE   AssertionError: \nE   assert 1 == 0\nE    +  where 1 = <Result TypeError(\"'>' not supported between instances of 'str' and 'set'\")>.exit_code\n__________________ test_argument_help_empty_string_lists_all ___________________\ntests/test_arguments.py:395: in test_argument_help_empty_string_lists_all\n    assert result.exit_code == 0, result.output\nE   AssertionError: \nE   assert 1 == 0\nE    +  where 1 = <Result TypeError(\"'>' not supported between instances of 'str' and 'set'\")>.exit_code\n_______________ test_argument_help_lists_undocumented_arguments ________________\ntests/test_arguments.py:338: in test_argument_help_lists_undocumented_arguments\n    assert result.exit_code == 0, result.output\nE   AssertionError: \nE   assert 1 == 0\nE    +  where 1 = <Result TypeError(\"'>' not supported between instances of 'str' and 'set'\")>.exit_code\n_____________________ test_argument_help_optional_metavar ______________________\ntests/test_arguments.py:427: in test_argument_help_optional_metavar\n    assert result.exit_code == 0, result.output\nE   AssertionError: \nE   assert 1 == 0\nE    +  where 1 = <Result TypeError(\"'>' not supported between instances of 'str' and 'set'\")>.exit_code\n_____________ test_argument_help_options_only_no_arguments_section _____________\ntests/test_arguments.py:321: in test_argument_help_options_only_no_arguments_section\n    assert result.exit_code == 0, result.output\nE   AssertionError: \nE   assert 1 == 0\nE    +  where 1 = <Result TypeError(\"'>' not supported between instances of 'str' and 'set'\")>.exit_code\n__________ test_argument_help_undocumented_arguments_only_no_section ___________\ntests/test_arguments.py:359: in test_argument_help_undocumented_arguments_only_no_section\n    assert result.exit_code == 0, result.output\nE   AssertionError: \nE   assert 1 == 0\nE    +  where 1 = <Result TypeError(\"'>' not supported between instances of 'str' and 'set'\")>.exit_code\n______________ test_argument_metavar_marks_optional[kwargs0-FOO] _______________\ntests/test_arguments.py:465: in test_argument_metavar_marks_optional\n    assert result.exit_code == 0\nE   assert 1 == 0\nE    +  where 1 = <Result TypeError(\"'>' not supported between instances of 'str' and 'set'\")>.exit_code\n______"
+   },
+   {
+    "iteration": 2,
+    "status": "ok",
+    "feedback": ""
+   }
+  ]
+ },
+ "criteria_map_writer": {
+  "AC1": [
+   "test_write_heading_empty_or_whitespace"
+  ],
+  "AC2": [
+   "test_write_heading_newlines"
+  ],
+  "AC3": [
+   "test_write_heading_leading_trailing_whitespace"
+  ],
+  "AC4": [
+   "test_section_empty_or_whitespace"
+  ],
+  "AC5": [
+   "test_section_newline"
+  ],
+  "AC6": [
+   "test_section_leading_trailing_whitespace"
+  ],
+  "AC7": [
+   "test_valid_headings_and_sections"
+  ]
+ },
+ "G5": {
+  "unknown_api_names": [],
+  "unfair_dropped": [],
+  "criteria": [
+   "AC1",
+   "AC2",
+   "AC3",
+   "AC4",
+   "AC5",
+   "AC6",
+   "AC7"
+  ],
+  "uncovered_criteria": [],
+  "coverage": {
+   "AC1": [
+    "test_write_heading_empty_or_whitespace"
+   ],
+   "AC2": [
+    "test_write_heading_newlines"
+   ],
+   "AC3": [
+    "test_write_heading_leading_trailing_whitespace"
+   ],
+   "AC4": [
+    "test_section_empty_or_whitespace"
+   ],
+   "AC5": [
+    "test_section_newline"
+   ],
+   "AC6": [
+    "test_section_leading_trailing_whitespace"
+   ],
+   "AC7": [
+    "test_valid_headings_and_sections"
+   ]
+  },
+  "rationale": "All provided tests directly correspond to and verify the requirements, acceptance criteria, and expected error messages specified in the task description without introducing any undocumented or contradictory checks.",
+  "passed": true
+ },
+ "G4": {
+  "rounds": [
+   {
+    "round": 0,
+    "mutants": 16,
+    "killed": 16,
+    "score": 1.0
+   }
+  ],
+  "mutants": [
+   {
+    "id": 0,
+    "file": "src/click/formatting.py",
+    "line": 206,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_validate_help_headings.py::test_section_empty_or_whitespace",
+     "tests/test_factory_validate_help_headings.py::test_section_leading_trailing_whitespace",
+     "tests/test_factory_validate_help_headings.py::test_section_newline",
+     "tests/test_factory_validate_help_headings.py::test_write_heading_empty_or_whitespace",
+     "tests/test_factory_validate_help_headings.py::test_write_heading_leading_trailing_whitespace",
+     "tests/test_factory_validate_help_headings.py::test_write_heading_newlines"
+    ],
+    "p2p_failed": 148
+   },
+   {
+    "id": 1,
+    "file": "src/click/formatting.py",
+    "line": 206,
+    "operator": "swap_boolean",
+    "description": "Or -> And",
+    "reward": 0.6667,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_validate_help_headings.py::test_section_empty_or_whitespace",
+     "tests/test_factory_validate_help_headings.py::test_write_heading_empty_or_whitespace"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 2,
+    "file": "src/click/formatting.py",
+    "line": 207,
+    "operator": "change_constant",
+    "description": "constant 'Help section heading cannot be empty or whitespace-only.' -> ''",
+    "reward": 0.6667,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_validate_help_headings.py::test_section_empty_or_whitespace",
+     "tests/test_factory_validate_help_headings.py::test_write_heading_empty_or_whitespace"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 3,
+    "file": "src/click/formatting.py",
+    "line": 207,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.6667,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_validate_help_headings.py::test_section_empty_or_whitespace",
+     "tests/test_factory_validate_help_headings.py::test_write_heading_empty_or_whitespace"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 4,
+    "file": "src/click/formatting.py",
+    "line": 208,
+    "operator": "change_constant",
+    "description": "constant '\\n' -> ''",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_validate_help_headings.py::test_section_leading_trailing_whitespace",
+     "tests/test_factory_validate_help_headings.py::test_write_heading_leading_trailing_whitespace"
+    ],
+    "p2p_failed": 148
+   },
+   {
+    "id": 5,
+    "file": "src/click/formatting.py",
+    "line": 208,
+    "operator": "change_constant",
+    "description": "constant '\\r' -> ''",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_validate_help_headings.py::test_section_leading_trailing_whitespace",
+     "tests/test_factory_validate_help_headings.py::test_write_heading_leading_trailing_whitespace"
+    ],
+    "p2p_failed": 148
+   },
+   {
+    "id": 6,
+    "file": "src/click/formatting.py",
+    "line": 208,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_validate_help_headings.py::test_section_leading_trailing_whitespace",
+     "tests/test_factory_validate_help_headings.py::test_section_newline",
+     "tests/test_factory_validate_help_headings.py::test_write_heading_leading_trailing_whitespace",
+     "tests/test_factory_validate_help_headings.py::test_write_heading_newlines"
+    ],
+    "p2p_failed": 148
+   },
+   {
+    "id": 7,
+    "file": "src/click/formatting.py",
+    "line": 208,
+    "operator": "swap_boolean",
+    "description": "Or -> And",
+    "reward": 0.6667,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_validate_help_headings.py::test_section_newline",
+     "tests/test_factory_validate_help_headings.py::test_write_heading_newlines"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 8,
+    "file": "src/click/formatting.py",
+    "line": 208,
+    "operator": "swap_comparison",
+    "description": "In -> NotIn",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_validate_help_headings.py::test_section_leading_trailing_whitespace",
+     "tests/test_factory_validate_help_headings.py::test_section_newline",
+     "tests/test_factory_validate_help_headings.py::test_write_heading_leading_trailing_whitespace",
+     "tests/test_factory_validate_help_headings.py::test_write_heading_newlines"
+    ],
+    "p2p_failed": 148
+   },
+   {
+    "id": 9,
+    "file": "src/click/formatting.py",
+    "line": 208,
+    "operator": "swap_comparison",
+    "description": "In -> NotIn",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_validate_help_headings.py::test_section_leading_trailing_whitespace",
+     "tests/test_factory_validate_help_headings.py::test_write_heading_leading_trailing_whitespace",
+     "tests/test_factory_validate_help_headings.py::test_write_heading_newlines"
+    ],
+    "p2p_failed": 148
+   },
+   {
+    "id": 10,
+    "file": "src/click/formatting.py",
+    "line": 209,
+    "operator": "change_constant",
+    "description": "constant 'Help section heading cannot contain newline characters.' -> ''",
+    "reward": 0.6667,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_validate_help_headings.py::test_section_newline",
+     "tests/test_factory_validate_help_headings.py::test_write_heading_newlines"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 11,
+    "file": "src/click/formatting.py",
+    "line": 209,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.6667,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_validate_help_headings.py::test_section_newline",
+     "tests/test_factory_validate_help_headings.py::test_write_heading_newlines"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 12,
+    "file": "src/click/formatting.py",
+    "line": 210,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_validate_help_headings.py::test_section_leading_trailing_whitespace",
+     "tests/test_factory_validate_help_headings.py::test_write_heading_leading_trailing_whitespace"
+    ],
+    "p2p_failed": 148
+   },
+   {
+    "id": 13,
+    "file": "src/click/formatting.py",
+    "line": 210,
+    "operator": "swap_comparison",
+    "description": "NotEq -> Eq",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_validate_help_headings.py::test_section_leading_trailing_whitespace",
+     "tests/test_factory_validate_help_headings.py::test_write_heading_leading_trailing_whitespace"
+    ],
+    "p2p_failed": 148
+   },
+   {
+    "id": 14,
+    "file": "src/click/formatting.py",
+    "line": 211,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.6667,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_validate_help_headings.py::test_section_leading_trailing_whitespace",
+     "tests/test_factory_validate_help_headings.py::test_write_heading_leading_trailing_whitespace"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 15,
+    "file": "src/click/formatting.py",
+    "line": 212,
+    "operator": "change_constant",
+    "description": "constant 'Help section heading cannot have leading or trailing whitespace.' -> ''",
+    "reward": 0.6667,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_validate_help_headings.py::test_section_leading_trailing_whitespace",
+     "tests/test_factory_validate_help_headings.py::test_write_heading_leading_trailing_whitespace"
+    ],
+    "p2p_failed": 0
+   }
+  ],
+  "threshold": 0.8,
+  "score": 1.0,
+  "passed": true
+ },
+ "task_id": "click-validate-help-headings-cf19179",
+ "task_dir": "tasks/click-validate-help-headings-cf19179",
+ "f2p": [
+  "tests/test_factory_validate_help_headings.py::test_section_empty_or_whitespace",
+  "tests/test_factory_validate_help_headings.py::test_section_leading_trailing_whitespace",
+  "tests/test_factory_validate_help_headings.py::test_section_newline",
+  "tests/test_factory_validate_help_headings.py::test_write_heading_empty_or_whitespace",
+  "tests/test_factory_validate_help_headings.py::test_write_heading_leading_trailing_whitespace",
+  "tests/test_factory_validate_help_headings.py::test_write_heading_newlines"
+ ],
+ "feature_p2p": [
+  "tests/test_factory_validate_help_headings.py::test_valid_headings_and_sections"
+ ],
+ "p2p_count": 2411,
+ "seconds": 213.3,
+ "model_calls": 23,
+ "models_by_stage": {
+  "filter_probe": "gemini-3.5-flash-lite",
+  "filter_exists": "gemini-3.5-flash-lite",
+  "instruct": "gemini-3.5-flash-lite",
+  "implement": "gemini-3.5-flash-lite",
+  "testgen": "gemini-3.5-flash-lite",
+  "align": "gemini-3.5-flash-lite"
+ },
+ "gates": {
+  "task": "click-validate-help-headings-cf19179",
+  "lint": [],
+  "runs": [
+   {
+    "reward": 0.0,
+    "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/nop-1/2026-12-04__22-33-46",
+    "rc": 0,
+    "agent": "nop",
+    "repeat": 1,
+    "seconds": 37.9
+   },
+   {
+    "reward": 1.0,
+    "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/oracle-1/2026-12-04__22-34-24",
+    "rc": 0,
+    "agent": "oracle",
+    "repeat": 1,
+    "seconds": 39.4
+   },
+   {
+    "reward": 0.0,
+    "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/nop-2/2026-12-04__22-35-04",
+    "rc": 0,
+    "agent": "nop",
+    "repeat": 2,
+    "seconds": 37.8
+   },
+   {
+    "reward": 1.0,
+    "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/oracle-2/2026-12-04__22-35-41",
+    "rc": 0,
+    "agent": "oracle",
+    "repeat": 2,
+    "seconds": 37.5
+   },
+   {
+    "reward": 0.0,
+    "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/nop-3/2026-12-04__22-36-19",
+    "rc": 0,
+    "agent": "nop",
+    "repeat": 3,
+    "seconds": 38.3
+   },
+   {
+    "reward": 1.0,
+    "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/oracle-3/2026-12-04__22-36-57",
+    "rc": 0,
+    "agent": "oracle",
+    "repeat": 3,
+    "seconds": 37.8
+   }
+  ],
+  "G0": true,
+  "G1": true,
+  "G2": true,
+  "G3": true,
+  "lint_all_rules": [],
+  "nop_rewards": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "oracle_rewards": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ }
+}

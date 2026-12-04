@@ -1,0 +1,563 @@
+{
+ "slug": "envvar-source-prefix-filter",
+ "candidate": {
+  "title": "Environment Variable Source Prefix Filter",
+  "slug": "envvar-source-prefix-filter",
+  "subsystem": "envvar_default_resolution",
+  "change_kind": "opt_in_behaviour_change",
+  "user_story": "As a CLI developer using click, I want an opt-in flag on Context or Command to restrict automatic envvar prefix matching to specific allowed namespaces, so that auto_envvar_prefix does not accidentally scoop up unrelated environment variables.",
+  "behaviour_delta": "Introduces an opt-in parameter `envvar_filter_pattern` or strict prefix validation mode ensuring auto_envvar_prefix only considers environment variables matching specific regex or naming constraints.",
+  "rules": [
+   "When `envvar_strict_prefix` or similar opt-in flag is enabled on Context or Command, environment variable lookup enforces exact case or separator policies.",
+   "Existing auto_envvar_prefix behavior remains completely unchanged by default.",
+   "If enabled, environment variables lacking the exact normalized prefix structure are ignored rather than raising unexpected parsing issues."
+  ],
+  "interactions": [
+   "Interacts with Context, Command, and Parameter envvar resolution logic.",
+   "Works alongside ParameterSource tracking."
+  ],
+  "api_surface": [
+   "class Context: ... (add strict_envvar_prefix: bool = False)",
+   "class Command: ... (add strict_envvar_prefix: bool = False)"
+  ],
+  "new_identifiers": [
+   "strict_envvar_prefix"
+  ],
+  "touched_modules": [
+   "core.py"
+  ],
+  "why_realistic": "Large applications with auto_envvar_prefix enabled across deeply nested groups sometimes experience collisions with generic environment variables.",
+  "difficulty": "easy"
+ },
+ "status": "packaged",
+ "events": [
+  {
+   "stage": "instruction",
+   "criteria": 4,
+   "examples": 2
+  },
+  {
+   "stage": "implement",
+   "ok": true,
+   "iterations": 1
+  },
+  {
+   "stage": "testgen",
+   "tests": 5
+  },
+  {
+   "stage": "classify",
+   "round": 0,
+   "f2p": 3,
+   "fail_on_patch": 1,
+   "regressions": 0,
+   "already_passing": 1
+  },
+  {
+   "stage": "arbitrate",
+   "round": 0,
+   "implementation": [
+    "test_context_and_command_accept_strict_envvar_prefix"
+   ],
+   "test": []
+  },
+  {
+   "stage": "repair_implementation",
+   "round": 0,
+   "ok": true
+  },
+  {
+   "stage": "more_tests",
+   "round": 0
+  },
+  {
+   "stage": "classify",
+   "round": 1,
+   "f2p": 7,
+   "fail_on_patch": 0,
+   "regressions": 0,
+   "already_passing": 2
+  },
+  {
+   "stage": "G5_alignment",
+   "unfair": 0,
+   "uncovered": [],
+   "unknown_names": []
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 0,
+   "mutants": 21,
+   "killed": 17,
+   "score": 0.81
+  },
+  {
+   "stage": "packaged",
+   "task_id": "click-envvar-source-prefix-filter-cf19179",
+   "f2p": 7,
+   "mutation": 0.81
+  }
+ ],
+ "manual_fixes": 0,
+ "implement": {
+  "ok": true,
+  "iterations": 1,
+  "history": [
+   {
+    "iteration": 0,
+    "status": "ok",
+    "feedback": ""
+   }
+  ]
+ },
+ "criteria_map_writer": {
+  "AC1": [
+   "test_context_and_command_accept_strict_envvar_prefix"
+  ],
+  "AC2": [
+   "test_default_behavior_without_strict_prefix"
+  ],
+  "AC3": [
+   "test_strict_prefix_ignores_unrelated_envvars",
+   "test_strict_prefix_ignores_non_matching_auto_envvars"
+  ],
+  "AC4": [
+   "test_parameter_source_tracking_with_strict_prefix"
+  ]
+ },
+ "G5": {
+  "unknown_api_names": [],
+  "unfair_dropped": [],
+  "criteria": [
+   "AC1",
+   "AC2",
+   "AC3",
+   "AC4"
+  ],
+  "uncovered_criteria": [],
+  "coverage": {
+   "AC1": [
+    "test_context_and_command_accept_strict_envvar_prefix",
+    "test_ac1_context_and_command_accept_strict_envvar_prefix"
+   ],
+   "AC2": [
+    "test_default_behavior_without_strict_prefix",
+    "test_ac2_default_behavior_without_strict_prefix"
+   ],
+   "AC3": [
+    "test_strict_prefix_ignores_unrelated_envvars",
+    "test_strict_prefix_ignores_non_matching_auto_envvars",
+    "test_ac3_strict_prefix_ignores_unrelated_envvars"
+   ],
+   "AC4": [
+    "test_parameter_source_tracking_with_strict_prefix",
+    "test_ac4_parameter_source_tracking_with_strict_prefix"
+   ]
+  },
+  "rationale": "All tests thoroughly cover the acceptance criteria, public API, context and command parameters, and parameter source tracking specified in the task description without introducing unfair or unspecified expectations.",
+  "passed": true
+ },
+ "G4": {
+  "rounds": [
+   {
+    "round": 0,
+    "mutants": 21,
+    "killed": 17,
+    "score": 0.81
+   }
+  ],
+  "mutants": [
+   {
+    "id": 0,
+    "file": "src/click/core.py",
+    "line": 499,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_envvar_source_prefix_filter.py::test_ac1_context_and_command_accept_strict_envvar_prefix",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_context_and_command_accept_strict_envvar_prefix"
+    ],
+    "p2p_failed": 75
+   },
+   {
+    "id": 1,
+    "file": "src/click/core.py",
+    "line": 499,
+    "operator": "swap_boolean",
+    "description": "And -> Or",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_envvar_source_prefix_filter.py::test_ac1_context_and_command_accept_strict_envvar_prefix",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_ac3_strict_prefix_ignores_unrelated_envvars",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_ac4_parameter_source_tracking_with_strict_prefix",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_context_and_command_accept_strict_envvar_prefix",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_parameter_source_tracking_with_strict_prefix",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_strict_prefix_ignores_non_matching_auto_envvars",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_strict_prefix_ignores_unrelated_envvars"
+    ],
+    "p2p_failed": 1323
+   },
+   {
+    "id": 2,
+    "file": "src/click/core.py",
+    "line": 499,
+    "operator": "swap_comparison",
+    "description": "IsNot -> Is",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_envvar_source_prefix_filter.py::test_ac1_context_and_command_accept_strict_envvar_prefix",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_ac3_strict_prefix_ignores_unrelated_envvars",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_ac4_parameter_source_tracking_with_strict_prefix",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_context_and_command_accept_strict_envvar_prefix",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_parameter_source_tracking_with_strict_prefix",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_strict_prefix_ignores_non_matching_auto_envvars",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_strict_prefix_ignores_unrelated_envvars"
+    ],
+    "p2p_failed": 1323
+   },
+   {
+    "id": 3,
+    "file": "src/click/core.py",
+    "line": 500,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 4,
+    "file": "src/click/core.py",
+    "line": 501,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_envvar_source_prefix_filter.py::test_ac1_context_and_command_accept_strict_envvar_prefix",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_ac3_strict_prefix_ignores_unrelated_envvars",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_ac4_parameter_source_tracking_with_strict_prefix",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_context_and_command_accept_strict_envvar_prefix",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_parameter_source_tracking_with_strict_prefix",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_strict_prefix_ignores_non_matching_auto_envvars",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_strict_prefix_ignores_unrelated_envvars"
+    ],
+    "p2p_failed": 237
+   },
+   {
+    "id": 5,
+    "file": "src/click/core.py",
+    "line": 1068,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.7143,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_envvar_source_prefix_filter.py::test_ac1_context_and_command_accept_strict_envvar_prefix",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_context_and_command_accept_strict_envvar_prefix"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 6,
+    "file": "src/click/core.py",
+    "line": 1069,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.8571,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_envvar_source_prefix_filter.py::test_ac3_strict_prefix_ignores_unrelated_envvars"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 7,
+    "file": "src/click/core.py",
+    "line": 1070,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.8571,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_envvar_source_prefix_filter.py::test_ac3_strict_prefix_ignores_unrelated_envvars"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 8,
+    "file": "src/click/core.py",
+    "line": 1071,
+    "operator": "change_constant",
+    "description": "constant 'strict_envvar_prefix' -> ''",
+    "reward": 0.2857,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_envvar_source_prefix_filter.py::test_ac3_strict_prefix_ignores_unrelated_envvars",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_ac4_parameter_source_tracking_with_strict_prefix",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_parameter_source_tracking_with_strict_prefix",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_strict_prefix_ignores_non_matching_auto_envvars",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_strict_prefix_ignores_unrelated_envvars"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 9,
+    "file": "src/click/core.py",
+    "line": 2742,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_envvar_source_prefix_filter.py::test_ac3_strict_prefix_ignores_unrelated_envvars"
+    ],
+    "p2p_failed": 75
+   },
+   {
+    "id": 10,
+    "file": "src/click/core.py",
+    "line": 2743,
+    "operator": "change_constant",
+    "description": "constant '_' -> ''",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 11,
+    "file": "src/click/core.py",
+    "line": 2743,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.8571,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_envvar_source_prefix_filter.py::test_ac3_strict_prefix_ignores_unrelated_envvars"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 12,
+    "file": "src/click/core.py",
+    "line": 2744,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.8571,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_envvar_source_prefix_filter.py::test_ac3_strict_prefix_ignores_unrelated_envvars"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 13,
+    "file": "src/click/core.py",
+    "line": 2744,
+    "operator": "swap_boolean",
+    "description": "Or -> And",
+    "reward": 0.8571,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_envvar_source_prefix_filter.py::test_ac3_strict_prefix_ignores_unrelated_envvars"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 14,
+    "file": "src/click/core.py",
+    "line": 2746,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [],
+    "p2p_failed": 75
+   },
+   {
+    "id": 15,
+    "file": "src/click/core.py",
+    "line": 2749,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_envvar_source_prefix_filter.py::test_ac3_strict_prefix_ignores_unrelated_envvars"
+    ],
+    "p2p_failed": 149
+   },
+   {
+    "id": 16,
+    "file": "src/click/core.py",
+    "line": 2755,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [],
+    "p2p_failed": 3
+   },
+   {
+    "id": 17,
+    "file": "src/click/core.py",
+    "line": 3590,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 18,
+    "file": "src/click/core.py",
+    "line": 3591,
+    "operator": "change_constant",
+    "description": "constant '_' -> ''",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 19,
+    "file": "src/click/core.py",
+    "line": 3591,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.2857,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_envvar_source_prefix_filter.py::test_ac3_strict_prefix_ignores_unrelated_envvars",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_ac4_parameter_source_tracking_with_strict_prefix",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_parameter_source_tracking_with_strict_prefix",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_strict_prefix_ignores_non_matching_auto_envvars",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_strict_prefix_ignores_unrelated_envvars"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 20,
+    "file": "src/click/core.py",
+    "line": 3592,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.5714,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_envvar_source_prefix_filter.py::test_ac4_parameter_source_tracking_with_strict_prefix",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_parameter_source_tracking_with_strict_prefix",
+     "tests/test_factory_envvar_source_prefix_filter.py::test_strict_prefix_ignores_unrelated_envvars"
+    ],
+    "p2p_failed": 0
+   }
+  ],
+  "threshold": 0.8,
+  "score": 0.81,
+  "passed": true
+ },
+ "task_id": "click-envvar-source-prefix-filter-cf19179",
+ "task_dir": "tasks-seed11/click-envvar-source-prefix-filter-cf19179",
+ "f2p": [
+  "tests/test_factory_envvar_source_prefix_filter.py::test_ac1_context_and_command_accept_strict_envvar_prefix",
+  "tests/test_factory_envvar_source_prefix_filter.py::test_ac3_strict_prefix_ignores_unrelated_envvars",
+  "tests/test_factory_envvar_source_prefix_filter.py::test_ac4_parameter_source_tracking_with_strict_prefix",
+  "tests/test_factory_envvar_source_prefix_filter.py::test_context_and_command_accept_strict_envvar_prefix",
+  "tests/test_factory_envvar_source_prefix_filter.py::test_parameter_source_tracking_with_strict_prefix",
+  "tests/test_factory_envvar_source_prefix_filter.py::test_strict_prefix_ignores_non_matching_auto_envvars",
+  "tests/test_factory_envvar_source_prefix_filter.py::test_strict_prefix_ignores_unrelated_envvars"
+ ],
+ "feature_p2p": [
+  "tests/test_factory_envvar_source_prefix_filter.py::test_ac2_default_behavior_without_strict_prefix",
+  "tests/test_factory_envvar_source_prefix_filter.py::test_default_behavior_without_strict_prefix"
+ ],
+ "p2p_count": 2412,
+ "seconds": 312.3,
+ "model_calls": 15,
+ "models_by_stage": {
+  "filter_probe": "gemini-3.5-flash-lite",
+  "filter_exists": "gemini-3.5-flash-lite",
+  "instruct": "gemini-3.5-flash-lite",
+  "implement": "gemini-3.5-flash-lite",
+  "testgen": "gemini-3.5-flash-lite",
+  "arbitrate": "gemini-3.5-flash-lite",
+  "repair": "gemini-3.5-flash-lite",
+  "align": "gemini-3.5-flash-lite"
+ },
+ "gates": {
+  "task": "click-envvar-source-prefix-filter-cf19179",
+  "lint": [],
+  "runs": [
+   {
+    "reward": 0.0,
+    "job_dir": "evidence/harbor/click-envvar-source-prefix-filter-cf19179/nop-1/2026-12-04__23-25-44",
+    "rc": 0,
+    "agent": "nop",
+    "repeat": 1,
+    "seconds": 38.3
+   },
+   {
+    "reward": 1.0,
+    "job_dir": "evidence/harbor/click-envvar-source-prefix-filter-cf19179/oracle-1/2026-12-04__23-26-22",
+    "rc": 0,
+    "agent": "oracle",
+    "repeat": 1,
+    "seconds": 38.5
+   },
+   {
+    "reward": 0.0,
+    "job_dir": "evidence/harbor/click-envvar-source-prefix-filter-cf19179/nop-2/2026-12-04__23-27-01",
+    "rc": 0,
+    "agent": "nop",
+    "repeat": 2,
+    "seconds": 37.9
+   },
+   {
+    "reward": 1.0,
+    "job_dir": "evidence/harbor/click-envvar-source-prefix-filter-cf19179/oracle-2/2026-12-04__23-27-39",
+    "rc": 0,
+    "agent": "oracle",
+    "repeat": 2,
+    "seconds": 38.5
+   },
+   {
+    "reward": 0.0,
+    "job_dir": "evidence/harbor/click-envvar-source-prefix-filter-cf19179/nop-3/2026-12-04__23-28-17",
+    "rc": 0,
+    "agent": "nop",
+    "repeat": 3,
+    "seconds": 38.1
+   },
+   {
+    "reward": 1.0,
+    "job_dir": "evidence/harbor/click-envvar-source-prefix-filter-cf19179/oracle-3/2026-12-04__23-28-55",
+    "rc": 0,
+    "agent": "oracle",
+    "repeat": 3,
+    "seconds": 37.8
+   }
+  ],
+  "G0": true,
+  "G1": true,
+  "G2": true,
+  "G3": true,
+  "lint_all_rules": [],
+  "nop_rewards": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "oracle_rewards": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ }
+}

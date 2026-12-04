@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "evidence/harbor/click-ansi-stripped-confirmation-prompts-cf19179/oracle-2",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "tasks-seed11/click-ansi-stripped-confirmation-prompts-cf19179"
+        }
+    ]
+}

@@ -1,0 +1,82 @@
+{
+ "key": "a391fb41cc7d912eae0d15a8a1a495f4f8ff25712b59fbc79eb7c2a64ad92c51",
+ "stage": "align_context-default-provider_0",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 2182,
+  "output_tokens": 242
+ },
+ "request": {
+  "stage": "align_context-default-provider_0",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "You review hidden tests for a coding task. The agent sees only the specification; the tests decide pass/fail.\n\nSPECIFICATION:\n# Contextual Default Providers\n\n## Context\n\nCLI developers often need option defaults that depend on runtime context, such as environment objects, user configurations, or nested command states. Allowing option defaults to be callables receiving the Context object eliminates the need for hardcoded values or awkward post-parsing overrides.\n\n## Required behaviour\n\n1. Accept a callable for the default parameter of an Option which receives the current Context object as its sole argument.\n2. Evaluate the default provider callable during parameter parsing only when no value is provided via command-line arguments or environment variables.\n3. Allow the default provider callable to access context state including Context.obj, Context.meta, and parent contexts.\n4. Ensure default_map takes precedence over the contextual default provider, so the callable is not invoked if default_map specifies a value for the parameter.\n5. Treat exceptions raised by the default provider callable as parameter parsing errors, propagating them as BadParameter errors.\n\n## Public API\n\n- `click.Option(..., default: t.Any | t.Callable[[Context], t.Any] = None)`\n  Updated Option constructor accepting a callable that takes a Context object to compute a dynamic default value.\n\n## Errors\n\n- If the default provider callable raises an exception, it is caught and raised as a click.BadParameter or wrapped appropriately, resulting in 'Error: <message>' with exit code 2 when run via CliRunner.\n\n## Examples\n\n### Using Context Object to Provide Default\n\n```python\nimport click\n\n@click.command()\n@click.option('--user', default=lambda ctx: ctx.obj.get('default_user', 'guest'))\n@click.pass_context\ndef cli(ctx, user):\n    click.echo(f'User: {user}')\n\nrunner = click.testing.CliRunner()\nresult = runner.invoke(cli, obj={'default_user': 'admin'})\nprint(result.output)\n```\n\nExpected:\n\n```\nUser: admin\n```\n\n### Default Map Precedence over Contextual Default\n\n```python\nimport click\n\n@click.command()\n@click.option('--port', default=lambda ctx: 8080)\n@click.pass_context\ndef cli(ctx, port):\n    click.echo(f'Port: {port}')\n\nrunner = click.testing.CliRunner()\nresult = runner.invoke(cli, default_map={'port': 9000})\nprint(result.output)\n```\n\nExpected:\n\n```\nPort: 9000\n```\n\n## Acceptance criteria\n\n- AC1: An option with a callable default correctly invokes the callable passing the current Context object and uses its return value when no CLI argument or envvar is present.\n- AC2: If a CLI argument is explicitly provided, the default provider callable is not invoked.\n- AC3: If an environment variable provides a value, the default provider callable is not invoked.\n- AC4: If default_map specifies a value for the option, it takes precedence and the default provider callable is not invoked.\n- AC5: If the default provider callable raises an exception, click catches it and exits with error code 2, outputting the error message.\n\n## Backward compatibility\n\nFully backward compatible. Static default values and existing option behaviors remain completely unchanged.\nAll of click's existing tests must keep passing, and behaviour that this document does not mention must not change.\n\n## Constraints\n\n- The repository is click at commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, checked out in `/app`.\n- Make all changes inside `src/click/`. Changes anywhere else (including tests) are discarded before grading.\n- Do not add third-party dependencies.\n- Anything the Public API section names as `click.<name>` must be importable from the top-level `click` package.\n\n## Out of scope\n\n- Supporting contextual defaults for arguments.\n- Async default provider callables.\n\n\nTESTS:\n```python\nimport click\nimport pytest\n\n\ndef test_contextual_default_callable_invocation(runner):\n    @click.command()\n    @click.option(\"--val\", default=lambda ctx: \"computed-default\")\n    @click.pass_context\n    def cli(ctx, val):\n        click.echo(f\"Val: {val}\")\n\n    result = runner.invoke(cli, [])\n    assert result.exit_code == 0\n    assert result.output == \"Val: computed-default\\n\"\n\n\ndef test_contextual_default_accesses_context_features(runner):\n    @click.group()\n    @click.pass_context\n    def cli(ctx):\n        ctx.obj = {\"scope_val\": \"obj-value\"}\n        ctx.meta[\"meta_val\"] = \"meta-value\"\n\n    @cli.command()\n    @click.option(\n        \"--val\",\n        default=lambda ctx: f\"{ctx.obj['scope_val']}-{ctx.meta['meta_val']}\",\n    )\n    def sub(val):\n        click.echo(f\"Val: {val}\")\n\n    result = runner.invoke(cli, [\"sub\"])\n    assert result.exit_code == 0\n    assert result.output == \"Val: obj-value-meta-value\\n\"\n\n\ndef test_cli_argument_overrides_contextual_default(runner):\n    called = []\n\n    def default_provider(ctx):\n        called.append(True)\n        return \"default\"\n\n    @click.command()\n    @click.option(\"--val\", default=default_provider)\n    def cli(val):\n        click.echo(f\"Val: {val}\")\n\n    result = runner.invoke(cli, [\"--val\", \"explicit\"])\n    assert result.exit_code == 0\n    assert result.output == \"Val: explicit\\n\"\n    assert not called\n\n\ndef test_envvar_overrides_contextual_default(runner, monkeypatch):\n    monkeypatch.setenv(\"TEST_VAL\", \"env-value\")\n    called = []\n\n    def default_provider(ctx):\n        called.append(True)\n        return \"default\"\n\n    @click.command()\n    @click.option(\"--val\", envvar=\"TEST_VAL\", default=default_provider)\n    def cli(val):\n        click.echo(f\"Val: {val}\")\n\n    result = runner.invoke(cli, [])\n    assert result.exit_code == 0\n    assert result.output == \"Val: env-value\\n\"\n    assert not called\n\n\ndef test_default_map_precedence_over_contextual_default(runner):\n    called = []\n\n    def default_provider(ctx):\n        called.append(True)\n        return \"default\"\n\n    @click.command()\n    @click.option(\"--val\", default=default_provider)\n    def cli(val):\n        click.echo(f\"Val: {val}\")\n\n    result = runner.invoke(cli, [], default_map={\"val\": \"map-value\"})\n    assert result.exit_code == 0\n    assert result.output == \"Val: map-value\\n\"\n    assert not called\n\n\ndef test_default_provider_exception_handling(runner):\n    @click.command()\n    @click.option(\"--val\", default=lambda ctx: 1 / 0)\n    def cli(val):\n        click.echo(f\"Value: {val}\")\n\n    result = runner.invoke(cli, [])\n    assert result.exit_code == 2\n    assert \"Error:\" in result.output\n\n\ndef test_contextual_default_provider_basic(runner):\n    @click.command()\n    @click.option('--user', default=lambda ctx: ctx.obj.get('default_user', 'guest'))\n    @click.pass_context\n    def cli(ctx, user):\n        click.echo(f'User: {user}')\n\n    result = runner.invoke(cli, obj={'default_user': 'admin'})\n    assert result.exit_code == 0\n    assert result.output.strip() == 'User: admin'\n\n\ndef test_default_provider_exception_raises_bad_parameter(runner):\n    @click.command()\n    @click.option('--num', default=lambda ctx: int('not-an-int'))\n    def cli(num):\n        click.echo(f'Num: {num}')\n\n    result = runner.invoke(cli, [])\n    assert result.exit_code == 2\n    assert 'Error' in result.output\n\n```\n\n1. criteria_coverage: for every acceptance criterion id (AC1, AC2, ...) list the test functions that check it.\n2. unfair_tests: list test functions that would fail a reasonable implementation which follows the specification\n   exactly, because they check behaviour, wording or formatting the specification does not state (or contradicts).\n   Tests of click's pre-existing behaviour are fair. Be strict but do not flag tests that follow the spec."
+   }
+  ],
+  "schema": "Alignment",
+  "schema_def": {
+   "properties": {
+    "criteria_coverage": {
+     "additionalProperties": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "description": "AC id -> test functions that check it (empty list if none)",
+     "title": "Criteria Coverage",
+     "type": "object"
+    },
+    "unfair_tests": {
+     "description": "test functions that check behaviour the instruction does not specify",
+     "items": {
+      "type": "string"
+     },
+     "title": "Unfair Tests",
+     "type": "array"
+    },
+    "rationale": {
+     "title": "Rationale",
+     "type": "string"
+    }
+   },
+   "required": [
+    "criteria_coverage",
+    "unfair_tests",
+    "rationale"
+   ],
+   "title": "Alignment",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"criteria_coverage\": {\n    \"AC1\": [\n      \"test_contextual_default_callable_invocation\",\n      \"test_contextual_default_accesses_context_features\",\n      \"test_contextual_default_provider_basic\"\n    ],\n    \"AC2\": [\n      \"test_cli_argument_overrides_contextual_default\"\n    ],\n    \"AC3\": [\n      \"test_envvar_overrides_contextual_default\"\n    ],\n    \"AC4\": [\n      \"test_default_map_precedence_over_contextual_default\"\n    ],\n    \"AC5\": [\n      \"test_default_provider_exception_handling\",\n      \"test_default_provider_exception_raises_bad_parameter\"\n    ]\n  },\n  \"unfair_tests\": [],\n  \"rationale\": \"All provided tests directly correspond to the specification, requirements, and acceptance criteria (AC1 through AC5). There are no unfair tests, extraneous requirements, or contradictions with the prompt.\"\n}",
+ "parsed": {
+  "criteria_coverage": {
+   "AC1": [
+    "test_contextual_default_callable_invocation",
+    "test_contextual_default_accesses_context_features",
+    "test_contextual_default_provider_basic"
+   ],
+   "AC2": [
+    "test_cli_argument_overrides_contextual_default"
+   ],
+   "AC3": [
+    "test_envvar_overrides_contextual_default"
+   ],
+   "AC4": [
+    "test_default_map_precedence_over_contextual_default"
+   ],
+   "AC5": [
+    "test_default_provider_exception_handling",
+    "test_default_provider_exception_raises_bad_parameter"
+   ]
+  },
+  "unfair_tests": [],
+  "rationale": "All provided tests directly correspond to the specification, requirements, and acceptance criteria (AC1 through AC5). There are no unfair tests, extraneous requirements, or contradictions with the prompt."
+ }
+}

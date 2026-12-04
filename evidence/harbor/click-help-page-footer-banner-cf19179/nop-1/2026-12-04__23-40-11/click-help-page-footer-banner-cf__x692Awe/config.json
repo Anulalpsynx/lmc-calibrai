@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "tasks-seed11/click-help-page-footer-banner-cf19179"
+    },
+    "trial_name": "click-help-page-footer-banner-cf__x692Awe",
+    "trials_dir": "evidence/harbor/click-help-page-footer-banner-cf19179/nop-1/2026-12-04__23-40-11",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "76e8bc45-38be-4f54-9c87-6aea918a2c47"
+}

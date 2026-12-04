@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "tasks-seed11/click-interactive-default-option-cf19179"
+    },
+    "trial_name": "click-interactive-default-option__5uwYMHv",
+    "trials_dir": "evidence/harbor/click-interactive-default-option-cf19179/nop-3/2026-12-04__23-23-44",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "6e0accaa-c880-4bb4-a174-4004159c96cf"
+}

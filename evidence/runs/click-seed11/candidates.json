@@ -1,0 +1,357 @@
+[
+ {
+  "title": "Context-Aware Help Section Sorting",
+  "slug": "context-aware-help-section-sorting",
+  "subsystem": "help_formatting",
+  "change_kind": "new_interaction",
+  "user_story": "As a CLI developer using click, I want to define custom sorting weights or order interactively via context settings for help sections so that complex command suites can group primary options before advanced ones.",
+  "behaviour_delta": "HelpFormatter and Command.format_options / format_arguments can reorder or prioritize help sections based on custom ordering functions or weights stored in Context.meta or context_settings.",
+  "rules": [
+   "If no custom sort order is configured in Context, the default relative ordering of help sections (Options, Arguments, Commands) is preserved exactly.",
+   "Custom section ordering keys/weights are specified via a new context setting or formatter registration.",
+   "Hidden sections or options maintain their internal relative stability.",
+   "Does not alter help text formatting or wrapping mechanics, only the sequence in which sections are emitted."
+  ],
+  "interactions": [
+   "Interacts with Context: reads sorting rules from context settings or meta dictionary.",
+   "Interacts with Command: delegates section rendering order during format_help.",
+   "Interacts with HelpFormatter: organizes section output writing order."
+  ],
+  "api_surface": [
+   "class Context: def __init__(self, ..., help_section_order: list[str] | None = None) -> None",
+   "class Command: def format_help(self, ctx: Context, formatter: HelpFormatter) -> None"
+  ],
+  "new_identifiers": [
+   "help_section_order"
+  ],
+  "touched_modules": [
+   "core.py",
+   "formatting.py"
+  ],
+  "why_realistic": "Large CLI applications often need to prioritize common options over debugging or auxiliary options in help output for better UX, but Click previously locked the section output sequence.",
+  "difficulty": "medium"
+ },
+ {
+  "title": "Help Page Footer Banner via Epilog Formatting Flag",
+  "slug": "help-page-footer-banner",
+  "subsystem": "help_formatting",
+  "change_kind": "opt_in_behaviour_change",
+  "user_story": "As a CLI developer using click, I want to enable automatic border framing around epilogs in help outputs via an opt-in command flag so that copyright notices or branding stand out cleanly.",
+  "behaviour_delta": "When a new opt-in parameter or command attribute (e.g. frame_epilog=True) is set, Command.format_epilog wraps the epilog text inside a decorative box border.",
+  "rules": [
+   "Default behaviour (frame_epilog=False) leaves epilogs unbordered, preserving all existing help tests.",
+   "When frame_epilog=True, lines in the epilog are enclosed with ASCII border characters (e.g., top/bottom bars and side pipes).",
+   "Indentation and wrapping of the epilog text are preserved within the frame.",
+   "Empty epilogs produce no frame."
+  ],
+  "interactions": [
+   "Interacts with Command: checks the frame_epilog setting during format_epilog.",
+   "Interacts with HelpFormatter: writes out the boxed lines using standard formatter methods."
+  ],
+  "api_surface": [
+   "class Command: def __init__(self, ..., frame_epilog: bool = False) -> None"
+  ],
+  "new_identifiers": [
+   "frame_epilog"
+  ],
+  "touched_modules": [
+   "core.py",
+   "formatting.py"
+  ],
+  "why_realistic": "CLI tools frequently need to display compliance banners or release notes at the end of help screens with clear visual separation without manually drawing borders in every docstring.",
+  "difficulty": "easy"
+ },
+ {
+  "title": "Argument Default Fallback to Option Values",
+  "slug": "argument-default-fallback-to-options",
+  "subsystem": "option_argument_parsing",
+  "change_kind": "new_interaction",
+  "user_story": "As a CLI developer using click, I want an Argument to dynamically fall back to the value of a parsed Option when the argument is omitted, so that parameters can be specified positionally or via a flag interchangeably.",
+  "behaviour_delta": "Arguments can accept a reference to an option name as a fallback default source, populating the argument value from the option if no positional argument is provided.",
+  "rules": [
+   "If the positional argument is supplied on the command line, it takes precedence over the option value.",
+   "If the argument is omitted and the referenced option was provided, the argument assumes that option's parsed value.",
+   "If neither is provided, standard argument missing checks or default rules apply.",
+   "Raises a UsageError or configuration error if the referenced option name does not exist on the command."
+  ],
+  "interactions": [
+   "Interacts with Argument: evaluates option values during parsing or default resolution stage.",
+   "Interacts with _OptionParser and Command: inspects parsed option state before finalizing argument values."
+  ],
+  "api_surface": [
+   "class Argument: def __init__(self, param_decls: list[str], *, default_from_option: str | None = None, **kwargs) -> None"
+  ],
+  "new_identifiers": [
+   "default_from_option"
+  ],
+  "touched_modules": [
+   "core.py",
+   "parser.py"
+  ],
+  "why_realistic": "Many commands accept an item either as an option (e.g. --target=foo) or as a positional argument (foo), and allowing arguments to automatically inherit from their option counterpart simplifies parameter definitions.",
+  "difficulty": "hard"
+ },
+ {
+  "title": "ANSI-Stripped Confirmation Prompts",
+  "slug": "ansi-stripped-confirmation-prompts",
+  "subsystem": "prompts_termui",
+  "change_kind": "opt_in_behaviour_change",
+  "user_story": "As a CLI developer using click, I want confirm() to accept an opt-in flag that automatically strips ANSI styling from prompt text when displayed, so that styled prompts remain clean in environments without color support.",
+  "behaviour_delta": "A new keyword argument strip_color=True on confirm() strips any ANSI escape codes from the rendered prompt message before printing.",
+  "rules": [
+   "Default behaviour (strip_color=False) retains existing ANSI styling behavior in confirm().",
+   "When strip_color=True, unstyle() is applied to the prompt text prior to output.",
+   "Does not affect user input parsing or return values, only the display string of the prompt."
+  ],
+  "interactions": [
+   "Interacts with confirm(): accepts the new parameter and calls unstyle() conditionally.",
+   "Interacts with unstyle(): utilizes existing ANSI stripping routines."
+  ],
+  "api_surface": [
+   "def confirm(text: str, default: bool | None = False, abort: bool = False, prompt_suffix: str = ': ', show_default: bool = True, err: bool = False, strip_color: bool = False) -> bool"
+  ],
+  "new_identifiers": [
+   "strip_color"
+  ],
+  "touched_modules": [
+   "termui.py"
+  ],
+  "why_realistic": "Developers often use styled text for confirmation prompts to highlight warnings, but raw escape sequences can leak or cause formatting issues if streams fallback or redirect unexpectedly.",
+  "difficulty": "easy"
+ },
+ {
+  "title": "Parameter Cross-Validation Constraint",
+  "slug": "parameter-cross-validation",
+  "subsystem": "parameter_types",
+  "change_kind": "new_rule_or_constraint",
+  "user_story": "As a CLI developer using click, I want to define dependency rules and validation constraints between multiple parameters so that mutually exclusive or conditionally required parameters fail with precise error messages before the callback runs.",
+  "behaviour_delta": "Allows commands to specify validation rules across parameters (e.g. mutual exclusivity, conditional requirement) evaluated during parameter parsing, raising a BadParameter or UsageError with an exact message when violated.",
+  "rules": [
+   "A command can register parameter dependency rules via a decorator or parameter attribute 'depends_on' / 'mutually_exclusive_with'.",
+   "If parameter A is provided, any parameter listed in its mutually_exclusive_with constraint must not be provided, raising BadParameter.",
+   "If parameter A is provided, any parameter listed in its required_with constraint must also be provided, raising MissingParameter or BadParameter.",
+   "Rules are evaluated after all individual parameters have finished parsing and converting their values."
+  ],
+  "interactions": [
+   "Interacts with Parameter, Command, and Context parse_args.",
+   "Works cleanly with default values and environment variables by inspecting ParameterSource.",
+   "Integrates with standard Click exception formatting."
+  ],
+  "api_surface": [
+   "class Parameter: ... (add mutually_exclusive_with: cabc.Sequence[str] | None = None, required_with: cabc.Sequence[str] | None = None)"
+  ],
+  "new_identifiers": [
+   "mutually_exclusive_with",
+   "required_with"
+  ],
+  "touched_modules": [
+   "core.py"
+  ],
+  "why_realistic": "Real CLI tools frequently require complex parameter interdependence that currently requires manual boilerplate validation inside the command callback.",
+  "difficulty": "medium"
+ },
+ {
+  "title": "Interactive Default Value Resolver Option",
+  "slug": "interactive-default-option",
+  "subsystem": "option_argument_parsing",
+  "change_kind": "new_capability",
+  "user_story": "As a CLI developer using click, I want an option parameter that prompts the user interactively when no value is supplied on the command line or via envvar, so that users get a smooth guided experience without writing custom callback prompts.",
+  "behaviour_delta": "Adds an `interactive=True` parameter to `Option` which triggers an interactive `click.prompt()` fallback when the option is omitted from arguments, environment variables, and default maps.",
+  "rules": [
+   "When `interactive=True` is set on an `Option`, and the option value is missing from command line args, envvars, and default_map, click prompts the user using `click.prompt` with the option's help or name as the prompt text.",
+   "The prompted value goes through normal type conversion and validation as if passed via command line.",
+   "If input is aborted (e.g. EOF or Ctrl+C), click handles it via standard abort mechanisms.",
+   "Does not trigger if any default value (other than undefined) is already present unless explicitly requested."
+  ],
+  "interactions": [
+   "Interacts with Option, prompt, ParameterSource, and Context.",
+   "Respects type conversion, hidden input settings if password_option is used, and show_default rules."
+  ],
+  "api_surface": [
+   "class Option: ... (add interactive: bool = False, prompt_message: str | None = None)"
+  ],
+  "new_identifiers": [
+   "interactive"
+  ],
+  "touched_modules": [
+   "core.py",
+   "decorators.py"
+  ],
+  "why_realistic": "Command line utilities often want to accept flags non-interactively in scripts but prompt interactively when run without arguments, avoiding separate prompt code.",
+  "difficulty": "medium"
+ },
+ {
+  "title": "Group-to-Subcommand Context Propagation Hook",
+  "slug": "group-context-propagation-hook",
+  "subsystem": "prompts_termui",
+  "change_kind": "new_interaction",
+  "user_story": "As a CLI developer using click, I want parent groups to automatically pass processed context data or option values down to subcommand callbacks through a standardized hook, so that subcommands can react to group-level configurations without manual context lookups.",
+  "behaviour_delta": "Provides an opt-in hook mechanism on `Group` that automatically injects designated parent group option values into subcommand invocation keyword arguments.",
+  "rules": [
+   "Groups can specify `propagate_options: cabc.Sequence[str]`.",
+   "When invoking a subcommand, any option listed in `propagate_options` present on the parent context is passed as a keyword argument to the subcommand callback if the subcommand accepts that parameter name.",
+   "Does not overwrite explicit subcommand options if provided.",
+   "Backward compatibility is fully maintained; default behavior remains unchanged when propagate_options is empty or None."
+  ],
+  "interactions": [
+   "Interacts with Group, Context, Command.invoke, and pass_context.",
+   "Leverages Context meta and params storage to locate group-level option values."
+  ],
+  "api_surface": [
+   "class Group: ... (add propagate_options: cabc.Sequence[str] | None = None)"
+  ],
+  "new_identifiers": [
+   "propagate_options"
+  ],
+  "touched_modules": [
+   "core.py"
+  ],
+  "why_realistic": "Nested CLI tools (like git or docker) frequently pass global verbosity or configuration flags from parent groups down to deep subcommands.",
+  "difficulty": "hard"
+ },
+ {
+  "title": "Environment Variable Source Prefix Filter",
+  "slug": "envvar-source-prefix-filter",
+  "subsystem": "envvar_default_resolution",
+  "change_kind": "opt_in_behaviour_change",
+  "user_story": "As a CLI developer using click, I want an opt-in flag on Context or Command to restrict automatic envvar prefix matching to specific allowed namespaces, so that auto_envvar_prefix does not accidentally scoop up unrelated environment variables.",
+  "behaviour_delta": "Introduces an opt-in parameter `envvar_filter_pattern` or strict prefix validation mode ensuring auto_envvar_prefix only considers environment variables matching specific regex or naming constraints.",
+  "rules": [
+   "When `envvar_strict_prefix` or similar opt-in flag is enabled on Context or Command, environment variable lookup enforces exact case or separator policies.",
+   "Existing auto_envvar_prefix behavior remains completely unchanged by default.",
+   "If enabled, environment variables lacking the exact normalized prefix structure are ignored rather than raising unexpected parsing issues."
+  ],
+  "interactions": [
+   "Interacts with Context, Command, and Parameter envvar resolution logic.",
+   "Works alongside ParameterSource tracking."
+  ],
+  "api_surface": [
+   "class Context: ... (add strict_envvar_prefix: bool = False)",
+   "class Command: ... (add strict_envvar_prefix: bool = False)"
+  ],
+  "new_identifiers": [
+   "strict_envvar_prefix"
+  ],
+  "touched_modules": [
+   "core.py"
+  ],
+  "why_realistic": "Large applications with auto_envvar_prefix enabled across deeply nested groups sometimes experience collisions with generic environment variables.",
+  "difficulty": "easy"
+ },
+ {
+  "title": "Interactive Multi-Select Prompt",
+  "slug": "multi-select-prompt",
+  "subsystem": "prompts_termui",
+  "change_kind": "new_capability",
+  "user_story": "As a CLI developer, I want to prompt the user to select multiple items from a list so that I can perform batch operations on user-selected entities.",
+  "behaviour_delta": "Adds a new 'multiselect' function that displays a list of choices and allows the user to toggle selections, returning a list of chosen values.",
+  "rules": [
+   "The function returns a list of selected values.",
+   "If 'default' is provided, it must be an iterable of values present in 'choices'.",
+   "The prompt supports arrow key navigation and spacebar to toggle selection.",
+   "The prompt returns when the user presses Enter.",
+   "If 'abort' is True, the function raises Abort on Ctrl+C."
+  ],
+  "interactions": [
+   "Uses 'ParamType' validation logic if a type is provided.",
+   "Integrates with 'style' for UI coloring.",
+   "Respects 'err' parameter for output stream selection."
+  ],
+  "api_surface": [
+   "def multiselect(text: str, choices: t.Sequence[V], default: t.Sequence[V] | None = None, prompt_suffix: str = ': ', show_default: bool = True, err: bool = False) -> list[V]"
+  ],
+  "new_identifiers": [
+   "multiselect"
+  ],
+  "touched_modules": [
+   "termui.py"
+  ],
+  "why_realistic": "Many CLI tools require selecting multiple files, users, or configuration items from a dynamic list.",
+  "difficulty": "hard"
+ },
+ {
+  "title": "Path Type Case-Insensitive Matching",
+  "slug": "path-case-insensitive",
+  "subsystem": "parameter_types",
+  "change_kind": "opt_in_behaviour_change",
+  "user_story": "As a CLI developer on Windows or macOS, I want my Path type to be case-insensitive so that users don't get 'file not found' errors due to minor casing mismatches.",
+  "behaviour_delta": "Adds a 'case_sensitive' parameter to the Path class, which defaults to True (existing behavior) but can be set to False to ignore case during path validation.",
+  "rules": [
+   "When case_sensitive=False, the path existence check is performed by comparing normalized paths.",
+   "If the path does not exist, it still follows the existing 'exists' and 'file_okay'/'dir_okay' rules.",
+   "This only affects the validation step, not the returned path string."
+  ],
+  "interactions": [
+   "Works with existing 'exists', 'file_okay', and 'dir_okay' flags.",
+   "Compatible with 'path_type' conversion."
+  ],
+  "api_surface": [
+   "class Path(ParamType): def __init__(self, case_sensitive: bool = True, **kwargs)"
+  ],
+  "new_identifiers": [
+   "Path.case_sensitive"
+  ],
+  "touched_modules": [
+   "types.py"
+  ],
+  "why_realistic": "Users often type paths with incorrect casing, and on case-insensitive filesystems, this is a frequent source of friction.",
+  "difficulty": "easy"
+ },
+ {
+  "title": "CliRunner Output Filtering",
+  "slug": "runner-output-filter",
+  "subsystem": "testing_utilities",
+  "change_kind": "opt_in_behaviour_change",
+  "user_story": "As a CLI developer, I want to filter out specific noise (like timestamps or random IDs) from the output of my tests so that I can write stable assertions.",
+  "behaviour_delta": "Adds an 'output_filter' parameter to CliRunner.invoke that accepts a callable to transform the captured stdout/stderr before it is stored in the Result object.",
+  "rules": [
+   "The filter function receives the raw string output.",
+   "The filter is applied after capture but before the Result object is instantiated.",
+   "If None (default), no filtering occurs."
+  ],
+  "interactions": [
+   "Interacts with 'catch_exceptions' and 'color' flags.",
+   "The filtered output is what is returned in Result.stdout and Result.stderr."
+  ],
+  "api_surface": [
+   "def CliRunner.invoke(self, cli: Command, args: str | cabc.Sequence[str] | None = None, output_filter: t.Callable[[str], str] | None = None, **extra)"
+  ],
+  "new_identifiers": [
+   "CliRunner.invoke.output_filter"
+  ],
+  "touched_modules": [
+   "testing.py"
+  ],
+  "why_realistic": "Integration tests often produce non-deterministic output (e.g., 'Started at 12:00') that breaks equality assertions.",
+  "difficulty": "medium"
+ },
+ {
+  "title": "Contextual Default Providers",
+  "slug": "context-default-provider",
+  "subsystem": "commands_groups_context",
+  "change_kind": "new_interaction",
+  "user_story": "As a CLI developer, I want to provide a dynamic default value for an option based on the current command context so that I can avoid hardcoding defaults.",
+  "behaviour_delta": "Allows passing a callable to the 'default' parameter of an Option, which will be invoked with the current 'Context' as an argument if the value is not provided via CLI or envvar.",
+  "rules": [
+   "The callable must accept exactly one argument: the Context object.",
+   "The callable is executed during parameter parsing only if no value is provided by the user.",
+   "If the callable raises an error, it is treated as a parameter parsing error."
+  ],
+  "interactions": [
+   "Integrates with 'pass_context' and 'Context.obj'.",
+   "Works with 'default_map' (default_map takes precedence)."
+  ],
+  "api_surface": [
+   "Option(..., default: t.Any | t.Callable[[Context], t.Any] = None)"
+  ],
+  "new_identifiers": [
+   "Option.default_provider"
+  ],
+  "touched_modules": [
+   "core.py",
+   "decorators.py"
+  ],
+  "why_realistic": "Often, a default value depends on another object in the context (e.g., a config object loaded by a parent group).",
+  "difficulty": "medium"
+ }
+]

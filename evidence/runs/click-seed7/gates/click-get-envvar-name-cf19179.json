@@ -1,0 +1,69 @@
+{
+ "task": "click-get-envvar-name-cf19179",
+ "lint": [],
+ "runs": [
+  {
+   "reward": 0.0,
+   "job_dir": "evidence/harbor/click-get-envvar-name-cf19179/nop-1/2026-12-04__22-28-27",
+   "rc": 0,
+   "agent": "nop",
+   "repeat": 1,
+   "seconds": 38.4
+  },
+  {
+   "reward": 1.0,
+   "job_dir": "evidence/harbor/click-get-envvar-name-cf19179/oracle-1/2026-12-04__22-29-05",
+   "rc": 0,
+   "agent": "oracle",
+   "repeat": 1,
+   "seconds": 38.0
+  },
+  {
+   "reward": 0.0,
+   "job_dir": "evidence/harbor/click-get-envvar-name-cf19179/nop-2/2026-12-04__22-29-43",
+   "rc": 0,
+   "agent": "nop",
+   "repeat": 2,
+   "seconds": 37.8
+  },
+  {
+   "reward": 1.0,
+   "job_dir": "evidence/harbor/click-get-envvar-name-cf19179/oracle-2/2026-12-04__22-30-21",
+   "rc": 0,
+   "agent": "oracle",
+   "repeat": 2,
+   "seconds": 38.2
+  },
+  {
+   "reward": 0.0,
+   "job_dir": "evidence/harbor/click-get-envvar-name-cf19179/nop-3/2026-12-04__22-30-59",
+   "rc": 0,
+   "agent": "nop",
+   "repeat": 3,
+   "seconds": 38.8
+  },
+  {
+   "reward": 1.0,
+   "job_dir": "evidence/harbor/click-get-envvar-name-cf19179/oracle-3/2026-12-04__22-31-38",
+   "rc": 0,
+   "agent": "oracle",
+   "repeat": 3,
+   "seconds": 38.7
+  }
+ ],
+ "G0": true,
+ "G1": true,
+ "G2": true,
+ "G3": true,
+ "lint_all_rules": [],
+ "nop_rewards": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "oracle_rewards": [
+  1.0,
+  1.0,
+  1.0
+ ]
+}

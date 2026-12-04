@@ -1,0 +1,54 @@
+{
+ "key": "837aac1ddf5c620a8e5b0aa895d0df61c6bd2aca936b3b828bd3234b930b3b6d",
+ "stage": "filter_probe_validate-help-headings",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 514,
+  "output_tokens": 186
+ },
+ "request": {
+  "stage": "filter_probe_validate-help-headings",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Write a short Python script that uses ONLY click's existing public API\n(click 8.5.1; nothing the proposal adds) to print the CURRENT behaviour most relevant to this proposal, so we can see\nwhether click already does it. Use click.testing.CliRunner for commands and print the output. No network, no TTY.\nExercise the user-visible behaviour the proposal describes WITHOUT using any new parameter or name (for example: if it\nadds a flag to show something in help, print the help without the flag; if it adds a lookup rule, try the lookup).\nAlso give marker_if_already_supported: a substring the output would contain only if click already behaves that way.\n\nProposed feature: Validate Single-Line Non-Empty Section Headings in HelpFormatter\nBehaviour change: Calling HelpFormatter.write_heading or HelpFormatter.section with an invalid heading (empty, whitespace-only, containing newline characters, or with leading/trailing whitespace) now raises a ValueError with an exact error message instead of emitting corrupted output.\nRules: ['HelpFormatter.write_heading(heading) validates that heading is a string.', \"If heading is empty or contains only whitespace, raise ValueError('Help section heading cannot be empty or whitespace-only.')\", \"If heading contains newline characters ('\\\\n' or '\\\\r'), raise ValueError('Help section heading cannot contain newline characters.')\", \"If heading has leading or trailing whitespace, raise ValueError('Help section heading cannot have leading or trailing whitespace.')\", 'HelpFormatter.section(name) validates name using the exact same constraints prior to entering the section context.']"
+   }
+  ],
+  "schema": "Probe",
+  "schema_def": {
+   "properties": {
+    "code": {
+     "description": "a short Python script using ONLY click's existing API that prints the current behaviour most relevant to the proposal (e.g. help output, a resolved value, an error message)",
+     "title": "Code",
+     "type": "string"
+    },
+    "what_it_shows": {
+     "title": "What It Shows",
+     "type": "string"
+    },
+    "marker_if_already_supported": {
+     "description": "a short exact substring the probe output WOULD contain if click already had the proposed behaviour, and would NOT contain otherwise (e.g. '[required]', 'hello ran'); empty if no such marker",
+     "title": "Marker If Already Supported",
+     "type": "string"
+    }
+   },
+   "required": [
+    "code",
+    "what_it_shows",
+    "marker_if_already_supported"
+   ],
+   "title": "Probe",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"code\": \"import click\\n\\nwith click.HelpFormatter() as formatter:\\n    try:\\n        formatter.write_heading(\\\"\\\\n\\\")\\n        print(\\\"No error raised for newline heading\\\")\\n    except ValueError as e:\\n        print(f\\\"ValueError raised: {e}\\\")\\n\\n    try:\\n        formatter.write_heading(\\\"   \\\")\\n        print(\\\"No error raised for whitespace heading\\\")\\n    except ValueError as e:\\n        print(f\\\"ValueError raised: {e}\\\")\\n\",\n  \"what_it_shows\": \"Demonstrates that click currently does not validate HelpFormatter headings for newlines or whitespace, and instead outputs them directly without raising a ValueError.\",\n  \"marker_if_already_supported\": \"Help section heading cannot contain newline characters\"\n}",
+ "parsed": {
+  "code": "import click\n\nwith click.HelpFormatter() as formatter:\n    try:\n        formatter.write_heading(\"\\n\")\n        print(\"No error raised for newline heading\")\n    except ValueError as e:\n        print(f\"ValueError raised: {e}\")\n\n    try:\n        formatter.write_heading(\"   \")\n        print(\"No error raised for whitespace heading\")\n    except ValueError as e:\n        print(f\"ValueError raised: {e}\")\n",
+  "what_it_shows": "Demonstrates that click currently does not validate HelpFormatter headings for newlines or whitespace, and instead outputs them directly without raising a ValueError.",
+  "marker_if_already_supported": "Help section heading cannot contain newline characters"
+ }
+}

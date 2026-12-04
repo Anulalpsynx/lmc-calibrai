@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "tasks/click-group-case-insensitive-cf19179"
+    },
+    "trial_name": "click-group-case-insensitive-cf1__HKNEkZd",
+    "trials_dir": "evidence/harbor/click-group-case-insensitive-cf19179/nop-3/2026-12-04__21-59-52",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "4fe44f55-ae4e-4d6c-9d79-fb7736ddb270"
+}

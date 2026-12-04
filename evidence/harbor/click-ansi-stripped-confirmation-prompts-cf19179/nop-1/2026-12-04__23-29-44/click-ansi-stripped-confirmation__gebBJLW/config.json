@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "tasks-seed11/click-ansi-stripped-confirmation-prompts-cf19179"
+    },
+    "trial_name": "click-ansi-stripped-confirmation__gebBJLW",
+    "trials_dir": "evidence/harbor/click-ansi-stripped-confirmation-prompts-cf19179/nop-1/2026-12-04__23-29-44",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "ea8da784-bbb8-4a24-a135-824f833f7354"
+}

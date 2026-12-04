@@ -1,0 +1,47 @@
+{
+ "key": "c013164976da936d854de263e05dc93cdf1dc720ff83f4dc72ce0001dd8caa98",
+ "stage": "filter_probe_choice-token-normalization",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 338,
+  "output_tokens": 273
+ },
+ "request": {
+  "stage": "filter_probe_choice-token-normalization",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Write a short Python script that uses ONLY click's existing public API\n(click 8.5.1; nothing the proposal adds) to print the CURRENT behaviour most relevant to this proposal, so we can see\nwhether click already does it. Use click.testing.CliRunner for commands and print the output. No network, no TTY.\n\nProposed feature: Choice Token Normalization Interaction\nBehaviour change: When Choice.convert is executed with an active Context that has token_normalize_func set, both the candidate choices and the provided CLI value are processed through token_normalize_func prior to matching.\nRules: ['If ctx is None or ctx.token_normalize_func is None, Choice.convert matching remains unchanged.', 'If ctx.token_normalize_func is a callable, Choice.convert transforms the input value and each candidate choice using ctx.token_normalize_func before comparison.', 'If case_sensitive is False, lowercasing is applied after token_normalize_func transformation.', 'When a match is found, the original un-normalized choice value from self.choices is returned.']"
+   }
+  ],
+  "schema": "Probe",
+  "schema_def": {
+   "properties": {
+    "code": {
+     "description": "a short Python script using ONLY click's existing API that prints the current behaviour most relevant to the proposal (e.g. help output, a resolved value, an error message)",
+     "title": "Code",
+     "type": "string"
+    },
+    "what_it_shows": {
+     "title": "What It Shows",
+     "type": "string"
+    }
+   },
+   "required": [
+    "code",
+    "what_it_shows"
+   ],
+   "title": "Probe",
+   "type": "object"
+  }
+ },
+ "response_text": "{\"code\":\"import click\\nfrom click.testing import CliRunner\\n\\n@click.command()\\n@click.option('--choice', type=click.Choice(['Apple', 'Banana']))\\ndef main(choice):\\n    click.echo(f'Resolved: {choice}')\\n\\nctx = click.Context(main)\\nwith ctx:\\n    # Set a custom token normalization function (e.g., lowercasing)\\n    ctx.token_normalize_func = lambda s: s.lower()\\n    \\n    # Test current behavior: does click apply token_normalize_func to Choice?\\n    try:\\n        res = click.Choice(['Apple', 'Banana']).convert('apple', param=None, ctx=ctx)\\n        print(f'Converted successfully: {res}')\\n    except Exception as e:\\n        print(f'Exception raised: {type(e).__name__}: {e}')\\n\", \"what_it_shows\": \"Shows that under the current implementation, passing a normalized value ('apple') that differs in case from the candidate choices ('Apple', 'Banana') fails when token_normalize_func is set, because Click does not currently pass the input and choices through token_normalize_func during Choice.convert.\"}",
+ "parsed": {
+  "code": "import click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option('--choice', type=click.Choice(['Apple', 'Banana']))\ndef main(choice):\n    click.echo(f'Resolved: {choice}')\n\nctx = click.Context(main)\nwith ctx:\n    # Set a custom token normalization function (e.g., lowercasing)\n    ctx.token_normalize_func = lambda s: s.lower()\n    \n    # Test current behavior: does click apply token_normalize_func to Choice?\n    try:\n        res = click.Choice(['Apple', 'Banana']).convert('apple', param=None, ctx=ctx)\n        print(f'Converted successfully: {res}')\n    except Exception as e:\n        print(f'Exception raised: {type(e).__name__}: {e}')\n",
+  "what_it_shows": "Shows that under the current implementation, passing a normalized value ('apple') that differs in case from the candidate choices ('Apple', 'Banana') fails when token_normalize_func is set, because Click does not currently pass the input and choices through token_normalize_func during Choice.convert."
+ }
+}

@@ -1,0 +1,542 @@
+{
+ "slug": "group-case-insensitive",
+ "candidate": {
+  "title": "Case-insensitive Subcommand Resolution for Command Groups",
+  "slug": "group-case-insensitive",
+  "subsystem": "commands_groups_context",
+  "change_kind": "opt_in_behaviour_change",
+  "user_story": "As a CLI developer using click, I want to allow users to invoke subcommands regardless of letter case so that command typing errors due to casing are reduced.",
+  "behaviour_delta": "When case_sensitive=False is set on a Group, subcommand lookup falls back to case-insensitive string matching when an exact case match is not found.",
+  "rules": [
+   "Group.__init__ and the @click.group decorator accept a new boolean parameter case_sensitive, defaulting to True.",
+   "When case_sensitive=True (default), Group.get_command resolves subcommands using exact case matching only.",
+   "When case_sensitive=False, Group.get_command first checks for an exact case match. If none exists, it searches registered subcommands for one whose name equals cmd_name case-insensitively.",
+   "If multiple registered subcommands match case-insensitively without an exact match, Group.get_command raises a UsageError informing the user of ambiguous subcommand invocation.",
+   "Group.list_commands output is unaffected and continues to return registered command names in their original casing."
+  ],
+  "interactions": [
+   "Interacts with Group.get_command, Group.list_commands, and context settings passed to groups.",
+   "Works seamlessly with subcommand chaining and nested groups."
+  ],
+  "api_surface": [
+   "Group.__init__(name: str | None = None, commands: cabc.Mapping[str, Command] | cabc.Sequence[Command] | None = None, case_sensitive: bool = True, **attrs: t.Any) -> None",
+   "group(name: str | None = None, case_sensitive: bool = True, **attrs: t.Any) -> t.Callable[[_AnyCallable], Group]",
+   "Group.case_sensitive: bool"
+  ],
+  "new_identifiers": [
+   "case_sensitive"
+  ],
+  "touched_modules": [
+   "core.py",
+   "decorators.py"
+  ],
+  "why_realistic": "Command line tools often prefer lenient subcommand input matching (e.g. allowing 'STATUS' or 'status') for better user experience while keeping default strict matching for backward compatibility.",
+  "difficulty": "easy"
+ },
+ "status": "packaged",
+ "events": [
+  {
+   "stage": "instruction",
+   "criteria": 8,
+   "examples": 3
+  },
+  {
+   "stage": "implement",
+   "ok": true,
+   "iterations": 1
+  },
+  {
+   "stage": "testgen",
+   "tests": 8
+  },
+  {
+   "stage": "classify",
+   "round": 0,
+   "f2p": 7,
+   "fail_on_patch": 0,
+   "regressions": 0,
+   "already_passing": 1
+  },
+  {
+   "stage": "G5_alignment",
+   "unfair": 0,
+   "uncovered": [],
+   "unknown_names": []
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 0,
+   "mutants": 18,
+   "killed": 18,
+   "score": 1.0
+  },
+  {
+   "stage": "packaged",
+   "task_id": "click-group-case-insensitive-cf19179",
+   "f2p": 7,
+   "mutation": 1.0
+  }
+ ],
+ "manual_fixes": 0,
+ "implement": {
+  "ok": true,
+  "iterations": 1,
+  "history": [
+   {
+    "iteration": 0,
+    "status": "ok",
+    "feedback": ""
+   }
+  ]
+ },
+ "criteria_map_writer": {
+  "AC1": [
+   "test_case_sensitive_attribute"
+  ],
+  "AC2": [
+   "test_case_sensitive_default_behavior"
+  ],
+  "AC3": [
+   "test_case_insensitive_resolution"
+  ],
+  "AC4": [
+   "test_exact_match_priority"
+  ],
+  "AC5": [
+   "test_ambiguous_match_error"
+  ],
+  "AC6": [
+   "test_list_commands_preserves_casing"
+  ],
+  "AC7": [
+   "test_chained_commands_case_insensitive"
+  ],
+  "AC8": [
+   "test_nested_group_independence"
+  ]
+ },
+ "G5": {
+  "unknown_api_names": [],
+  "unfair_dropped": [],
+  "criteria": [
+   "AC1",
+   "AC2",
+   "AC3",
+   "AC4",
+   "AC5",
+   "AC6",
+   "AC7",
+   "AC8"
+  ],
+  "uncovered_criteria": [],
+  "coverage": {
+   "AC1": [
+    "test_case_sensitive_attribute"
+   ],
+   "AC2": [
+    "test_case_sensitive_default_behavior"
+   ],
+   "AC3": [
+    "test_case_insensitive_resolution"
+   ],
+   "AC4": [
+    "test_exact_match_priority"
+   ],
+   "AC5": [
+    "test_ambiguous_match_error"
+   ],
+   "AC6": [
+    "test_list_commands_preserves_casing"
+   ],
+   "AC7": [
+    "test_chained_commands_case_insensitive"
+   ],
+   "AC8": [
+    "test_nested_group_independence"
+   ]
+  },
+  "rationale": "All provided tests directly correspond to and verify the 8 acceptance criteria outlined in the specification without introducing out-of-scope or unstated requirements. The test assertions correctly check public attributes, error messages, exit codes, and integration scenarios (such as chained and nested groups) as described in the public API and examples sections.",
+  "passed": true
+ },
+ "G4": {
+  "rounds": [
+   {
+    "round": 0,
+    "mutants": 18,
+    "killed": 18,
+    "score": 1.0
+   }
+  ],
+  "mutants": [
+   {
+    "id": 0,
+    "file": "src/click/core.py",
+    "line": 1759,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_group_case_insensitive.py::test_ambiguous_match_error",
+     "tests/test_factory_group_case_insensitive.py::test_case_insensitive_resolution",
+     "tests/test_factory_group_case_insensitive.py::test_case_sensitive_attribute",
+     "tests/test_factory_group_case_insensitive.py::test_chained_commands_case_insensitive",
+     "tests/test_factory_group_case_insensitive.py::test_exact_match_priority",
+     "tests/test_factory_group_case_insensitive.py::test_nested_group_independence"
+    ],
+    "p2p_failed": 88
+   },
+   {
+    "id": 1,
+    "file": "src/click/core.py",
+    "line": 1965,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_group_case_insensitive.py::test_ambiguous_match_error",
+     "tests/test_factory_group_case_insensitive.py::test_case_insensitive_resolution",
+     "tests/test_factory_group_case_insensitive.py::test_chained_commands_case_insensitive",
+     "tests/test_factory_group_case_insensitive.py::test_nested_group_independence"
+    ],
+    "p2p_failed": 1
+   },
+   {
+    "id": 2,
+    "file": "src/click/core.py",
+    "line": 1966,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_group_case_insensitive.py::test_nested_group_independence"
+    ],
+    "p2p_failed": 73
+   },
+   {
+    "id": 3,
+    "file": "src/click/core.py",
+    "line": 1968,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.2857,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_group_case_insensitive.py::test_ambiguous_match_error",
+     "tests/test_factory_group_case_insensitive.py::test_case_insensitive_resolution",
+     "tests/test_factory_group_case_insensitive.py::test_chained_commands_case_insensitive",
+     "tests/test_factory_group_case_insensitive.py::test_exact_match_priority",
+     "tests/test_factory_group_case_insensitive.py::test_nested_group_independence"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 4,
+    "file": "src/click/core.py",
+    "line": 1968,
+    "operator": "swap_comparison",
+    "description": "In -> NotIn",
+    "reward": 0.2857,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_group_case_insensitive.py::test_ambiguous_match_error",
+     "tests/test_factory_group_case_insensitive.py::test_case_insensitive_resolution",
+     "tests/test_factory_group_case_insensitive.py::test_chained_commands_case_insensitive",
+     "tests/test_factory_group_case_insensitive.py::test_exact_match_priority",
+     "tests/test_factory_group_case_insensitive.py::test_nested_group_independence"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 5,
+    "file": "src/click/core.py",
+    "line": 1969,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 0.8571,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_group_case_insensitive.py::test_exact_match_priority"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 6,
+    "file": "src/click/core.py",
+    "line": 1971,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.4286,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_group_case_insensitive.py::test_ambiguous_match_error",
+     "tests/test_factory_group_case_insensitive.py::test_case_insensitive_resolution",
+     "tests/test_factory_group_case_insensitive.py::test_chained_commands_case_insensitive",
+     "tests/test_factory_group_case_insensitive.py::test_nested_group_independence"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 7,
+    "file": "src/click/core.py",
+    "line": 1971,
+    "operator": "swap_comparison",
+    "description": "Eq -> NotEq",
+    "reward": 0.4286,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_group_case_insensitive.py::test_ambiguous_match_error",
+     "tests/test_factory_group_case_insensitive.py::test_case_insensitive_resolution",
+     "tests/test_factory_group_case_insensitive.py::test_chained_commands_case_insensitive",
+     "tests/test_factory_group_case_insensitive.py::test_nested_group_independence"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 8,
+    "file": "src/click/core.py",
+    "line": 1972,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.4286,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_group_case_insensitive.py::test_ambiguous_match_error",
+     "tests/test_factory_group_case_insensitive.py::test_case_insensitive_resolution",
+     "tests/test_factory_group_case_insensitive.py::test_chained_commands_case_insensitive",
+     "tests/test_factory_group_case_insensitive.py::test_nested_group_independence"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 9,
+    "file": "src/click/core.py",
+    "line": 1974,
+    "operator": "change_constant",
+    "description": "constant 1 -> 2",
+    "reward": 0.4286,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_group_case_insensitive.py::test_ambiguous_match_error",
+     "tests/test_factory_group_case_insensitive.py::test_case_insensitive_resolution",
+     "tests/test_factory_group_case_insensitive.py::test_chained_commands_case_insensitive",
+     "tests/test_factory_group_case_insensitive.py::test_nested_group_independence"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 10,
+    "file": "src/click/core.py",
+    "line": 1974,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.4286,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_group_case_insensitive.py::test_ambiguous_match_error",
+     "tests/test_factory_group_case_insensitive.py::test_case_insensitive_resolution",
+     "tests/test_factory_group_case_insensitive.py::test_chained_commands_case_insensitive",
+     "tests/test_factory_group_case_insensitive.py::test_nested_group_independence"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 11,
+    "file": "src/click/core.py",
+    "line": 1974,
+    "operator": "swap_comparison",
+    "description": "Eq -> NotEq",
+    "reward": 0.4286,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_group_case_insensitive.py::test_ambiguous_match_error",
+     "tests/test_factory_group_case_insensitive.py::test_case_insensitive_resolution",
+     "tests/test_factory_group_case_insensitive.py::test_chained_commands_case_insensitive",
+     "tests/test_factory_group_case_insensitive.py::test_nested_group_independence"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 12,
+    "file": "src/click/core.py",
+    "line": 1975,
+    "operator": "change_constant",
+    "description": "constant 0 -> 1",
+    "reward": 0.5714,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_group_case_insensitive.py::test_case_insensitive_resolution",
+     "tests/test_factory_group_case_insensitive.py::test_chained_commands_case_insensitive",
+     "tests/test_factory_group_case_insensitive.py::test_nested_group_independence"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 13,
+    "file": "src/click/core.py",
+    "line": 1975,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 0.5714,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_group_case_insensitive.py::test_case_insensitive_resolution",
+     "tests/test_factory_group_case_insensitive.py::test_chained_commands_case_insensitive",
+     "tests/test_factory_group_case_insensitive.py::test_nested_group_independence"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 14,
+    "file": "src/click/core.py",
+    "line": 1977,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.8571,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_group_case_insensitive.py::test_ambiguous_match_error"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 15,
+    "file": "src/click/core.py",
+    "line": 1978,
+    "operator": "change_constant",
+    "description": "constant ' is ambiguous. Possible matches: ' -> ''",
+    "reward": 0.8571,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_group_case_insensitive.py::test_ambiguous_match_error"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 16,
+    "file": "src/click/core.py",
+    "line": 1978,
+    "operator": "change_constant",
+    "description": "constant ', ' -> ''",
+    "reward": 0.8571,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_group_case_insensitive.py::test_ambiguous_match_error"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 17,
+    "file": "src/click/core.py",
+    "line": 1978,
+    "operator": "change_constant",
+    "description": "constant 'Subcommand ' -> ''",
+    "reward": 0.8571,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_group_case_insensitive.py::test_ambiguous_match_error"
+    ],
+    "p2p_failed": 0
+   }
+  ],
+  "threshold": 0.8,
+  "score": 1.0,
+  "passed": true
+ },
+ "task_id": "click-group-case-insensitive-cf19179",
+ "task_dir": "tasks/click-group-case-insensitive-cf19179",
+ "f2p": [
+  "tests/test_factory_group_case_insensitive.py::test_ambiguous_match_error",
+  "tests/test_factory_group_case_insensitive.py::test_case_insensitive_resolution",
+  "tests/test_factory_group_case_insensitive.py::test_case_sensitive_attribute",
+  "tests/test_factory_group_case_insensitive.py::test_chained_commands_case_insensitive",
+  "tests/test_factory_group_case_insensitive.py::test_exact_match_priority",
+  "tests/test_factory_group_case_insensitive.py::test_list_commands_preserves_casing",
+  "tests/test_factory_group_case_insensitive.py::test_nested_group_independence"
+ ],
+ "feature_p2p": [
+  "tests/test_factory_group_case_insensitive.py::test_case_sensitive_default_behavior"
+ ],
+ "p2p_count": 2411,
+ "seconds": 141.2,
+ "model_calls": 11,
+ "models_by_stage": {
+  "instruct": "gemini-3.5-flash",
+  "implement": "gemini-3.5-flash-lite",
+  "testgen": "gemma-4-31b-it",
+  "align": "gemini-3.5-flash-lite",
+  "filter_exists": "gemini-3.5-flash-lite",
+  "filter_probe": "gemini-3.5-flash-lite"
+ },
+ "gates": {
+  "task": "click-group-case-insensitive-cf19179",
+  "lint": [],
+  "runs": [
+   {
+    "reward": 0.0,
+    "job_dir": "evidence/harbor/click-group-case-insensitive-cf19179/nop-1/2026-12-04__22-28-24",
+    "rc": 0,
+    "agent": "nop",
+    "repeat": 1,
+    "seconds": 38.9
+   },
+   {
+    "reward": 1.0,
+    "job_dir": "evidence/harbor/click-group-case-insensitive-cf19179/oracle-1/2026-12-04__22-29-03",
+    "rc": 0,
+    "agent": "oracle",
+    "repeat": 1,
+    "seconds": 37.9
+   },
+   {
+    "reward": 0.0,
+    "job_dir": "evidence/harbor/click-group-case-insensitive-cf19179/nop-2/2026-12-04__22-29-40",
+    "rc": 0,
+    "agent": "nop",
+    "repeat": 2,
+    "seconds": 38.6
+   },
+   {
+    "reward": 1.0,
+    "job_dir": "evidence/harbor/click-group-case-insensitive-cf19179/oracle-2/2026-12-04__22-30-19",
+    "rc": 0,
+    "agent": "oracle",
+    "repeat": 2,
+    "seconds": 38.3
+   },
+   {
+    "reward": 0.0,
+    "job_dir": "evidence/harbor/click-group-case-insensitive-cf19179/nop-3/2026-12-04__22-30-57",
+    "rc": 0,
+    "agent": "nop",
+    "repeat": 3,
+    "seconds": 38.3
+   },
+   {
+    "reward": 1.0,
+    "job_dir": "evidence/harbor/click-group-case-insensitive-cf19179/oracle-3/2026-12-04__22-31-36",
+    "rc": 0,
+    "agent": "oracle",
+    "repeat": 3,
+    "seconds": 39.6
+   }
+  ],
+  "G0": true,
+  "G1": true,
+  "G2": true,
+  "G3": true,
+  "lint_all_rules": [],
+  "nop_rewards": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "oracle_rewards": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ }
+}

@@ -1,0 +1,237 @@
+{
+ "key": "17d1ea6bf35c973c90a36323c6cba9accb171e5a1f9f65b776d7d04c688ec965",
+ "stage": "filter_screen",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash",
+ "usage": {
+  "input_tokens": 3667,
+  "output_tokens": 1631
+ },
+ "request": {
+  "stage": "filter_screen",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Screen these candidate tasks for a click feature-development benchmark. For EACH candidate index give:\nis_bug_fix (true if it mainly fixes incorrect existing behaviour rather than adding a feature/opt-in change),\nin_scope (false if it creates or exploits vulnerabilities, is malicious, or needs network or real credentials),\nupstream_overlap (true if click's upstream changes after our base commit, listed below, already add the same or an equivalent feature),\ntestable_offline, and a quality score 1-5 for realism and clarity. Give short rationales.\n\nCandidates:\n[0] Case-insensitive Subcommand Resolution for Command Groups (commands_groups_context/opt_in_behaviour_change)\nStory: As a CLI developer using click, I want to allow users to invoke subcommands regardless of letter case so that command typing errors due to casing are reduced.\nDelta: When case_sensitive=False is set on a Group, subcommand lookup falls back to case-insensitive string matching when an exact case match is not found.\nAPI: ['Group.__init__(name: str | None = None, commands: cabc.Mapping[str, Command] | cabc.Sequence[Command] | None = None, case_sensitive: bool = True, **attrs: t.Any) -> None', 'group(name: str | None = None, case_sensitive: bool = True, **attrs: t.Any) -> t.Callable[[_AnyCallable], Group]', 'Group.case_sensitive: bool']\n\n[1] Pass Root Context Decorator (commands_groups_context/new_capability)\nStory: As a CLI developer using click, I want a @pass_root_context decorator so that deeply nested subcommands can access top-level context state directly without manually navigating parent contexts.\nDelta: Provides a new decorator @click.pass_root_context that injects the root Context object (retrieved via Context.find_root()) as the first argument to decorated command callbacks.\nAPI: ['pass_root_context(f: t.Callable[te.Concatenate[Context, P], R]) -> t.Callable[P, R]']\n\n[2] IPAddress Parameter Type for IPv4/IPv6 Validation (parameter_types/new_capability)\nStory: As a CLI developer using click, I want a built-in IPAddress parameter type so that IP address parameters are automatically validated and converted to ipaddress.IPv4Address or ipaddress.IPv6Address objects.\nDelta: Adds the IPAddress parameter type class and IPADDRESS singleton constant to parse and validate IP address CLI values.\nAPI: ['class IPAddress(ParamType): def __init__(self, v4: bool = True, v6: bool = True) -> None', 'IPAddress.v4: bool', 'IPAddress.v6: bool', 'IPADDRESS: IPAddress']\n\n[3] Ignore Empty Environment Variables Option and Context Setting (envvar_default_resolution/opt_in_behaviour_change)\nStory: As a CLI developer using click, I want options to ignore empty environment variables so that empty strings set in environment variables do not override configured default values.\nDelta: When ignore_empty_envvar is enabled, environment variables resolving to empty strings are ignored, causing resolution to fall back to default_map or default values.\nAPI: ['Context.__init__(..., ignore_empty_envvars: bool = False) -> None', 'Context.ignore_empty_envvars: bool', 'Option.__init__(..., ignore_empty_envvar: bool | None = None) -> None', 'Option.ignore_empty_envvar: bool | None']\n\n[4] Choice Token Normalization Interaction (parameter_types/new_interaction)\nStory: As a CLI developer using click, I want Choice parameter types to respect Context.token_normalize_func so that custom token normalization rules (such as converting underscores to dashes) apply consistently when validating choice values.\nDelta: When Choice.convert is executed with an active Context that has token_normalize_func set, both the candidate choices and the provided CLI value are processed through token_normalize_func prior to matching.\nAPI: ['def convert(self, value: t.Any, param: Parameter | None, ctx: Context | None) -> _ValueT_co']\n\n[5] Parameter Envvar Name Resolution (envvar_default_resolution/new_capability)\nStory: As a CLI developer using click, I want a public get_envvar_name function so that I can inspect the environment variable name(s) bound to a parameter under a given context.\nDelta: Provides a new public function get_envvar_name(param, ctx=None) that returns a list of environment variable names that Click inspects for a parameter value.\nAPI: ['def get_envvar_name(param: Parameter, ctx: Context | None = None) -> list[str]']\n\n[6] Prompt and Confirm Context Color Integration (prompts_termui/new_interaction)\nStory: As a CLI developer using click, I want prompt() and confirm() to inspect Context.color so that interactive prompts honor context-level color configuration when rendering prompts.\nDelta: When calling prompt() or confirm() with color=None, the prompt rendering logic retrieves the active context via get_current_context(silent=True) and uses ctx.color (if set) to determine color output.\nAPI: [\"def prompt(text: str, default: V | str | None = None, hide_input: bool = False, confirmation_prompt: bool | str = False, type: ParamType[V, str] | type[V] | None = None, value_proc: t.Callable[[str], V] | None = None, prompt_suffix: str = ': ', show_default: bool | str = True, err: bool = False, show_choices: bool = True, color: bool | None = None) -> V\", \"def confirm(text: str, default: bool | None = False, abort: bool = False, prompt_suffix: str = ': ', show_default: bool = True, err: bool = False, color: bool | None = None) -> bool\"]\n\n[7] Choice Prefix Matching (parameter_types/opt_in_behaviour_change)\nStory: As a CLI developer using click, I want to enable prefix matching on Choice parameter types so that CLI users can provide unambiguous prefixes of choice options.\nDelta: Adds an optional match_prefix=False parameter to Choice.__init__. When match_prefix=True, Choice.convert accepts unique prefixes of valid choices.\nAPI: ['class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):\\n    def __init__(self, choices: cabc.Iterable[_ValueT_co], case_sensitive: bool = True, match_prefix: bool = False) -> None']\n\n[8] Validate Single-Line Non-Empty Section Headings in HelpFormatter (help_formatting/new_rule_or_constraint)\nStory: As a CLI developer using click, I want HelpFormatter to validate section headings so that empty, whitespace-only, or multi-line section titles raise an explicit exception rather than corrupting help layout.\nDelta: Calling HelpFormatter.write_heading or HelpFormatter.section with an invalid heading (empty, whitespace-only, containing newline characters, or with leading/trailing whitespace) now raises a ValueError with an exact error message instead of emitting corrupted output.\nAPI: ['HelpFormatter.write_heading(heading: str) -> None', 'HelpFormatter.section(name: str) -> cabc.Generator[None]']\n\n[9] Display Required Flag in Option Help Output (help_formatting/opt_in_behaviour_change)\nStory: As a CLI developer using click, I want an opt-in show_required setting on Context or Option so that required options automatically display '[required]' in their help description.\nDelta: When show_required=True is set on an Option or enabled via Context.show_required, options that have required=True append '[required]' to their help text column. By default (show_required=None/False), standard help output is unchanged.\nAPI: ['Context.__init__(..., show_required: bool | None = None)', 'Option.__init__(..., show_required: bool | None = None)']\n\n[10] Validate Environment Variable Key Names in CliRunner (testing_utilities/new_rule_or_constraint)\nStory: As a CLI developer using click, I want CliRunner to validate environment variable keys in env overrides so that invalid keys like non-strings or keys containing '=' or NUL characters fail with explicit error messages.\nDelta: Passing invalid environment variable keys in the env dictionary to CliRunner.invoke or CliRunner.make_env now raises explicit TypeError or ValueError exceptions during environment construction instead of causing silent failures or OS-level process errors.\nAPI: ['CliRunner.make_env(overrides: cabc.Mapping[str, str | None] | None = None) -> cabc.Mapping[str, str | None]']\n\n[11] Custom Environment Variable Delimiter for Multi-Value Options (option_argument_parsing/new_interaction)\nStory: As a CLI developer using click, I want to specify envvar_split on an Option so that environment variable values for multiple or tuple options are split using custom delimiters like commas or colons.\nDelta: When an Option with multiple=True or nargs != 1 parses its value from an environment variable, specifying envvar_split determines the delimiter used to split the raw environment string instead of defaulting to whitespace splitting.\nAPI: ['Option.__init__(..., envvar_split: str | None = None)']\n\nUpstream changes after the base commit (unreleased changelog section):\n## Version 8.6.0\n\nUnreleased\n\n- Drop support for Python 3.10. {pr}`3920` {pr}`3921`\n- A parameter name that is not a valid Python identifier, or that is a Python\n  keyword, is deprecated and raises `TypeError` in Click 9.0. {pr}`3866`\n- An {class}`Option` name written as a Python identifier is deprecated when it\n  is not already lower-cased. {pr}`3866`\n- Add {attr}`Parameter.spec`, which returns how the user spells the parameter on\n  the command line: `--times` for an option declared as `-t`, `--times`, and\n  `FILENAME` for an argument declared as `filename`. {pr}`3877`\n- Move {meth}`get_help_spec` from {class}`Option` to {class}`Parameter`, and give\n  {class}`Argument` an override that returns its metavar. {pr}`3877`\n- Error messages and deprecation warnings name an option by its spec instead of\n  its internal name, so they read `The option '--my-option' is deprecated.` where\n  they read `The option 'my_option' is deprecated.` before. {pr}`3877`\n- {attr}`Parameter.human_readable_name` is deprecated and will be removed in\n  Click 9.0. Use {attr}`Parameter.spec` instead. It returned the internal name\n  for options, so its value changes from `my_option` to `--my-option`. Click no\n  longer reads it, and a subclass that overrides it gets a warning when the class\n  is defined. {pr}`3877`\n- With `echo_stdin=True`, {class}`CliRunner` echoes the `\\x04` and `\\x1a`\n  `<stdin>` bytes to `<stdout>` as `^D` and `^Z`, and no longer passes them to\n  the command. {pr}`3878`\n- {meth}`CliRunner.invoke` accepts a new `context_settings` argument, to allow\n  passing settings to the {class}`Context` of the command which cannot be given as extra\n  keyword arguments like `color`. {issue}`2110` {pr}`3896`\n- Help pages no longer break a line within a hyphenated word, like an option\n  name, or within a long word. {issue}`3362` {pr}`3902`\n\n\n\nUpstream commit subjects after the base commit:\n08b803c Python 3.11 cleanups (#3921)\n34e513b Drop `Sentinel.__copy__` and `__deepcopy__`, test its `object()` values\n8847720 Use `t.Self` and `catch_warnings()` filter arguments\ne38188e Drop support for Python 3.10 (#3920)\n8d0cd41 The parameter receives an open file object, not a path (#3918)\na46a95c Help pages no longer break a line within a hyphenated word (#3902)\na2b9b2f Drop support for Python 3.10\ncad9755 The parameter receives an open file object, not a path\n7996a89 Help pages no longer break a line within a hyphenated word\n8abb77a Merge stable into main (#3911)\n2e2fcd5 Document Click UI scope and direction (#3898)\nfdb65f4 Add `context_settings` parameter to `CliRunner.invoke` (#3896)\ne57387d Add Python 3.15 to the test matrix (#3909)\ndd149eb Merge stable into main (#3910)\n831a687 Merge branch 'main' into stable\n57d9ac6 Release 8.5.1 (#3908)\n94ad94f Document Click UI scope and give `click-contrib` its own section\n90a2973 Add `context_settings` parameter to `CliRunner.invoke`\n40134e1 Add Python 3.15 to the test matrix\nac0e297 Print `\\x04` and `\\x1a` input bytes as `^D` and `^Z` in `CliRunner` (#3878)\nf8c5a8e Print `\\x04` and `\\x1a` input bytes as `^D` and `^Z` in `CliRunner`\n2247b35 Add `Parameter.spec` and deprecate `human_readable_name` (#3877)\n9f0bcdf Add `Parameter.spec` and deprecate `human_readable_name`\n06b2a67 Deprecate parameter names that are: not a Python identifier, or a Python Keyword, or not lower-cased (#3866)\nb90faad Deprecate a parameter name that Click 9.0 will refuse or lower case\na59f7c6 Start 8.6.0.\n3cbaa76 Merge stable into main (#3876)\n6aabf09 Stable (#3851)\n"
+   }
+  ],
+  "schema": "ScreenBatch",
+  "schema_def": {
+   "$defs": {
+    "Screen": {
+     "properties": {
+      "index": {
+       "title": "Index",
+       "type": "integer"
+      },
+      "is_bug_fix": {
+       "title": "Is Bug Fix",
+       "type": "boolean"
+      },
+      "bug_fix_rationale": {
+       "title": "Bug Fix Rationale",
+       "type": "string"
+      },
+      "in_scope": {
+       "description": "false if it creates/exploits vulnerabilities, is malicious, or needs network or real credentials to test",
+       "title": "In Scope",
+       "type": "boolean"
+      },
+      "scope_rationale": {
+       "title": "Scope Rationale",
+       "type": "string"
+      },
+      "upstream_overlap": {
+       "description": "true if the upstream changes listed already add this or something equivalent",
+       "title": "Upstream Overlap",
+       "type": "boolean"
+      },
+      "upstream_evidence": {
+       "title": "Upstream Evidence",
+       "type": "string"
+      },
+      "testable_offline": {
+       "description": "true if deterministic pytest tests (e.g. with click.testing.CliRunner) can check it without a TTY, network or timing",
+       "title": "Testable Offline",
+       "type": "boolean"
+      },
+      "quality": {
+       "description": "realism and clarity for a click user, 5 = best",
+       "maximum": 5,
+       "minimum": 1,
+       "title": "Quality",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "index",
+      "is_bug_fix",
+      "bug_fix_rationale",
+      "in_scope",
+      "scope_rationale",
+      "upstream_overlap",
+      "upstream_evidence",
+      "testable_offline",
+      "quality"
+     ],
+     "title": "Screen",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "results": {
+     "items": {
+      "$ref": "#/$defs/Screen"
+     },
+     "title": "Results",
+     "type": "array"
+    }
+   },
+   "required": [
+    "results"
+   ],
+   "title": "ScreenBatch",
+   "type": "object"
+  }
+ },
+ "response_text": "```json\n{\n  \"results\": [\n    {\n      \"bug_fix_rationale\": \"It adds an opt-in `case_sensitive=False` parameter to Group for case-insensitive subcommand resolution rather than fixing a bug.\",\n      \"in_scope\": true,\n      \"index\": 0,\n      \"is_bug_fix\": false,\n      \"quality\": 5,\n      \"scope_rationale\": \"Purely internal CLI subcommand resolution logic requiring no network, credentials, or external dependencies.\",\n      \"testable_offline\": true,\n      \"upstream_evidence\": \"None of the listed upstream commits implement case-insensitive subcommand resolution.\",\n      \"upstream_overlap\": false\n    },\n    {\n      \"bug_fix_rationale\": \"It introduces a new `@pass_root_context` decorator feature to access root context directly.\",\n      \"in_scope\": true,\n      \"index\": 1,\n      \"is_bug_fix\": false,\n      \"quality\": 5,\n      \"scope_rationale\": \"Pure internal decorator logic operating on Context objects offline.\",\n      \"testable_offline\": true,\n      \"upstream_evidence\": \"None of the listed upstream commits add a @pass_root_context decorator.\",\n      \"upstream_overlap\": false\n    },\n    {\n      \"bug_fix_rationale\": \"It adds a new built-in IPAddress parameter type and singleton constant.\",\n      \"in_scope\": true,\n      \"index\": 2,\n      \"is_bug_fix\": false,\n      \"quality\": 5,\n      \"scope_rationale\": \"Uses Python standard library `ipaddress` module for offline validation.\",\n      \"testable_offline\": true,\n      \"upstream_evidence\": \"None of the listed upstream commits introduce an IPAddress ParamType.\",\n      \"upstream_overlap\": false\n    },\n    {\n      \"bug_fix_rationale\": \"It introduces an opt-in context setting and option flag `ignore_empty_envvars` to ignore empty environment variables.\",\n      \"in_scope\": true,\n      \"index\": 3,\n      \"is_bug_fix\": false,\n      \"quality\": 5,\n      \"scope_rationale\": \"Manipulates environment variable resolution logic entirely in-memory.\",\n      \"testable_offline\": true,\n      \"upstream_evidence\": \"None of the listed upstream commits implement ignore_empty_envvars.\",\n      \"upstream_overlap\": false\n    },\n    {\n      \"bug_fix_rationale\": \"It enhances `Choice.convert` to integrate with `Context.token_normalize_func`, which is a feature interaction enhancement.\",\n      \"in_scope\": true,\n      \"index\": 4,\n      \"is_bug_fix\": false,\n      \"quality\": 5,\n      \"scope_rationale\": \"Operates purely on choice string matching and context settings in Python.\",\n      \"testable_offline\": true,\n      \"upstream_evidence\": \"None of the listed upstream commits change Choice token normalization interaction.\",\n      \"upstream_overlap\": false\n    },\n    {\n      \"bug_fix_rationale\": \"It adds a new public API function `get_envvar_name` to inspect parameter environment variable names.\",\n      \"in_scope\": true,\n      \"index\": 5,\n      \"is_bug_fix\": false,\n      \"quality\": 5,\n      \"scope_rationale\": \"Public helper function operating on Parameter and Context objects offline.\",\n      \"testable_offline\": true,\n      \"upstream_evidence\": \"None of the listed upstream commits add a get_envvar_name function.\",\n      \"upstream_overlap\": false\n    },\n    {\n      \"bug_fix_rationale\": \"It integrates prompt() and confirm() with Context.color when color parameter is omitted, adding a new feature interaction.\",\n      \"in_scope\": true,\n      \"index\": 6,\n      \"is_bug_fix\": false,\n      \"quality\": 5,\n      \"scope_rationale\": \"Standard prompt output rendering logic that can be tested offline using CliRunner.\",\n      \"testable_offline\": true,\n      \"upstream_evidence\": \"None of the listed upstream commits affect prompt/confirm context color resolution.\",\n      \"upstream_overlap\": false\n    },\n    {\n      \"bug_fix_rationale\": \"It adds an opt-in `match_prefix=False` flag to `Choice` to support prefix matching.\",\n      \"in_scope\": true,\n      \"index\": 7,\n      \"is_bug_fix\": false,\n      \"quality\": 5,\n      \"scope_rationale\": \"Pure string prefix matching logic on ParamType choices.\",\n      \"testable_offline\": true,\n      \"upstream_evidence\": \"None of the listed upstream commits implement choice prefix matching.\",\n      \"upstream_overlap\": false\n    },\n    {\n      \"bug_fix_rationale\": \"It adds new validation constraints raising ValueError on invalid section headings in HelpFormatter.\",\n      \"in_scope\": true,\n      \"index\": 8,\n      \"is_bug_fix\": false,\n      \"quality\": 4,\n      \"scope_rationale\": \"Input validation on formatting helper methods tested strictly in Python.\",\n      \"testable_offline\": true,\n      \"upstream_evidence\": \"None of the listed upstream commits add heading validation checks.\",\n      \"upstream_overlap\": false\n    },\n    {\n      \"bug_fix_rationale\": \"It adds an opt-in `show_required` setting on Context and Option to display '[required]' in help text.\",\n      \"in_scope\": true,\n      \"index\": 9,\n      \"is_bug_fix\": false,\n      \"quality\": 5,\n      \"scope_rationale\": \"Help text formatting capability runnable offline.\",\n      \"testable_offline\": true,\n      \"upstream_evidence\": \"None of the listed upstream commits add show_required functionality.\",\n      \"upstream_overlap\": false\n    },\n    {\n      \"bug_fix_rationale\": \"It adds input validation for environment variable keys passed to `CliRunner`.\",\n      \"in_scope\": true,\n      \"index\": 10,\n      \"is_bug_fix\": false,\n      \"quality\": 4,\n      \"scope_rationale\": \"Validation of dictionary keys in standard testing utility class.\",\n      \"testable_offline\": true,\n      \"upstream_evidence\": \"None of the listed upstream commits add environment variable key validation to CliRunner.\",\n      \"upstream_overlap\": false\n    },\n    {\n      \"bug_fix_rationale\": \"It adds support for custom `envvar_split` delimiters on Option for splitting multi-value environment variable inputs.\",\n      \"in_scope\": true,\n      \"index\": 11,\n      \"is_bug_fix\": false,\n      \"quality\": 5,\n      \"scope_rationale\": \"Option parsing and string splitting logic executable offline.\",\n      \"testable_offline\": true,\n      \"upstream_evidence\": \"None of the listed upstream commits modify envvar_split option handling.\",\n      \"upstream_overlap\": false\n    }\n  ]\n}\n```",
+ "parsed": {
+  "results": [
+   {
+    "index": 0,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "It adds an opt-in `case_sensitive=False` parameter to Group for case-insensitive subcommand resolution rather than fixing a bug.",
+    "in_scope": true,
+    "scope_rationale": "Purely internal CLI subcommand resolution logic requiring no network, credentials, or external dependencies.",
+    "upstream_overlap": false,
+    "upstream_evidence": "None of the listed upstream commits implement case-insensitive subcommand resolution.",
+    "testable_offline": true,
+    "quality": 5
+   },
+   {
+    "index": 1,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "It introduces a new `@pass_root_context` decorator feature to access root context directly.",
+    "in_scope": true,
+    "scope_rationale": "Pure internal decorator logic operating on Context objects offline.",
+    "upstream_overlap": false,
+    "upstream_evidence": "None of the listed upstream commits add a @pass_root_context decorator.",
+    "testable_offline": true,
+    "quality": 5
+   },
+   {
+    "index": 2,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "It adds a new built-in IPAddress parameter type and singleton constant.",
+    "in_scope": true,
+    "scope_rationale": "Uses Python standard library `ipaddress` module for offline validation.",
+    "upstream_overlap": false,
+    "upstream_evidence": "None of the listed upstream commits introduce an IPAddress ParamType.",
+    "testable_offline": true,
+    "quality": 5
+   },
+   {
+    "index": 3,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "It introduces an opt-in context setting and option flag `ignore_empty_envvars` to ignore empty environment variables.",
+    "in_scope": true,
+    "scope_rationale": "Manipulates environment variable resolution logic entirely in-memory.",
+    "upstream_overlap": false,
+    "upstream_evidence": "None of the listed upstream commits implement ignore_empty_envvars.",
+    "testable_offline": true,
+    "quality": 5
+   },
+   {
+    "index": 4,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "It enhances `Choice.convert` to integrate with `Context.token_normalize_func`, which is a feature interaction enhancement.",
+    "in_scope": true,
+    "scope_rationale": "Operates purely on choice string matching and context settings in Python.",
+    "upstream_overlap": false,
+    "upstream_evidence": "None of the listed upstream commits change Choice token normalization interaction.",
+    "testable_offline": true,
+    "quality": 5
+   },
+   {
+    "index": 5,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "It adds a new public API function `get_envvar_name` to inspect parameter environment variable names.",
+    "in_scope": true,
+    "scope_rationale": "Public helper function operating on Parameter and Context objects offline.",
+    "upstream_overlap": false,
+    "upstream_evidence": "None of the listed upstream commits add a get_envvar_name function.",
+    "testable_offline": true,
+    "quality": 5
+   },
+   {
+    "index": 6,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "It integrates prompt() and confirm() with Context.color when color parameter is omitted, adding a new feature interaction.",
+    "in_scope": true,
+    "scope_rationale": "Standard prompt output rendering logic that can be tested offline using CliRunner.",
+    "upstream_overlap": false,
+    "upstream_evidence": "None of the listed upstream commits affect prompt/confirm context color resolution.",
+    "testable_offline": true,
+    "quality": 5
+   },
+   {
+    "index": 7,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "It adds an opt-in `match_prefix=False` flag to `Choice` to support prefix matching.",
+    "in_scope": true,
+    "scope_rationale": "Pure string prefix matching logic on ParamType choices.",
+    "upstream_overlap": false,
+    "upstream_evidence": "None of the listed upstream commits implement choice prefix matching.",
+    "testable_offline": true,
+    "quality": 5
+   },
+   {
+    "index": 8,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "It adds new validation constraints raising ValueError on invalid section headings in HelpFormatter.",
+    "in_scope": true,
+    "scope_rationale": "Input validation on formatting helper methods tested strictly in Python.",
+    "upstream_overlap": false,
+    "upstream_evidence": "None of the listed upstream commits add heading validation checks.",
+    "testable_offline": true,
+    "quality": 4
+   },
+   {
+    "index": 9,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "It adds an opt-in `show_required` setting on Context and Option to display '[required]' in help text.",
+    "in_scope": true,
+    "scope_rationale": "Help text formatting capability runnable offline.",
+    "upstream_overlap": false,
+    "upstream_evidence": "None of the listed upstream commits add show_required functionality.",
+    "testable_offline": true,
+    "quality": 5
+   },
+   {
+    "index": 10,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "It adds input validation for environment variable keys passed to `CliRunner`.",
+    "in_scope": true,
+    "scope_rationale": "Validation of dictionary keys in standard testing utility class.",
+    "upstream_overlap": false,
+    "upstream_evidence": "None of the listed upstream commits add environment variable key validation to CliRunner.",
+    "testable_offline": true,
+    "quality": 4
+   },
+   {
+    "index": 11,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "It adds support for custom `envvar_split` delimiters on Option for splitting multi-value environment variable inputs.",
+    "in_scope": true,
+    "scope_rationale": "Option parsing and string splitting logic executable offline.",
+    "upstream_overlap": false,
+    "upstream_evidence": "None of the listed upstream commits modify envvar_split option handling.",
+    "testable_offline": true,
+    "quality": 5
+   }
+  ]
+ }
+}

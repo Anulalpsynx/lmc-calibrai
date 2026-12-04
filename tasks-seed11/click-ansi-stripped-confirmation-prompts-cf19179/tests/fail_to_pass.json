@@ -1,0 +1,9 @@
+[
+ "tests/test_factory_ansi_stripped_confirmation_prompts.py::test_confirm_error_invalid_input_with_strip_color",
+ "tests/test_factory_ansi_stripped_confirmation_prompts.py::test_confirm_strip_color_true_honors_default",
+ "tests/test_factory_ansi_stripped_confirmation_prompts.py::test_confirm_strip_color_true_honors_default_ac4",
+ "tests/test_factory_ansi_stripped_confirmation_prompts.py::test_confirm_strip_color_true_parses_valid_inputs",
+ "tests/test_factory_ansi_stripped_confirmation_prompts.py::test_confirm_strip_color_true_parses_valid_inputs_ac3",
+ "tests/test_factory_ansi_stripped_confirmation_prompts.py::test_confirm_strip_color_true_removes_ansi",
+ "tests/test_factory_ansi_stripped_confirmation_prompts.py::test_confirm_strip_color_true_removes_ansi_ac2"
+]

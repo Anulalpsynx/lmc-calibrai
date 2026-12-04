@@ -1,0 +1,80 @@
+{
+ "key": "47f692d571aec703e73226b89678dc8893718f21b5b74c5bfa1028671b158976",
+ "stage": "filter_same",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 584,
+  "output_tokens": 92
+ },
+ "request": {
+  "stage": "filter_same",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "For each pair of task ideas, answer: is B essentially the same task as A, reworded or renamed (same behaviour, rules and interactions)? Different behaviour, rules or interactions means NOT the same.\n\nPAIR (2,7)\nA: IPAddress Parameter Type for IPv4/IPv6 Validation: Adds the IPAddress parameter type class and IPADDRESS singleton constant to parse and validate IP address CLI values. RULES [\"IPAddress inherits from ParamType and has name = 'ip_address'.\", '__init__(v4=True, v6=True) allows restricting accepted IP versions. If both v4 and v6 are False, raises ValueError.', 'convert parses string values using standard library ipaddress.ip_address. Returns IPv4Address or IPv6Address instance.', 'If a string is an invalid IP address, conversion fails with BadParameter(\\'\"{value}\" is not a valid IP address.\\').', 'If v4 is False and an IPv4 address is provided, conversion fails with BadParameter(\\'\"{value}\" is an IPv4 address, but IPv4 is not allowed.\\').', 'If v6 is False and an IPv6 address is provided, conversion fails with BadParameter(\\'\"{value}\" is an IPv6 address, but IPv6 is not allowed.\\').', 'IPADDRESS is pre-instantiated with default options (v4=True, v6=True) and available at top-level click.']\nB: Choice Prefix Matching: Adds an optional match_prefix=False parameter to Choice.__init__. When match_prefix=True, Choice.convert accepts unique prefixes of valid choices. RULES ['Default match_prefix is False, preserving exact matching behaviour.', 'When match_prefix=True and the input value does not exactly match a choice, Choice.convert searches for choices starting with value (respecting case_sensitive).', 'If exactly one choice starts with value, return that matching choice.', 'If multiple choices start with value, raise BadParameter indicating that value is ambiguous.', 'If no choice starts with value, raise standard invalid choice BadParameter.']"
+   }
+  ],
+  "schema": "SameJudge",
+  "schema_def": {
+   "$defs": {
+    "SamePair": {
+     "properties": {
+      "a": {
+       "title": "A",
+       "type": "integer"
+      },
+      "b": {
+       "title": "B",
+       "type": "integer"
+      },
+      "same_task_reworded": {
+       "title": "Same Task Reworded",
+       "type": "boolean"
+      },
+      "rationale": {
+       "title": "Rationale",
+       "type": "string"
+      }
+     },
+     "required": [
+      "a",
+      "b",
+      "same_task_reworded",
+      "rationale"
+     ],
+     "title": "SamePair",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "pairs": {
+     "items": {
+      "$ref": "#/$defs/SamePair"
+     },
+     "title": "Pairs",
+     "type": "array"
+    }
+   },
+   "required": [
+    "pairs"
+   ],
+   "title": "SameJudge",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"pairs\": [\n    {\n      \"a\": 2,\n      \"b\": 7,\n      \"same_task_reworded\": false,\n      \"rationale\": \"Task A adds a parameter type for validating IPv4 and IPv6 addresses. Task B adds prefix matching functionality to the Choice parameter type. These are completely different features with distinct rules and behaviors.\"\n    }\n  ]\n}",
+ "parsed": {
+  "pairs": [
+   {
+    "a": 2,
+    "b": 7,
+    "same_task_reworded": false,
+    "rationale": "Task A adds a parameter type for validating IPv4 and IPv6 addresses. Task B adds prefix matching functionality to the Choice parameter type. These are completely different features with distinct rules and behaviors."
+   }
+  ]
+ }
+}

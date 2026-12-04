@@ -1,0 +1,29 @@
+/home/user/work/click-task-factory/.venv/bin/harbor run -p tasks/click-group-case-insensitive-cf19179 -a oracle -k 1 -o evidence/harbor/click-group-case-insensitive-cf19179/oracle-2 --no-delete -y
+rc=0
+  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:34 0:00:00
+adhoc • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 34s
+Results written to 
+evidence/harbor/click-group-case-insensitive-cf19179/oracle-2/2026-12-04__22-30-
+19/result.json
+Inspect results by running `harbor view 
+evidence/harbor/click-group-case-insensitive-cf19179/oracle-2`
+Share results by running `harbor upload 
+evidence/harbor/click-group-case-insensitive-cf19179/oracle-2/2026-12-04__22-30-
+19`
+
+
+fatal: bad revision 'HEAD'

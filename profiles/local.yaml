@@ -1,0 +1,8 @@
+name: local
+description: Local models through Ollama's OpenAI-compatible server (`ollama serve`; pull the models first). No keys, no network.
+tiers:
+  fast:
+    - {backend: openai_compatible, model: "qwen2.5-coder:14b", base_url: "http://localhost:11434/v1", requests_per_minute: 60, max_tokens: 8192}
+  strong:
+    - {backend: openai_compatible, model: "qwen2.5-coder:32b", base_url: "http://localhost:11434/v1", requests_per_minute: 60, max_tokens: 8192}
+    - {backend: openai_compatible, model: "qwen2.5-coder:14b", base_url: "http://localhost:11434/v1", requests_per_minute: 60, max_tokens: 8192}

@@ -1,0 +1,140 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..7aef4ac 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1371,7 +1371,10 @@ class Command:
+         parser = self.make_parser(ctx)
+         opts, args, param_order = parser.parse_args(args=args)
+ 
+-        for param in iter_params_for_processing(param_order, self.get_params(ctx)):
++        params_to_process = iter_params_for_processing(
++            param_order, self.get_params(ctx)
++        )
++        for param in params_to_process:
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
+         # We now have all parameters' values into `ctx.params`, but the data may contain
+@@ -1384,6 +1387,11 @@ class Command:
+             if value is UNSET:
+                 ctx.params[name] = None
+ 
++        # Evaluate cross-validation constraints after all parameters have finished parsing
++        if not ctx.resilient_parsing:
++            for param in params_to_process:
++                param.validate_constraints(ctx)
++
+         if args and not ctx.allow_extra_args and not ctx.resilient_parsing:
+             ctx.fail(
+                 ngettext(
+@@ -2352,6 +2360,8 @@ class Parameter(ABC):
+         | None = None,
+         deprecated: bool | str = False,
+         help: str | None = None,
++        mutually_exclusive_with: cabc.Sequence[str] | None = None,
++        required_with: cabc.Sequence[str] | None = None,
+     ) -> None:
+         self.name, self.opts, self.secondary_opts = self._parse_decls(
+             param_decls or (), expose_value
+@@ -2382,6 +2392,10 @@ class Parameter(ABC):
+         self.envvar = envvar
+         self._custom_shell_complete = shell_complete
+         self.deprecated = deprecated
++        self.mutually_exclusive_with = (
++            list(mutually_exclusive_with) if mutually_exclusive_with is not None else []
++        )
++        self.required_with = list(required_with) if required_with is not None else []
+ 
+         if help:
+             help = inspect.cleandoc(help)
+@@ -2699,6 +2713,48 @@ class Parameter(ABC):
+ 
+         return value
+ 
++    def validate_constraints(self, ctx: Context) -> None:
++        source = ctx.get_parameter_source(self.name)
++        if source is None or source >= ParameterSource.DEFAULT:
++            return
++
++        command = ctx.command
++        param_map = {p.name: p for p in command.get_params(ctx)}
++
++        for other_name in self.mutually_exclusive_with:
++            other_source = ctx.get_parameter_source(other_name)
++            if other_source is not None and other_source < ParameterSource.DEFAULT:
++                other_param = param_map.get(other_name)
++                other_hint = (
++                    other_param.get_error_hint(ctx)
++                    if other_param
++                    else f"'{other_name}'"
++                )
++                raise BadParameter(
++                    _("Parameter {param} is mutually exclusive with {other}.").format(
++                        param=self.get_error_hint(ctx), other=other_hint
++                    ),
++                    ctx=ctx,
++                    param=self,
++                )
++
++        for other_name in self.required_with:
++            other_source = ctx.get_parameter_source(other_name)
++            if other_source is None or other_source >= ParameterSource.DEFAULT:
++                other_param = param_map.get(other_name)
++                other_hint = (
++                    other_param.get_error_hint(ctx)
++                    if other_param
++                    else f"'{other_name}'"
++                )
++                raise MissingParameter(
++                    ctx=ctx,
++                    param=self,
++                    message=_(
++                        "Parameter {param} requires {other} to be provided."
++                    ).format(param=self.get_error_hint(ctx), other=other_hint),
++                )
++
+     def resolve_envvar_value(self, ctx: Context) -> str | None:
+         """Returns the value found in the environment variable(s) attached to this
+         parameter.
+@@ -2999,6 +3055,8 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        mutually_exclusive_with: cabc.Sequence[str] | None = None,
++        required_with: cabc.Sequence[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3007,6 +3065,8 @@ class Option(Parameter):
+             multiple=multiple,
+             deprecated=deprecated,
+             help=help,
++            mutually_exclusive_with=mutually_exclusive_with,
++            required_with=required_with,
+             **attrs,
+         )
+ 
+@@ -3715,6 +3775,8 @@ class Argument(Parameter):
+         param_decls: cabc.Sequence[str],
+         required: bool | None = None,
+         help: str | None = None,
++        mutually_exclusive_with: cabc.Sequence[str] | None = None,
++        required_with: cabc.Sequence[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         # Auto-detect the requirement status of the argument if not explicitly set.
+@@ -3730,7 +3792,14 @@ class Argument(Parameter):
+         if "multiple" in attrs:
+             raise TypeError("__init__() got an unexpected keyword argument 'multiple'.")
+ 
+-        super().__init__(param_decls, required=required, help=help, **attrs)
++        super().__init__(
++            param_decls,
++            required=required,
++            help=help,
++            mutually_exclusive_with=mutually_exclusive_with,
++            required_with=required_with,
++            **attrs,
++        )
+ 
+     @property
+     def human_readable_name(self) -> str:

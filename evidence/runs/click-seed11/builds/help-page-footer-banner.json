@@ -1,0 +1,697 @@
+{
+ "slug": "help-page-footer-banner",
+ "candidate": {
+  "title": "Help Page Footer Banner via Epilog Formatting Flag",
+  "slug": "help-page-footer-banner",
+  "subsystem": "help_formatting",
+  "change_kind": "opt_in_behaviour_change",
+  "user_story": "As a CLI developer using click, I want to enable automatic border framing around epilogs in help outputs via an opt-in command flag so that copyright notices or branding stand out cleanly.",
+  "behaviour_delta": "When a new opt-in parameter or command attribute (e.g. frame_epilog=True) is set, Command.format_epilog wraps the epilog text inside a decorative box border.",
+  "rules": [
+   "Default behaviour (frame_epilog=False) leaves epilogs unbordered, preserving all existing help tests.",
+   "When frame_epilog=True, lines in the epilog are enclosed with ASCII border characters (e.g., top/bottom bars and side pipes).",
+   "Indentation and wrapping of the epilog text are preserved within the frame.",
+   "Empty epilogs produce no frame."
+  ],
+  "interactions": [
+   "Interacts with Command: checks the frame_epilog setting during format_epilog.",
+   "Interacts with HelpFormatter: writes out the boxed lines using standard formatter methods."
+  ],
+  "api_surface": [
+   "class Command: def __init__(self, ..., frame_epilog: bool = False) -> None"
+  ],
+  "new_identifiers": [
+   "frame_epilog"
+  ],
+  "touched_modules": [
+   "core.py",
+   "formatting.py"
+  ],
+  "why_realistic": "CLI tools frequently need to display compliance banners or release notes at the end of help screens with clear visual separation without manually drawing borders in every docstring.",
+  "difficulty": "easy"
+ },
+ "status": "packaged",
+ "events": [
+  {
+   "stage": "instruction",
+   "criteria": 5,
+   "examples": 2
+  },
+  {
+   "stage": "implement",
+   "ok": true,
+   "iterations": 2
+  },
+  {
+   "stage": "testgen",
+   "tests": 5
+  },
+  {
+   "stage": "classify",
+   "round": 0,
+   "f2p": 2,
+   "fail_on_patch": 3,
+   "regressions": 0,
+   "already_passing": 0
+  },
+  {
+   "stage": "arbitrate",
+   "round": 0,
+   "implementation": [
+    "test_frame_epilog_true_bordered",
+    "test_frame_epilog_multiline_wrapped",
+    "test_frame_epilog_subclass_and_decorator"
+   ],
+   "test": []
+  },
+  {
+   "stage": "repair_implementation",
+   "round": 0,
+   "ok": true
+  },
+  {
+   "stage": "more_tests",
+   "round": 0
+  },
+  {
+   "stage": "classify",
+   "round": 1,
+   "f2p": 3,
+   "fail_on_patch": 4,
+   "regressions": 0,
+   "already_passing": 0
+  },
+  {
+   "stage": "arbitrate",
+   "round": 1,
+   "implementation": [],
+   "test": [
+    "test_frame_epilog_true_bordered",
+    "test_frame_epilog_multiline_wrapped",
+    "test_frame_epilog_subclass_and_decorator",
+    "test_frame_epilog_multiline"
+   ]
+  },
+  {
+   "stage": "drop_unfair_failing_tests",
+   "round": 1,
+   "dropped": [
+    "test_frame_epilog_multiline",
+    "test_frame_epilog_multiline_wrapped",
+    "test_frame_epilog_subclass_and_decorator",
+    "test_frame_epilog_true_bordered"
+   ]
+  },
+  {
+   "stage": "more_tests",
+   "round": 1
+  },
+  {
+   "stage": "classify",
+   "round": 2,
+   "f2p": 7,
+   "fail_on_patch": 0,
+   "regressions": 0,
+   "already_passing": 0
+  },
+  {
+   "stage": "G5_alignment",
+   "unfair": 0,
+   "uncovered": [],
+   "unknown_names": []
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 0,
+   "mutants": 24,
+   "killed": 12,
+   "score": 0.5
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 1,
+   "mutants": 24,
+   "killed": 12,
+   "score": 0.5
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 2,
+   "mutants": 24,
+   "killed": 19,
+   "score": 0.792
+  },
+  {
+   "stage": "packaged",
+   "task_id": "click-help-page-footer-banner-cf19179",
+   "f2p": 11,
+   "mutation": 0.792
+  }
+ ],
+ "manual_fixes": 0,
+ "implement": {
+  "ok": true,
+  "iterations": 2,
+  "history": [
+   {
+    "iteration": 0,
+    "status": "check_failed",
+    "feedback": "4 existing click tests now fail (backward compatibility broken). First failures:\nFFFF                                                                     [100%]\n=================================== FAILURES ===================================\n____________________________ test_command[Command] _____________________________\ntests/test_info_dict.py:256: in test_command\n    assert out == expect\nE   AssertionError: assert {'deprecated'...p': None, ...} == {'deprecated'...': False, ...}\nE     \nE     Omitting 7 identical items, use -vv to show\nE     Left contains 1 more item:\nE     {'frame_epilog': False}\nE     Use -v to get more diff\n_____________________________ test_command[Group] ______________________________\ntests/test_info_dict.py:256: in test_command\n    assert out == expect\nE   AssertionError: assert {'chain': Fal...g': None, ...} == {'chain': Fal...g': None, ...}\nE     \nE     Omitting 8 identical items, use -vv to show\nE     Differing items:\nE     {'commands': {'hello': {'deprecated': False, 'epilog': None, 'frame_epilog': False, 'help': None, ...}}} != {'commands': {'hello': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}}\nE     Left contains 1 more item:\nE     {'frame_epilog': False}\nE     Use -v to get more diff\n__________________________ test_command[Nested Group] __________________________\ntests/test_info_dict.py:256: in test_command\n    assert out == expect\nE   AssertionError: assert {'chain': Fal...g': None, ...} == {'chain': Fal...g': None, ...}\nE     \nE     Omitting 8 identical items, use -vv to show\nE     Differing items:\nE     {'commands': {'cli': {'chain': False, 'commands': {'hello': {'deprecated': False, 'epilog': None, 'frame_epilog': Fals... False, 'epilog': None, ...}, 'test': {'deprecated': False, 'epilog': None, 'frame_epilog': False, 'help': None, ...}}} != {'commands': {'cli': {'chain': False, 'commands': {'hello': {'deprecated': False, 'epilog': None, 'help': None, 'hidde...ated': False, 'epilog': None, ...}, 'test': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}}\nE     Left contains 1 more item:\nE     {'frame_epilog': False}\nE     Use -v to get more diff\n_________________________________ test_context _________________________________\ntests/test_info_dict.py:262: in test_context\n    assert out == {\nE   AssertionError: assert {'allow_extra...ne, ...}, ...} == {'allow_extra...se, ...}, ...}\nE     \nE     Omitting 5 identical items, use -vv to show\nE     Differing items:\nE     {'command': {'deprecated': False, 'epilog': None, 'frame_epilog': False, 'help': None, ...}} != {'command': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}\nE     Use -v to get more diff\n4 failed\n"
+   },
+   {
+    "iteration": 1,
+    "status": "ok",
+    "feedback": ""
+   }
+  ]
+ },
+ "criteria_map_writer": {
+  "AC1": [
+   "test_frame_epilog_false_default"
+  ],
+  "AC2": [
+   "test_frame_epilog_true_bordered"
+  ],
+  "AC3": [
+   "test_frame_epilog_multiline_wrapped"
+  ],
+  "AC4": [
+   "test_frame_epilog_empty_absent"
+  ],
+  "AC5": [
+   "test_frame_epilog_subclass_and_decorator"
+  ]
+ },
+ "G5": {
+  "unknown_api_names": [],
+  "unfair_dropped": [],
+  "criteria": [
+   "AC1",
+   "AC2",
+   "AC3",
+   "AC4",
+   "AC5"
+  ],
+  "uncovered_criteria": [],
+  "coverage": {
+   "AC1": [
+    "test_frame_epilog_false_default",
+    "test_frame_epilog_false"
+   ],
+   "AC2": [
+    "test_frame_epilog_true",
+    "test_frame_epilog_decorator_subclass"
+   ],
+   "AC3": [
+    "test_frame_epilog_multiline"
+   ],
+   "AC4": [
+    "test_frame_epilog_empty_absent"
+   ],
+   "AC5": [
+    "test_frame_epilog_decorator_forwarding",
+    "test_frame_epilog_decorator_subclass"
+   ]
+  },
+  "rationale": "All provided tests directly correspond to the acceptance criteria and behavior defined in the specification without introducing unexpected assertions, formatting requirements, or side effects.",
+  "passed": true
+ },
+ "G4": {
+  "rounds": [
+   {
+    "round": 0,
+    "mutants": 24,
+    "killed": 12,
+    "score": 0.5
+   },
+   {
+    "round": 1,
+    "mutants": 24,
+    "killed": 12,
+    "score": 0.5
+   },
+   {
+    "round": 2,
+    "mutants": 24,
+    "killed": 19,
+    "score": 0.792
+   }
+  ],
+  "mutants": [
+   {
+    "id": 0,
+    "file": "src/click/core.py",
+    "line": 1081,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.1818,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_help_page_footer_banner.py::test_ac1_frame_epilog_false",
+     "tests/test_factory_help_page_footer_banner.py::test_ac2_frame_epilog_exact_borders",
+     "tests/test_factory_help_page_footer_banner.py::test_ac5_frame_epilog_decorator_forwarding",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_decorator_forwarding",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_decorator_subclass",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_false",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_false_default",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_multiline",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_true"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 1,
+    "file": "src/click/core.py",
+    "line": 1330,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.4545,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_help_page_footer_banner.py::test_ac1_frame_epilog_false",
+     "tests/test_factory_help_page_footer_banner.py::test_ac2_frame_epilog_exact_borders",
+     "tests/test_factory_help_page_footer_banner.py::test_ac5_frame_epilog_decorator_forwarding",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_decorator_forwarding",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_false",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_false_default"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 2,
+    "file": "src/click/core.py",
+    "line": 1333,
+    "operator": "change_constant",
+    "description": "constant ' ' -> ''",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 3,
+    "file": "src/click/core.py",
+    "line": 1334,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.4545,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_help_page_footer_banner.py::test_ac2_frame_epilog_exact_borders",
+     "tests/test_factory_help_page_footer_banner.py::test_ac5_frame_epilog_decorator_forwarding",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_decorator_forwarding",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_decorator_subclass",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_multiline",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_true"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 4,
+    "file": "src/click/core.py",
+    "line": 1337,
+    "operator": "change_constant",
+    "description": "constant '' -> 'X'",
+    "reward": 0.7273,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_help_page_footer_banner.py::test_ac2_frame_epilog_exact_borders",
+     "tests/test_factory_help_page_footer_banner.py::test_ac5_frame_epilog_decorator_forwarding",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_decorator_forwarding"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 5,
+    "file": "src/click/core.py",
+    "line": 1338,
+    "operator": "change_constant",
+    "description": "constant '' -> 'X'",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 6,
+    "file": "src/click/core.py",
+    "line": 1341,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.4545,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_help_page_footer_banner.py::test_ac2_frame_epilog_exact_borders",
+     "tests/test_factory_help_page_footer_banner.py::test_ac5_frame_epilog_decorator_forwarding",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_decorator_forwarding",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_decorator_subclass",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_multiline",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_true"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 7,
+    "file": "src/click/core.py",
+    "line": 1342,
+    "operator": "change_constant",
+    "description": "constant 0 -> 1",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 8,
+    "file": "src/click/core.py",
+    "line": 1342,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.4545,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_help_page_footer_banner.py::test_ac2_frame_epilog_exact_borders",
+     "tests/test_factory_help_page_footer_banner.py::test_ac5_frame_epilog_decorator_forwarding",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_decorator_forwarding",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_decorator_subclass",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_multiline",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_true"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 9,
+    "file": "src/click/core.py",
+    "line": 1343,
+    "operator": "change_constant",
+    "description": "constant 2 -> 3",
+    "reward": 0.9091,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_help_page_footer_banner.py::test_ac2_frame_epilog_exact_borders"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 10,
+    "file": "src/click/core.py",
+    "line": 1343,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.4545,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_help_page_footer_banner.py::test_ac2_frame_epilog_exact_borders",
+     "tests/test_factory_help_page_footer_banner.py::test_ac5_frame_epilog_decorator_forwarding",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_decorator_forwarding",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_decorator_subclass",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_multiline",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_true"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 11,
+    "file": "src/click/core.py",
+    "line": 1344,
+    "operator": "change_constant",
+    "description": "constant '+' -> ''",
+    "reward": 0.9091,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_help_page_footer_banner.py::test_ac2_frame_epilog_exact_borders"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 12,
+    "file": "src/click/core.py",
+    "line": 1344,
+    "operator": "change_constant",
+    "description": "constant '+' -> ''",
+    "reward": 0.9091,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_help_page_footer_banner.py::test_ac2_frame_epilog_exact_borders"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 13,
+    "file": "src/click/core.py",
+    "line": 1344,
+    "operator": "change_constant",
+    "description": "constant '-' -> ''",
+    "reward": 0.9091,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_help_page_footer_banner.py::test_ac2_frame_epilog_exact_borders"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 14,
+    "file": "src/click/core.py",
+    "line": 1344,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.4545,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_help_page_footer_banner.py::test_ac2_frame_epilog_exact_borders",
+     "tests/test_factory_help_page_footer_banner.py::test_ac5_frame_epilog_decorator_forwarding",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_decorator_forwarding",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_decorator_subclass",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_multiline",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_true"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 15,
+    "file": "src/click/core.py",
+    "line": 1345,
+    "operator": "change_constant",
+    "description": "constant '\\n' -> ''",
+    "reward": 0.9091,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_help_page_footer_banner.py::test_ac2_frame_epilog_exact_borders"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 16,
+    "file": "src/click/core.py",
+    "line": 1345,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.9091,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_help_page_footer_banner.py::test_ac2_frame_epilog_exact_borders"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 17,
+    "file": "src/click/core.py",
+    "line": 1347,
+    "operator": "change_constant",
+    "description": "constant ' ' -> ''",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 18,
+    "file": "src/click/core.py",
+    "line": 1347,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.4545,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_help_page_footer_banner.py::test_ac2_frame_epilog_exact_borders",
+     "tests/test_factory_help_page_footer_banner.py::test_ac5_frame_epilog_decorator_forwarding",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_decorator_forwarding",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_decorator_subclass",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_multiline",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_true"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 19,
+    "file": "src/click/core.py",
+    "line": 1348,
+    "operator": "change_constant",
+    "description": "constant '| ' -> ''",
+    "reward": 0.7273,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_help_page_footer_banner.py::test_ac2_frame_epilog_exact_borders",
+     "tests/test_factory_help_page_footer_banner.py::test_ac5_frame_epilog_decorator_forwarding",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_decorator_forwarding"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 20,
+    "file": "src/click/core.py",
+    "line": 1348,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.7273,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_help_page_footer_banner.py::test_ac2_frame_epilog_exact_borders",
+     "tests/test_factory_help_page_footer_banner.py::test_ac5_frame_epilog_decorator_forwarding",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_decorator_forwarding"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 21,
+    "file": "src/click/core.py",
+    "line": 1349,
+    "operator": "change_constant",
+    "description": "constant '\\n' -> ''",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 22,
+    "file": "src/click/core.py",
+    "line": 1349,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.9091,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_help_page_footer_banner.py::test_ac2_frame_epilog_exact_borders"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 23,
+    "file": "src/click/core.py",
+    "line": 1352,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.7273,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_help_page_footer_banner.py::test_ac1_frame_epilog_false",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_false",
+     "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_false_default"
+    ],
+    "p2p_failed": 0
+   }
+  ],
+  "threshold": 0.8,
+  "score": 0.792,
+  "passed": false
+ },
+ "task_id": "click-help-page-footer-banner-cf19179",
+ "task_dir": "tasks-seed11/click-help-page-footer-banner-cf19179",
+ "f2p": [
+  "tests/test_factory_help_page_footer_banner.py::test_ac1_frame_epilog_false",
+  "tests/test_factory_help_page_footer_banner.py::test_ac2_frame_epilog_exact_borders",
+  "tests/test_factory_help_page_footer_banner.py::test_ac4_frame_epilog_absent_or_empty",
+  "tests/test_factory_help_page_footer_banner.py::test_ac5_frame_epilog_decorator_forwarding",
+  "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_decorator_forwarding",
+  "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_decorator_subclass",
+  "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_empty_absent",
+  "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_false",
+  "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_false_default",
+  "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_multiline",
+  "tests/test_factory_help_page_footer_banner.py::test_frame_epilog_true"
+ ],
+ "feature_p2p": [],
+ "p2p_count": 2410,
+ "seconds": 635.9,
+ "model_calls": 19,
+ "models_by_stage": {
+  "filter_probe": "gemini-3.5-flash-lite",
+  "filter_exists": "gemini-3.5-flash-lite",
+  "instruct": "gemini-3.5-flash-lite",
+  "implement": "gemini-3.5-flash-lite",
+  "testgen": "gemini-3.5-flash-lite",
+  "arbitrate": "gemini-3.5-flash-lite",
+  "repair": "gemini-3.5-flash-lite",
+  "align": "gemini-3.5-flash-lite"
+ },
+ "gates": {
+  "task": "click-help-page-footer-banner-cf19179",
+  "lint": [],
+  "runs": [
+   {
+    "reward": 0.0,
+    "job_dir": "evidence/harbor/click-help-page-footer-banner-cf19179/nop-1/2026-12-04__23-40-11",
+    "rc": 0,
+    "agent": "nop",
+    "repeat": 1,
+    "seconds": 38.7
+   },
+   {
+    "reward": 1.0,
+    "job_dir": "evidence/harbor/click-help-page-footer-banner-cf19179/oracle-1/2026-12-04__23-40-49",
+    "rc": 0,
+    "agent": "oracle",
+    "repeat": 1,
+    "seconds": 38.9
+   },
+   {
+    "reward": 0.0,
+    "job_dir": "evidence/harbor/click-help-page-footer-banner-cf19179/nop-2/2026-12-04__23-41-28",
+    "rc": 0,
+    "agent": "nop",
+    "repeat": 2,
+    "seconds": 37.0
+   },
+   {
+    "reward": 1.0,
+    "job_dir": "evidence/harbor/click-help-page-footer-banner-cf19179/oracle-2/2026-12-04__23-42-05",
+    "rc": 0,
+    "agent": "oracle",
+    "repeat": 2,
+    "seconds": 38.9
+   },
+   {
+    "reward": 0.0,
+    "job_dir": "evidence/harbor/click-help-page-footer-banner-cf19179/nop-3/2026-12-04__23-42-44",
+    "rc": 0,
+    "agent": "nop",
+    "repeat": 3,
+    "seconds": 38.0
+   },
+   {
+    "reward": 1.0,
+    "job_dir": "evidence/harbor/click-help-page-footer-banner-cf19179/oracle-3/2026-12-04__23-43-22",
+    "rc": 0,
+    "agent": "oracle",
+    "repeat": 3,
+    "seconds": 38.4
+   }
+  ],
+  "G0": true,
+  "G1": true,
+  "G2": true,
+  "G3": true,
+  "lint_all_rules": [],
+  "nop_rewards": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "oracle_rewards": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ }
+}

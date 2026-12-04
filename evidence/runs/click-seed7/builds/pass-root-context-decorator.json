@@ -1,0 +1,317 @@
+{
+ "slug": "pass-root-context-decorator",
+ "candidate": {
+  "title": "Pass Root Context Decorator",
+  "slug": "pass-root-context-decorator",
+  "subsystem": "commands_groups_context",
+  "change_kind": "new_capability",
+  "user_story": "As a CLI developer using click, I want a @pass_root_context decorator so that deeply nested subcommands can access top-level context state directly without manually navigating parent contexts.",
+  "behaviour_delta": "Provides a new decorator @click.pass_root_context that injects the root Context object (retrieved via Context.find_root()) as the first argument to decorated command callbacks.",
+  "rules": [
+   "pass_root_context(f) wraps a function and injects ctx.find_root() as the first positional argument when invoked.",
+   "Like pass_context, it retrieves the active context from click.get_current_context().",
+   "If invoked outside of an active Click context stack, it raises RuntimeError, matching pass_context behavior.",
+   "Can be combined with other parameter decorators (@option, @argument) and works across arbitrary command nesting depth."
+  ],
+  "interactions": [
+   "Uses Context.find_root() internally.",
+   "Composes with standard decorators like @command, @group, @option, and @argument."
+  ],
+  "api_surface": [
+   "pass_root_context(f: t.Callable[te.Concatenate[Context, P], R]) -> t.Callable[P, R]"
+  ],
+  "new_identifiers": [
+   "pass_root_context"
+  ],
+  "touched_modules": [
+   "decorators.py",
+   "__init__.py"
+  ],
+  "why_realistic": "Multi-level CLI applications frequently store global options or application context in the root Context object. Providing pass_root_context complements pass_context and pass_obj.",
+  "difficulty": "easy"
+ },
+ "status": "packaged",
+ "events": [
+  {
+   "stage": "instruction",
+   "criteria": 5,
+   "examples": 3
+  },
+  {
+   "stage": "implement",
+   "ok": true,
+   "iterations": 1
+  },
+  {
+   "stage": "testgen",
+   "tests": 5
+  },
+  {
+   "stage": "classify",
+   "round": 0,
+   "f2p": 5,
+   "fail_on_patch": 0,
+   "regressions": 0,
+   "already_passing": 0
+  },
+  {
+   "stage": "G5_alignment",
+   "unfair": 0,
+   "uncovered": [],
+   "unknown_names": []
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 0,
+   "mutants": 3,
+   "killed": 2,
+   "score": 0.667
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 1,
+   "mutants": 3,
+   "killed": 2,
+   "score": 0.667
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 2,
+   "mutants": 3,
+   "killed": 2,
+   "score": 0.667
+  },
+  {
+   "stage": "packaged",
+   "task_id": "click-pass-root-context-decorator-cf19179",
+   "f2p": 5,
+   "mutation": 0.667
+  }
+ ],
+ "manual_fixes": 0,
+ "implement": {
+  "ok": true,
+  "iterations": 1,
+  "history": [
+   {
+    "iteration": 0,
+    "status": "ok",
+    "feedback": ""
+   }
+  ]
+ },
+ "criteria_map_writer": {
+  "AC1": [
+   "test_pass_root_context_injection",
+   "test_pass_root_context_arbitrary_nesting"
+  ],
+  "AC2": [
+   "test_pass_root_context_is_find_root"
+  ],
+  "AC3": [
+   "test_pass_root_context_outside_context"
+  ],
+  "AC4": [
+   "test_pass_root_context_with_options_and_arguments"
+  ],
+  "AC5": [
+   "test_pass_root_context_injection",
+   "test_pass_root_context_arbitrary_nesting"
+  ]
+ },
+ "G5": {
+  "unknown_api_names": [],
+  "unfair_dropped": [],
+  "criteria": [
+   "AC1",
+   "AC2",
+   "AC3",
+   "AC4",
+   "AC5"
+  ],
+  "uncovered_criteria": [],
+  "coverage": {
+   "AC1": [
+    "test_pass_root_context_injection",
+    "test_pass_root_context_arbitrary_nesting"
+   ],
+   "AC2": [
+    "test_pass_root_context_is_find_root"
+   ],
+   "AC3": [
+    "test_pass_root_context_outside_context"
+   ],
+   "AC4": [
+    "test_pass_root_context_with_options_and_arguments"
+   ],
+   "AC5": [
+    "test_pass_root_context_arbitrary_nesting",
+    "test_pass_root_context_injection"
+   ]
+  },
+  "rationale": "All provided test functions directly and accurately verify the acceptance criteria and examples described in the specification, without introducing unsupported edge cases, unstated wording requirements, or violating specifications.",
+  "passed": true
+ },
+ "G4": {
+  "rounds": [
+   {
+    "round": 0,
+    "mutants": 3,
+    "killed": 2,
+    "score": 0.667
+   },
+   {
+    "round": 1,
+    "mutants": 3,
+    "killed": 2,
+    "score": 0.667
+   },
+   {
+    "round": 2,
+    "mutants": 3,
+    "killed": 2,
+    "score": 0.667
+   }
+  ],
+  "mutants": [
+   {
+    "id": 0,
+    "file": "src/click/decorators.py",
+    "line": 40,
+    "operator": "change_constant",
+    "description": "constant 'Marks a callback as wanting to receive the root context\\n    object as first argument.\\n    ' -> ''",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 1,
+    "file": "src/click/decorators.py",
+    "line": 45,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_pass_root_context_decorator.py::test_pass_root_context_arbitrary_nesting",
+     "tests/test_factory_pass_root_context_decorator.py::test_pass_root_context_injection",
+     "tests/test_factory_pass_root_context_decorator.py::test_pass_root_context_is_find_root",
+     "tests/test_factory_pass_root_context_decorator.py::test_pass_root_context_outside_context",
+     "tests/test_factory_pass_root_context_decorator.py::test_pass_root_context_with_options_and_arguments"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 2,
+    "file": "src/click/decorators.py",
+    "line": 47,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_pass_root_context_decorator.py::test_pass_root_context_arbitrary_nesting",
+     "tests/test_factory_pass_root_context_decorator.py::test_pass_root_context_injection",
+     "tests/test_factory_pass_root_context_decorator.py::test_pass_root_context_is_find_root",
+     "tests/test_factory_pass_root_context_decorator.py::test_pass_root_context_outside_context",
+     "tests/test_factory_pass_root_context_decorator.py::test_pass_root_context_with_options_and_arguments"
+    ],
+    "p2p_failed": 0
+   }
+  ],
+  "threshold": 0.8,
+  "score": 0.667,
+  "passed": false
+ },
+ "task_id": "click-pass-root-context-decorator-cf19179",
+ "task_dir": "tasks/click-pass-root-context-decorator-cf19179",
+ "f2p": [
+  "tests/test_factory_pass_root_context_decorator.py::test_pass_root_context_arbitrary_nesting",
+  "tests/test_factory_pass_root_context_decorator.py::test_pass_root_context_injection",
+  "tests/test_factory_pass_root_context_decorator.py::test_pass_root_context_is_find_root",
+  "tests/test_factory_pass_root_context_decorator.py::test_pass_root_context_outside_context",
+  "tests/test_factory_pass_root_context_decorator.py::test_pass_root_context_with_options_and_arguments"
+ ],
+ "feature_p2p": [],
+ "p2p_count": 2410,
+ "seconds": 183.4,
+ "model_calls": 18,
+ "models_by_stage": {
+  "filter_exists": "gemini-3.5-flash-lite",
+  "filter_probe": "gemini-3.5-flash-lite",
+  "instruct": "gemini-3.5-flash-lite",
+  "implement": "gemini-3.5-flash-lite",
+  "testgen": "gemini-3.5-flash-lite",
+  "align": "gemini-3.5-flash-lite"
+ },
+ "gates": {
+  "task": "click-pass-root-context-decorator-cf19179",
+  "lint": [],
+  "runs": [
+   {
+    "reward": 0.0,
+    "job_dir": "evidence/harbor/click-pass-root-context-decorator-cf19179/nop-1/2026-12-04__22-35-20",
+    "rc": 0,
+    "agent": "nop",
+    "repeat": 1,
+    "seconds": 37.0
+   },
+   {
+    "reward": 1.0,
+    "job_dir": "evidence/harbor/click-pass-root-context-decorator-cf19179/oracle-1/2026-12-04__22-35-57",
+    "rc": 0,
+    "agent": "oracle",
+    "repeat": 1,
+    "seconds": 37.7
+   },
+   {
+    "reward": 0.0,
+    "job_dir": "evidence/harbor/click-pass-root-context-decorator-cf19179/nop-2/2026-12-04__22-36-35",
+    "rc": 0,
+    "agent": "nop",
+    "repeat": 2,
+    "seconds": 38.1
+   },
+   {
+    "reward": 1.0,
+    "job_dir": "evidence/harbor/click-pass-root-context-decorator-cf19179/oracle-2/2026-12-04__22-37-13",
+    "rc": 0,
+    "agent": "oracle",
+    "repeat": 2,
+    "seconds": 36.8
+   },
+   {
+    "reward": 0.0,
+    "job_dir": "evidence/harbor/click-pass-root-context-decorator-cf19179/nop-3/2026-12-04__22-37-49",
+    "rc": 0,
+    "agent": "nop",
+    "repeat": 3,
+    "seconds": 36.7
+   },
+   {
+    "reward": 1.0,
+    "job_dir": "evidence/harbor/click-pass-root-context-decorator-cf19179/oracle-3/2026-12-04__22-38-26",
+    "rc": 0,
+    "agent": "oracle",
+    "repeat": 3,
+    "seconds": 38.3
+   }
+  ],
+  "G0": true,
+  "G1": true,
+  "G2": true,
+  "G3": true,
+  "lint_all_rules": [],
+  "nop_rewards": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "oracle_rewards": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ }
+}

@@ -1,0 +1,120 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..115bf93 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -349,6 +349,7 @@ class Context:
+         info_name: str | None = None,
+         obj: t.Any | None = None,
+         auto_envvar_prefix: str | None = None,
++        strict_envvar_prefix: bool = False,
+         default_map: cabc.MutableMapping[str, t.Any] | None = None,
+         terminal_width: int | None = None,
+         max_content_width: int | None = None,
+@@ -403,7 +404,7 @@ class Context:
+         #: being executed directly or because the execution flow passes
+         #: onwards to a subcommand. By default it's None, but it can be
+         #: the name of the subcommand to execute.
+-        #:
++        # ,
+         #: If chaining is enabled this will be set to ``'*'`` in case
+         #: any commands are executed.  It is however not possible to
+         #: figure out which ones.  If you require this knowledge you
+@@ -428,7 +429,7 @@ class Context:
+ 
+         #: Indicates if the context allows extra args or if it should
+         #: fail on parsing.
+-        #:
++        # ,
+         #: .. versionadded:: 3.0
+         self.allow_extra_args = allow_extra_args
+ 
+@@ -437,7 +438,7 @@ class Context:
+ 
+         #: Indicates if the context allows mixing of arguments and
+         #: options or not.
+-        #:
++        # ,
+         #: .. versionadded:: 3.0
+         self.allow_interspersed_args = allow_interspersed_args
+ 
+@@ -450,7 +451,7 @@ class Context:
+         #: want to call into external programs.  Generally this pattern is
+         #: strongly discouraged because it's not possibly to losslessly
+         #: forward all arguments.
+-        #:
++        # ,
+         #: .. versionadded:: 4.0
+         self.ignore_unknown_options = ignore_unknown_options
+ 
+@@ -495,6 +496,10 @@ class Context:
+ 
+         self.auto_envvar_prefix = auto_envvar_prefix
+ 
++        if parent is not None and parent.strict_envvar_prefix:
++            strict_envvar_prefix = True
++        self.strict_envvar_prefix = strict_envvar_prefix
++
+         if color is None and parent is not None:
+             color = parent.color
+ 
+@@ -1047,11 +1052,12 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        strict_envvar_prefix: bool = False,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+         #: with this information.  You should instead use the
+-        #: :class:`Context`\'s :attr:`~Context.info_name` attribute.
++        #: :class:`Context`'s :attr:`~Context.info_name` attribute.
+         self.name = name
+ 
+         if context_settings is None:
+@@ -1059,6 +1065,11 @@ class Command:
+ 
+         #: an optional dictionary with defaults passed to the context.
+         self.context_settings = context_settings
++        self.strict_envvar_prefix = strict_envvar_prefix
++        if strict_envvar_prefix:
++            self.context_settings.setdefault(
++                "strict_envvar_prefix", strict_envvar_prefix
++            )
+ 
+         #: the callback to execute when the command fires.  This might be
+         #: `None` in which case nothing happens.
+@@ -2727,14 +2738,21 @@ class Parameter(ABC):
+         if not self.envvar:
+             return None
+ 
++        def _check_env(var: str) -> str | None:
++            if ctx.strict_envvar_prefix:
++                expected = f"{ctx.auto_envvar_prefix}_"
++                if not ctx.auto_envvar_prefix or not var.startswith(expected):
++                    return None
++            return os.environ.get(var)
++
+         if isinstance(self.envvar, str):
+-            rv = os.environ.get(self.envvar)
++            rv = _check_env(self.envvar)
+ 
+             if rv:
+                 return rv
+         else:
+             for envvar in self.envvar:
+-                rv = os.environ.get(envvar)
++                rv = _check_env(envvar)
+ 
+                 # Return the first non-empty value of the list of environment variables.
+                 if rv:
+@@ -3569,6 +3587,10 @@ class Option(Parameter):
+ 
+         if self.allow_from_autoenv and ctx.auto_envvar_prefix is not None and self.name:
+             envvar = f"{ctx.auto_envvar_prefix}_{self.name.upper()}"
++            if ctx.strict_envvar_prefix:
++                expected = f"{ctx.auto_envvar_prefix}_"
++                if not envvar.startswith(expected):
++                    return None
+             rv = os.environ.get(envvar)
+ 
+             if rv:

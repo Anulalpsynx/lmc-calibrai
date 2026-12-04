@@ -1,0 +1,47 @@
+{
+ "key": "b441504b30d31053ba57ac3881f84e7038c3168997ae799c6f01ad6f67cf02a0",
+ "stage": "filter_probe_pass-root-context-decorator",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 329,
+  "output_tokens": 241
+ },
+ "request": {
+  "stage": "filter_probe_pass-root-context-decorator",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Write a short Python script that uses ONLY click's existing public API\n(click 8.5.1; nothing the proposal adds) to print the CURRENT behaviour most relevant to this proposal, so we can see\nwhether click already does it. Use click.testing.CliRunner for commands and print the output. No network, no TTY.\n\nProposed feature: Pass Root Context Decorator\nBehaviour change: Provides a new decorator @click.pass_root_context that injects the root Context object (retrieved via Context.find_root()) as the first argument to decorated command callbacks.\nRules: ['pass_root_context(f) wraps a function and injects ctx.find_root() as the first positional argument when invoked.', 'Like pass_context, it retrieves the active context from click.get_current_context().', 'If invoked outside of an active Click context stack, it raises RuntimeError, matching pass_context behavior.', 'Can be combined with other parameter decorators (@option, @argument) and works across arbitrary command nesting depth.']"
+   }
+  ],
+  "schema": "Probe",
+  "schema_def": {
+   "properties": {
+    "code": {
+     "description": "a short Python script using ONLY click's existing API that prints the current behaviour most relevant to the proposal (e.g. help output, a resolved value, an error message)",
+     "title": "Code",
+     "type": "string"
+    },
+    "what_it_shows": {
+     "title": "What It Shows",
+     "type": "string"
+    }
+   },
+   "required": [
+    "code",
+    "what_it_shows"
+   ],
+   "title": "Probe",
+   "type": "object"
+  }
+ },
+ "response_text": "{\"code\":\"import click\\nfrom click.testing import CliRunner\\n\\n@click.group()\\n@click.pass_context\\ndef cli(ctx):\\n    ctx.ensure_object(dict)\\n    ctx.object[\\\"root_val\\\"] = \\\"root_data\\\"\\n\\n@cli.group()\\n@click.pass_context\\ndef sub(ctx):\\n    pass\\n\\n@sub.command()\\n@click.pass_context\\ndef cmd(ctx):\\n    root_ctx = ctx.find_root()\\n    click.echo(f\\\"Root data from find_root: {root_ctx.object.get('root_val')}\\\")\\n\\nrunner = CliRunner()\\nresult = runner.invoke(cli, [\\\"sub\\\", \\\"cmd\\\"])\\nprint(result.output.strip())\\n\", \"what_it_shows\": \"Demonstrates that click's existing Context.find_root() method already achieves the core capability requested by '@click.pass_root_context' when combined with '@click.pass_context'.\"}",
+ "parsed": {
+  "code": "import click\nfrom click.testing import CliRunner\n\n@click.group()\n@click.pass_context\ndef cli(ctx):\n    ctx.ensure_object(dict)\n    ctx.object[\"root_val\"] = \"root_data\"\n\n@cli.group()\n@click.pass_context\ndef sub(ctx):\n    pass\n\n@sub.command()\n@click.pass_context\ndef cmd(ctx):\n    root_ctx = ctx.find_root()\n    click.echo(f\"Root data from find_root: {root_ctx.object.get('root_val')}\")\n\nrunner = CliRunner()\nresult = runner.invoke(cli, [\"sub\", \"cmd\"])\nprint(result.output.strip())\n",
+  "what_it_shows": "Demonstrates that click's existing Context.find_root() method already achieves the core capability requested by '@click.pass_root_context' when combined with '@click.pass_context'."
+ }
+}

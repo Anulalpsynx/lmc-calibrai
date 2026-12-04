@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "tasks-seed11/click-ansi-stripped-confirmation-prompts-cf19179"
+    },
+    "trial_name": "click-ansi-stripped-confirmation__PTLKouq",
+    "trials_dir": "evidence/harbor/click-ansi-stripped-confirmation-prompts-cf19179/oracle-3/2026-12-04__23-32-59",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "3d85b470-0ec4-4cb2-85c6-1b85c771905f"
+}

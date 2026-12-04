@@ -1,0 +1,183 @@
+# Technical explanation
+
+## 1. Goal and scope
+
+The factory turns one public repository at a pinned commit into **feature-development** tasks for AI
+coding agents, packaged for **Harbor 0.25.x** and validated with the judges' matrix
+(`nop` → 0.0, `oracle` → 1.0). Repository: **pallets/click**, release tag **8.5.1**, commit
+`cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (newest stable release when we started; the full suite builds
+and passes there). License of click: **BSD-3-Clause** (checked in its `LICENSE.txt` / `pyproject.toml`).
+
+Every task is a new feature or an opt-in change to existing behaviour. Bug fixes are filtered out, every
+task starts from a pristine checkout of the base commit, and features that already exist at the base
+or upstream after it are rejected.
+
+## 2. Architecture
+
+```mermaid
+flowchart LR
+  A[configs/click.yaml + profile] --> B[bootstrap: clone, pin commit, build image, baseline x3]
+  B --> C[readiness assessment]
+  B --> D[repo map: AST index]
+  C --> E[ideation: seeded grid sampling]
+  D --> E
+  E --> F[filters a-e + optional human review]
+  F --> G[instruction writer]
+  G --> H[reference implementation: edit loop in Docker]
+  G --> I[test writer: separate context]
+  H --> J[F2P / P2P classification]
+  I --> J
+  J --> K[repair loop: arbitration]
+  K --> L[G5 alignment]
+  L --> M[G4 mutation testing]
+  M --> N[package Harbor task]
+  N --> O[G0 lint, G1 nop, G2 oracle, G3 repeat x3 via harbor run]
+  O --> P[tasks/ + evidence/ + report]
+```
+
+| module | role |
+|---|---|
+| `factory/llm.py` | one adapter `complete(messages, schema, tier, stage)`; backends `openai_compatible`, `claude_code`, `anthropic_api`; Pydantic validation with retry, JSON mode, fenced-JSON extraction, rate limiting, backoff, fallback chain, usage cap, usage log |
+| `factory/cache.py` | content-addressed cache: SHA-256 of the canonical request (stage, tier, profile, messages, schema). Committed, so `--replay` needs no keys |
+| `factory/adapters/` | `RepoAdapter` protocol; `ClickAdapter` (full); `zod_stub`, `jsoncpp_stub` (documented `NotImplementedError`) |
+| `factory/bootstrap.py` | clone, resolve tag to SHA, upstream `main` worktree, build images, baseline x3 + coverage |
+| `factory/readiness.py` | subsystem scores and ideation weights |
+| `factory/repomap.py` | AST index: public API, classes, methods, signatures, docstrings, test-to-module map |
+| `factory/ideate.py` | seeded sampling of (subsystem × change-kind) cells, candidate generation |
+| `factory/filters.py` | filters a–e and greedy selection |
+| `factory/instruct.py` | structured spec → `instruction.md` |
+| `factory/implement.py` | generic edit loop (whole-symbol or search/replace edits, atomic) |
+| `factory/testgen.py` | hidden tests from the instruction only |
+| `factory/build.py` | per-task orchestration, classification, repair, G4/G5 |
+| `factory/mutate.py` | AST mutation operators and mutant runs |
+| `factory/align.py` | G5 static API check + model judge |
+| `factory/validate.py` | G0–G3 through `harbor lint` / `harbor run` (judges' exact commands) |
+| `factory/package.py` | deterministic task folders |
+| `factory/report.py` | `evidence/report.md|html`, `funnel.json` |
+
+## 3. Key design decisions
+
+1. **Separate verifier + artifacts (Harbor 0.25 option A).** `task.toml` declares
+   `artifacts = ["/app/src"]` and `[verifier] environment_mode = "separate"`. The verifier image
+   (`tests/Dockerfile`) is a pristine build of click plus the hidden tests; only the agent's `src/`
+   is copied in. The agent cannot touch click's regression tests or the grader. The verifier runs with
+   `network_mode = "no-network"`. We prototyped this on the first task and it worked, so option B (shared
+   verifier) was never needed.
+2. **Hermetic, pinned images.** Base image `python:3.12@sha256:c4aa5ba4…`; click is fetched with BuildKit
+   `ADD <repo>.git#<sha>`; test dependencies (pytest 9.0.2 and its deps, the exact versions in click's
+   `uv.lock`, plus flit_core 3.12.0) are fetched with `ADD --checksum=sha256:…`. No `RUN` step needs the
+   network, so builds are reproducible and pass `harbor lint --select ALL` (including `unpinned-image`,
+   `unpinned-python-dependency`, `verifier-runtime-install`, `verifier-network-download`,
+   `agent-image-test-leak`, `root-agent`: the agent runs as user `agent`).
+3. **A reward is always written.** `tests/test.sh` installs an `EXIT` trap that writes `0.0` if nothing
+   else did; pytest runs with `--continue-on-collection-errors`; a stdlib plugin records every node id's
+   outcome; `grade.py` treats a missing or skipped test as not passed. An `ImportError` on the not-yet
+   existing API therefore yields 0.0, never null. Only `reward.txt` is written (details go to
+   `details.json`, because Harbor prefers `reward.json` if present).
+4. **Reward rule exactly as specified**: any `pass_to_pass` test not passing → 0.0; otherwise
+   passed `fail_to_pass` / total `fail_to_pass`.
+5. **Determinism.** `LANG=C.UTF-8`, `PYTHONHASHSEED=0`, `COLUMNS=80`, `TERM=dumb`, `-p no:cacheprovider`.
+   The baseline suite runs 3 times; tests whose outcome is not identical are excluded and recorded.
+   Prompts are sanitised (test durations removed) so cache keys are stable; package content has no
+   timestamps.
+6. **Generated code never runs on the host.** Model edits are applied as text to a git worktree; all
+   execution happens in the base image with `--network none`, with the scratch `src/` mounted read-only.
+   Formatting the patch with `ruff format` (click's own formatter, same version as its `uv.lock`) parses
+   but never executes it.
+7. **Edits by whole symbol.** Free models often fail to copy "search" text verbatim. The edit loop lets
+   the model replace a whole function, class or method by name (`symbol` / `insert_after`, located with
+   the AST); edit sets apply atomically. This took the implementation step from 0/1 to first-try success
+   on most tasks (see evidence: the first run's discard is kept).
+8. **Independent tests.** The test writer sees only `instruction.md` and click's base-commit API
+   listing, never the reference patch, so tests check the specification, not the implementation.
+9. **Arbitration instead of blind repair.** When a hidden test fails against the reference, a judge decides
+   whether the implementation or the test deviates from the spec; implementation faults go back to the
+   edit loop, test faults are dropped (logged). Feature tests that already pass on the base commit go into
+   `pass_to_pass` (they guard backward compatibility); a task needs at least 4 F2P tests.
+
+## 4. Validation gates (all automated, results stored per task)
+
+| gate | check |
+|---|---|
+| G0 | `harbor lint` reports nothing (we also record `--select ALL`, including the optional `unpinned-image`) |
+| G1 | `harbor run -p <task> -a nop -k 1 -o <out> --no-delete -y` → 0.0 |
+| G2 | `harbor run -p <task> -a oracle -k 1 -o <out> --no-delete -y` → 1.0 |
+| G3 | G1 and G2 repeated 3 times with identical rewards |
+| G4 | mutation testing: AST mutants of the patch's added lines (swap comparison, swap boolean, negate condition, shift boundary ±1, change constant/string, return None, delete statement); each mutant replaces the reference and is graded by the task's own `test.sh` in the base image; must score < 1.0. Threshold 0.8; up to 2 rounds feed survivors back to the test writer |
+| G5 | instruction–test alignment: static check that tests only use click's base API or names in `instruction.md`; a judge maps every acceptance criterion to tests and flags unfair tests, which are dropped |
+| G6 (optional) | real agent attempts with Harbor's agents (see report if run) |
+
+A task that fails G1–G3 is moved to `evidence/failed_tasks/` and kept as evidence. Every discard keeps its
+build record (`.work/…/build.json`, summarised in the report).
+
+## 5. Variation strategy
+
+Variation is controlled, not hoped for:
+
+- **Grid**: 8 click subsystems (parameter types; option/argument parsing; commands, groups and context;
+  help formatting; prompts/termui; testing utilities; shell completion; env-var/default resolution) ×
+  4 change kinds (new capability; opt-in change to existing behaviour; new rule or constraint; new
+  interaction between existing components).
+- **Seeded sampling** of cells weighted by the readiness assessment and the config's focus areas.
+- **Distinctness**: pairwise similarity over behaviour/rules tokens (50%), API surface (30%), touched
+  modules (10%) and same cell (10%); greedy selection first maximises new subsystems, then new cells,
+  under a similarity threshold; a judge then asks "is B the same task as A reworded?" for close pairs.
+- **No narrative padding**: realism comes from genuine CLI-developer needs; no industry stories.
+
+## 6. Codebase readiness assessment
+
+For each subsystem: test safety net (line coverage from the baseline coverage run in Docker, mapped tests,
+excluded/flaky tests), API (public names, docstring ratio), extension points (public classes, methods,
+callback hooks), coupling (import fan-in/out), and change activity (git churn in the 12 months before the
+base commit). Weighted score → ideation weight; stored in `evidence/readiness.json`, in the report, and in
+each task's `[metadata] readiness_score / readiness_weight`. A model writes a one-line narrative per
+subsystem. The method only uses the adapter, so it is reusable on another repository.
+
+## 7. Repeatability
+
+- `factory run --config configs/click.yaml` regenerates everything; each stage writes its output and is
+  skipped on resume, so a rate-limit pause or the usage cap never loses work.
+- `--replay` rebuilds the task packages from the committed cache with no keys and no model calls.
+- `factory validate tasks/` and `scripts/validate_all.sh` re-run the judges' matrix from the packages.
+- The replay of the definitive run was byte-identical to `tasks/` (`evidence/repeatability.json`).
+- A second seed (11) is run into a separate tasks directory; its yield is in the report's runs table.
+
+## 8. Tools and models declared
+
+| tool / model | version / id | used for |
+|---|---|---|
+| Harbor | 0.25.0 (`pip install "harbor==0.25.*"`) | task format, lint, nop/oracle runs |
+| Docker Engine | 29.9.3 (build env) | all builds and test runs |
+| Python | 3.13 (factory), 3.12.16 (task images) | |
+| uv | factory dependency management | |
+| pytest | 9.0.2 (task images; click's lock) | |
+| ruff | 0.15.9 (click's lock) | formatting the reference patch |
+| **gemini-3.5-flash** | Google AI Studio free tier, OpenAI-compatible endpoint | first choice for every stage; its free daily quota ran out after a few calls, so it answered only 2 of the 131 fresh calls in the definitive run |
+| **gemini-3.5-flash-lite** | same endpoint | fallback; in practice answered 129 of 131 fresh calls in the definitive run (about 2.0 M input and 66 k output tokens) |
+| **gemini-3.1-flash-lite** | same endpoint | fallback added after the definitive run for 503 "high demand" errors; used in the second-seed run |
+| **gemma-4-31b-it** | same endpoint | last fallback (one test-writing call in the shipped tasks) |
+| **Claude Code** (Claude Opus 5.5, `claude-opus-5-5`) | Anthropic | engineering partner that wrote the factory code with the team; not used inside the pipeline runs |
+| Claude Code headless backend | `claude -p` | supported (`profiles/claude.yaml`), not used for shipped tasks |
+
+The exact model that answered each stage of each task is recorded in the task's
+`[metadata.models_by_stage]` and in `evidence/runs/*/usage.jsonl`. Pro-tier Gemini models had no free
+quota on our key, so the factory runs on Flash-class free models only.
+
+## 9. Assumptions and limitations
+
+- The base image has no `less` binary (we cannot use apt without network in `RUN`), so 24 parametrised
+  `test_echo_via_pager[*less*]` cases fail on the base commit and are excluded from `pass_to_pass`
+  (recorded in `evidence/baseline.json`). 2,410 tests are used as regression guards.
+- The "not upstream" check covers click `main` at the time of the run (source identifiers, changelog,
+  commit subjects); open pull requests are not checked.
+- Free-tier rate limits make a full run take hours and push some stages to fallback models; the yield
+  per model is in the report.
+- Only the click adapter is implemented; zod and jsoncpp are documented stubs.
+
+## 10. Roadmap
+
+- Working zod and jsoncpp adapters (vitest JSON reporter; ctest JUnit; language-specific mutators).
+- G6 at scale: solve rates of several agents per task to calibrate difficulty.
+- Enterprise mode (vision): an intake for industry and an end-to-end business process (e.g. lead-to-cash),
+  a business-process and architecture maturity assessment extending today's readiness scoring, runs on
+  private codebases to produce domain-tagged evaluation sets, and continuous regeneration as code evolves.

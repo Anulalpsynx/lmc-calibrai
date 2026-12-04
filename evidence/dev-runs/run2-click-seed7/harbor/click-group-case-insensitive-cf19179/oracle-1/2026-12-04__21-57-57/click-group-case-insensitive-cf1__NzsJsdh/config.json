@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "tasks/click-group-case-insensitive-cf19179"
+    },
+    "trial_name": "click-group-case-insensitive-cf1__NzsJsdh",
+    "trials_dir": "evidence/harbor/click-group-case-insensitive-cf19179/oracle-1/2026-12-04__21-57-57",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "8e93b81e-dc33-45be-b8fd-a7c03e3a97f8"
+}

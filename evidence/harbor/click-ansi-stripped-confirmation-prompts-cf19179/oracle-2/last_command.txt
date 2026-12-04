@@ -1,0 +1,29 @@
+/home/user/work/click-task-factory/.venv/bin/harbor run -p tasks-seed11/click-ansi-stripped-confirmation-prompts-cf19179 -a oracle -k 1 -o evidence/harbor/click-ansi-stripped-confirmation-prompts-cf19179/oracle-2 --no-delete -y
+rc=0
+  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:35 0:00:00
+adhoc • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 35s
+Results written to 
+evidence/harbor/click-ansi-stripped-confirmation-prompts-cf19179/oracle-2/2026-1
+2-04__23-31-41/result.json
+Inspect results by running `harbor view 
+evidence/harbor/click-ansi-stripped-confirmation-prompts-cf19179/oracle-2`
+Share results by running `harbor upload 
+evidence/harbor/click-ansi-stripped-confirmation-prompts-cf19179/oracle-2/2026-1
+2-04__23-31-41`
+
+
+fatal: bad revision 'HEAD'

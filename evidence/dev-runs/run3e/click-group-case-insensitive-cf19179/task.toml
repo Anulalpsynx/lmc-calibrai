@@ -1,0 +1,56 @@
+schema_version = "1.4"
+source = "click-task-factory 0.1.0 (click-task-factory)"
+artifacts = ["/app/src"]
+
+[task]
+name = "thattippu/click-group-case-insensitive-cf19179"
+description = "As a CLI developer using click, I want to allow users to invoke subcommands regardless of letter case so that command typing errors due to casing are reduced."
+keywords = ["click", "python", "feature-development", "commands_groups_context", "opt_in_behaviour_change"]
+authors = [{ name = "Muhsin Villan" }, { name = "Anulal M G" }, { name = "Dhanya Soman" }]
+
+[metadata]
+acceptance_criteria = 8
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+base_tag = "8.5.1"
+change_kind = "opt_in_behaviour_change"
+difficulty = "easy"
+fail_to_pass_count = 7
+generator = "click-task-factory"
+generator_version = "0.1.0"
+license = "BSD-3-Clause"
+manual_fixes = 0
+mutation_score = 1.0
+pass_to_pass_count = 2411
+profile = "free"
+readiness_score = 0.764
+readiness_weight = 0.1522
+repo_url = "https://github.com/pallets/click"
+seed = 7
+subsystem = "commands_groups_context"
+task_family = "commands_groups_context"
+touched_modules = ["core.py", "decorators.py"]
+variation_cell = "commands_groups_context/opt_in_behaviour_change"
+
+[metadata.models_by_stage]
+align = "gemini-3.5-flash-lite"
+filter_exists = "gemini-3.5-flash-lite"
+filter_probe = "gemini-3.5-flash-lite"
+implement = "gemini-3.5-flash-lite"
+instruct = "gemini-3.5-flash"
+testgen = "gemma-4-31b-it"
+
+[verifier]
+timeout_sec = 1200.0
+environment_mode = "separate"
+
+[verifier.environment]
+network_mode = "no-network"
+build_timeout_sec = 1800.0
+
+[agent]
+timeout_sec = 3600.0
+user = "agent"
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800.0

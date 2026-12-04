@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "tasks/click-get-envvar-name-cf19179"
+    },
+    "trial_name": "click-get-envvar-name-cf19179__G9aTJSW",
+    "trials_dir": "evidence/harbor/click-get-envvar-name-cf19179/oracle-1/2026-12-04__22-29-05",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "dd82ebfc-329d-4fee-ae82-6dde731f76a4"
+}

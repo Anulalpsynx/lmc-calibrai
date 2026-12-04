@@ -1,0 +1,66 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..396aedb 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -33,6 +33,7 @@ from .exceptions import NoSuchCommand
+ from .exceptions import UsageError
+ from .formatting import HelpFormatter
+ from .formatting import join_options
++from .formatting import wrap_text
+ from .globals import pop_context
+ from .globals import push_context
+ from .parser import _OptionParser
+@@ -1047,11 +1048,12 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        frame_epilog: bool = False,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+         #: with this information.  You should instead use the
+-        #: :class:`Context`\'s :attr:`~Context.info_name` attribute.
++        #: :class:`Context`'s :attr:`~Context.info_name` attribute.
+         self.name = name
+ 
+         if context_settings is None:
+@@ -1076,6 +1078,7 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        self.frame_epilog = frame_epilog
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+@@ -1324,8 +1327,29 @@ class Command:
+             epilog = inspect.cleandoc(self.epilog)
+             formatter.write_paragraph()
+ 
+-            with formatter.indentation():
+-                formatter.write_text(epilog)
++            if self.frame_epilog:
++                from ._compat import term_len
++
++                indent = " " * formatter.current_indent
++                wrapped = wrap_text(
++                    epilog,
++                    formatter.width,
++                    initial_indent="",
++                    subsequent_indent="",
++                    preserve_paragraphs=True,
++                )
++                lines = wrapped.splitlines()
++                max_len = max((term_len(line) for line in lines), default=0)
++                box_width = max_len + 2
++                bar = "+" + "-" * box_width + "+"
++                formatter.write(f"{indent}{bar}\n")
++                for line in lines:
++                    padding = " " * (max_len - term_len(line))
++                    formatter.write(f"{indent}| {line}{padding} |\n")
++                formatter.write(f"{indent}{bar}\n")
++            else:
++                with formatter.indentation():
++                    formatter.write_text(epilog)
+ 
+     def make_context(
+         self,

@@ -1,0 +1,266 @@
+────── factory run: click seed=7 profile=profiles/free.yaml replay=False ───────
+{
+    'name': 'click',
+    'adapter': 'click',
+    'repo_url': 'https://github.com/pallets/click',
+    'base_tag': '8.5.1',
+    'num_tasks': 6,
+    'num_candidates': 12,
+    'build_budget': 9,
+    'difficulty_mix': {'medium': 0.5, 'hard': 0.5},
+    'focus_areas': [
+        'parameter_types',
+        'option_argument_parsing',
+        'commands_groups_context',
+        'help_formatting',
+        'prompts_termui',
+        'testing_utilities',
+        'shell_completion',
+        'envvar_default_resolution'
+    ],
+    'change_kinds': [
+        'new_capability',
+        'opt_in_behaviour_change',
+        'new_rule_or_constraint',
+        'new_interaction'
+    ],
+    'profile': 'profiles/free.yaml',
+    'seed': 7,
+    'usage_cap_calls': 300,
+    'min_f2p': 4,
+    'impl_iterations': 5,
+    'repair_rounds': 2,
+    'mutation_threshold': 0.8,
+    'max_uncovered_ratio': 0.25,
+    'max_mutants': 24,
+    'mutation_rounds': 2,
+    'gate_repeats': 3,
+    'similarity_threshold': 0.45,
+    'interactive': False,
+    'parallel': 3,
+    'work_dir': '.work',
+    'tasks_dir': 'tasks',
+    'evidence_dir': 'evidence',
+    'team': 'Thattippu Team',
+    'authors': ['Muhsin Villan', 'Anulal M G', 'Dhanya Soman']
+}
+base 8.5.1 = cf19179e8e2fd54c601378cec9e0d21bb12b6fb1 (upstream main 
+08b803cf32ce, 28 commits later)
+                           Codebase readiness (click)                           
+┏━━━━━━━━━━━━━━━━┳━━━━━━┳━━━━━━━┳━━━━━━┳━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━━┓
+┃ subsystem      ┃ cov% ┃ tests ┃ API  ┃ ext  ┃ coupl ┃ churn ┃ score ┃ weight ┃
+┡━━━━━━━━━━━━━━━━╇━━━━━━╇━━━━━━━╇━━━━━━╇━━━━━━╇━━━━━━━╇━━━━━━━╇━━━━━━━╇━━━━━━━━┩
+│ option_argume… │ 95.0 │ 802   │ 0.55 │ 0.83 │ 0.00  │ 1779  │ 0.767 │ 0.153  │
+│ envvar_defaul… │ 93.0 │ 831   │ 0.56 │ 0.83 │ 0.00  │ 1742  │ 0.765 │ 0.152  │
+│ commands_grou… │ 88.8 │ 164   │ 0.84 │ 0.83 │ 0.00  │ 1848  │ 0.764 │ 0.152  │
+│ help_formatti… │ 86.9 │ 75    │ 0.65 │ 0.92 │ 0.00  │ 1918  │ 0.688 │ 0.137  │
+│ parameter_typ… │ 93.6 │ 177   │ 0.68 │ 0.74 │ 0.20  │ 762   │ 0.677 │ 0.135  │
+│ prompts_termui │ 79.7 │ 807   │ 0.76 │ 0.25 │ 0.00  │ 1442  │ 0.485 │ 0.097  │
+│ testing_utili… │ 95.7 │ 44    │ 0.14 │ 0.34 │ 0.83  │ 393   │ 0.445 │ 0.089  │
+│ shell_complet… │ 89.9 │ 58    │ 0.18 │ 0.34 │ 0.73  │ 293   │ 0.430 │ 0.086  │
+└────────────────┴──────┴───────┴──────┴──────┴───────┴───────┴───────┴────────┘
+  [0] commands_groups_context/opt_in_behaviour_change: Case-insensitive 
+Subcommand Resolution for Command Groups
+  [1] commands_groups_context/new_capability: Pass Root Context Decorator
+  [2] parameter_types/new_capability: IPAddress Parameter Type for IPv4/IPv6 
+Validation
+  [3] envvar_default_resolution/opt_in_behaviour_change: Ignore Empty 
+Environment Variables Option and Context Setting
+  [4] parameter_types/new_interaction: Choice Token Normalization Interaction
+  [5] envvar_default_resolution/new_capability: Parameter Envvar Name Resolution
+  [6] prompts_termui/new_interaction: Prompt and Confirm Context Color 
+Integration
+  [7] parameter_types/opt_in_behaviour_change: Choice Prefix Matching
+  [8] help_formatting/new_rule_or_constraint: Validate Single-Line Non-Empty 
+Section Headings in HelpFormatter
+  [9] help_formatting/opt_in_behaviour_change: Display Required Flag in Option 
+Help Output
+  [10] testing_utilities/new_rule_or_constraint: Validate Environment Variable 
+Key Names in CliRunner
+  [11] option_argument_parsing/new_interaction: Custom Environment Variable 
+Delimiter for Multi-Value Options
+  [0] SELECTED: Case-insensitive Subcommand Resolution for Command Groups 
+  [1] SELECTED: Pass Root Context Decorator 
+  [2] SELECTED: IPAddress Parameter Type for IPv4/IPv6 Validation 
+  [3] rejected: Ignore Empty Environment Variables Option and Context Setting b:
+already supported at base (probe output already contains 'val=fallback_default':
+val=fallback_default)
+  [4] rejected: Choice Token Normalization Interaction b: already supported at 
+base (Choice already implements this behavior in `normalize_choice`:
+```python
+    def normalize_choice(self, choice: object, ctx: Conte
+  [5] SELECTED: Parameter Envvar Name Resolution 
+  [6] SELECTED: Prompt and Confirm Context Color Integration 
+  [7] SELECTED: Choice Prefix Matching 
+  [8] SELECTED: Validate Single-Line Non-Empty Section Headings in HelpFormatter
+  [9] rejected: Display Required Flag in Option Help Output b: already supported
+at base (probe output already contains '': Usage: cli [OPTIONS]
+
+Options:
+  --key TEXT  The API key.  
+  --help      Sh
+  [10] rejected: Validate Environment Variable Key Names in CliRunner b: already
+supported at base (def make_env(
+        self, overrides: cabc.Mapping | None = None
+    ) -> cabc.Mapping:
+       
+  [11] SELECTED: Custom Environment Variable Delimiter for Multi-Value Options 
+───────────────────── build: option-envvar-split-delimiter ─────────────────────
+──────────────────────── build: group-case-insensitive ─────────────────────────
+──────────────────────────── build: get-envvar-name ────────────────────────────
+   instruction: criteria=7, examples=3
+   instruction: criteria=8, examples=3
+   instruction: criteria=6, examples=4
+   implement: ok=True, iterations=1
+   testgen: tests=8
+   implement: ok=True, iterations=1
+   testgen: tests=8
+   implement: ok=True, iterations=2
+   testgen: tests=6
+   classify: round=0, f2p=7, fail_on_patch=0, regressions=0, already_passing=1
+   classify: round=0, f2p=3, fail_on_patch=5, regressions=0, already_passing=0
+   classify: round=0, f2p=5, fail_on_patch=1, regressions=0, already_passing=0
+   arbitrate: round=0, implementation=['test_ac1_envvar_split_comma', 
+'test_ac2_whitespace_stripping', 'test_ac3_white, test=[]
+   arbitrate: round=0, implementation=[], test=['test_envvar_param_name_none']
+   drop_unfair_failing_tests: round=0, dropped=['test_envvar_param_name_none']
+   repair_implementation: round=0, ok=True
+   more_tests: round=0
+   G5_alignment: unfair=0, uncovered=[], unknown_names=[]
+   classify: round=1, f2p=5, fail_on_patch=0, regressions=0, already_passing=0
+   classify: round=1, f2p=6, fail_on_patch=11, regressions=0, already_passing=0
+   arbitrate: round=1, implementation=['test_ac1_envvar_split_comma', 
+'test_ac2_whitespace_stripping', 'test_ac3_white, test=[]
+   repair_implementation: round=1, ok=True
+   G5_extra_tests: uncovered_after=['AC6']
+   classify: round=2, f2p=6, fail_on_patch=11, regressions=0, already_passing=0
+   drop_tests_failing_reference: dropped=['test_ac1_envvar_split_comma', 
+'test_ac2_whitespace_stripping', 'test_ac3_white
+   G5_alignment: unfair=0, uncovered=['AC6'], unknown_names=[]
+   G5_extra_tests: uncovered_after=['AC1', 'AC2', 'AC3', 'AC4', 'AC5']
+   G5_alignment: unfair=0, uncovered=['AC1', 'AC2', 'AC3', 'AC4', 'AC5'], 
+unknown_names=[]
+   discarded: reason=G5: 5 of 7 acceptance criteria have no passing test 
+(['AC1', 'AC2', 'AC3', 'AC4'
+───────────────────────── build: ip-address-param-type ─────────────────────────
+   instruction: criteria=7, examples=2
+   implement: ok=False, iterations=5
+   discarded: reason=reference implementation did not pass click's existing 
+suite within the iteratio
+───────────────────── build: prompt-confirm-context-color ──────────────────────
+   G4_mutation: round=0, mutants=18, killed=18, score=1.0
+   packaged: task_id=click-group-case-insensitive-cf19179, f2p=7, mutation=1.0
+  group-case-insensitive: gates G0-G3 via harbor (judges' exact commands)
+   G4_mutation: round=0, mutants=14, killed=13, score=0.929
+   packaged: task_id=click-get-envvar-name-cf19179, f2p=5, mutation=0.929
+  get-envvar-name: gates G0-G3 via harbor (judges' exact commands)
+   instruction: criteria=6, examples=2
+   implement: ok=True, iterations=2
+    click-group-case-insensitive-cf19179 nop #1: reward=0.0 (38.9s)
+    click-get-envvar-name-cf19179 nop #1: reward=0.0 (38.4s)
+   testgen: tests=6
+   classify: round=0, f2p=1, fail_on_patch=4, regressions=0, already_passing=1
+   arbitrate: round=0, 
+implementation=['test_prompt_explicit_color_true_overrides_context_false', 
+'test_prompt_confirm, test=['test_prompt_respects_context_color_false']
+   repair_implementation: round=0, ok=True
+   drop_unfair_failing_tests: round=0, 
+dropped=['test_prompt_respects_context_color_false']
+    click-group-case-insensitive-cf19179 oracle #1: reward=1.0 (37.9s)
+   more_tests: round=0
+    click-get-envvar-name-cf19179 oracle #1: reward=1.0 (38.0s)
+   classify: round=1, f2p=2, fail_on_patch=5, regressions=0, already_passing=2
+   arbitrate: round=1, 
+implementation=['test_prompt_confirm_no_context_fallback', 
+'test_prompt_explicit_color_true_ove, test=[]
+   repair_implementation: round=1, ok=True
+  prompt-confirm-context-color crash: expected '(' (<unknown>, line 5)
+──────────────────────── build: validate-help-headings ─────────────────────────
+    click-group-case-insensitive-cf19179 nop #2: reward=0.0 (38.6s)
+    click-get-envvar-name-cf19179 nop #2: reward=0.0 (37.8s)
+   instruction: criteria=7, examples=4
+    click-group-case-insensitive-cf19179 oracle #2: reward=1.0 (38.3s)
+    click-get-envvar-name-cf19179 oracle #2: reward=1.0 (38.2s)
+   implement: ok=True, iterations=3
+   testgen: tests=7
+    click-group-case-insensitive-cf19179 nop #3: reward=0.0 (38.3s)
+   classify: round=0, f2p=6, fail_on_patch=0, regressions=0, already_passing=1
+    click-get-envvar-name-cf19179 nop #3: reward=0.0 (38.8s)
+   G5_alignment: unfair=0, uncovered=[], unknown_names=[]
+    click-group-case-insensitive-cf19179 oracle #3: reward=1.0 (39.6s)
+────────────────────── build: pass-root-context-decorator ──────────────────────
+    click-get-envvar-name-cf19179 oracle #3: reward=1.0 (38.7s)
+──────────────────────── build: choice-prefix-matching ─────────────────────────
+   instruction: criteria=5, examples=3
+   instruction: criteria=7, examples=3
+   implement: ok=True, iterations=1
+   testgen: tests=5
+   classify: round=0, f2p=5, fail_on_patch=0, regressions=0, already_passing=0
+   G5_alignment: unfair=0, uncovered=[], unknown_names=[]
+   implement: ok=True, iterations=2
+   testgen: tests=7
+   classify: round=0, f2p=6, fail_on_patch=1, regressions=0, already_passing=0
+   G4_mutation: round=0, mutants=3, killed=2, score=0.667
+   arbitrate: round=0, implementation=['test_choice_ambiguous_prefix_match'], 
+test=[]
+   G4_mutation: round=0, mutants=16, killed=16, score=1.0
+   packaged: task_id=click-validate-help-headings-cf19179, f2p=6, mutation=1.0
+  validate-help-headings: gates G0-G3 via harbor (judges' exact commands)
+   repair_implementation: round=0, ok=True
+   classify: round=1, f2p=7, fail_on_patch=0, regressions=0, already_passing=0
+   G5_alignment: unfair=0, uncovered=[], unknown_names=[]
+    click-validate-help-headings-cf19179 nop #1: reward=0.0 (37.9s)
+   G4_mutation: round=1, mutants=3, killed=2, score=0.667
+    click-validate-help-headings-cf19179 oracle #1: reward=1.0 (39.4s)
+   G4_mutation: round=2, mutants=3, killed=2, score=0.667
+   packaged: task_id=click-pass-root-context-decorator-cf19179, f2p=5, 
+mutation=0.667
+  pass-root-context-decorator: gates G0-G3 via harbor (judges' exact commands)
+    click-validate-help-headings-cf19179 nop #2: reward=0.0 (37.8s)
+    click-pass-root-context-decorator-cf19179 nop #1: reward=0.0 (37.0s)
+    click-validate-help-headings-cf19179 oracle #2: reward=1.0 (37.5s)
+    click-pass-root-context-decorator-cf19179 oracle #1: reward=1.0 (37.7s)
+   G4_mutation: round=0, mutants=24, killed=23, score=0.958
+   packaged: task_id=click-choice-prefix-matching-cf19179, f2p=7, mutation=0.958
+  choice-prefix-matching: gates G0-G3 via harbor (judges' exact commands)
+    click-validate-help-headings-cf19179 nop #3: reward=0.0 (38.3s)
+    click-pass-root-context-decorator-cf19179 nop #2: reward=0.0 (38.1s)
+    click-choice-prefix-matching-cf19179 nop #1: reward=0.0 (37.5s)
+    click-validate-help-headings-cf19179 oracle #3: reward=1.0 (37.8s)
+    click-pass-root-context-decorator-cf19179 oracle #2: reward=1.0 (36.8s)
+    click-choice-prefix-matching-cf19179 oracle #1: reward=1.0 (36.9s)
+    click-pass-root-context-decorator-cf19179 nop #3: reward=0.0 (36.7s)
+    click-choice-prefix-matching-cf19179 nop #2: reward=0.0 (36.6s)
+    click-pass-root-context-decorator-cf19179 oracle #3: reward=1.0 (38.3s)
+    click-choice-prefix-matching-cf19179 oracle #2: reward=1.0 (38.6s)
+    click-choice-prefix-matching-cf19179 nop #3: reward=0.0 (37.5s)
+    click-choice-prefix-matching-cf19179 oracle #3: reward=1.0 (37.8s)
+{
+    'config': 'click',
+    'seed': 7,
+    'profile': 'profiles/free.yaml',
+    'replay': False,
+    'candidates': 12,
+    'selected': 8,
+    'built': 5,
+    'shipped': 5,
+    'discarded': [
+        {
+            'slug': 'option-envvar-split-delimiter',
+            'reason': "G5: 5 of 7 acceptance criteria have no passing test 
+(['AC1', 'AC2', 'AC3', 'AC4', 'AC5'])"
+        },
+        {
+            'slug': 'ip-address-param-type',
+            'reason': "reference implementation did not pass click's existing 
+suite within the iteration limit"
+        },
+        {
+            'slug': 'prompt-confirm-context-color',
+            'reason': "crash: SyntaxError: expected '(' (<unknown>, line 5)"
+        }
+    ],
+    'failed_gates': [],
+    'model_calls_this_run': 49,
+    'seconds': 867.1
+}

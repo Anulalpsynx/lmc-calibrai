@@ -1,0 +1,719 @@
+{
+ "slug": "interactive-default-option",
+ "candidate": {
+  "title": "Interactive Default Value Resolver Option",
+  "slug": "interactive-default-option",
+  "subsystem": "option_argument_parsing",
+  "change_kind": "new_capability",
+  "user_story": "As a CLI developer using click, I want an option parameter that prompts the user interactively when no value is supplied on the command line or via envvar, so that users get a smooth guided experience without writing custom callback prompts.",
+  "behaviour_delta": "Adds an `interactive=True` parameter to `Option` which triggers an interactive `click.prompt()` fallback when the option is omitted from arguments, environment variables, and default maps.",
+  "rules": [
+   "When `interactive=True` is set on an `Option`, and the option value is missing from command line args, envvars, and default_map, click prompts the user using `click.prompt` with the option's help or name as the prompt text.",
+   "The prompted value goes through normal type conversion and validation as if passed via command line.",
+   "If input is aborted (e.g. EOF or Ctrl+C), click handles it via standard abort mechanisms.",
+   "Does not trigger if any default value (other than undefined) is already present unless explicitly requested."
+  ],
+  "interactions": [
+   "Interacts with Option, prompt, ParameterSource, and Context.",
+   "Respects type conversion, hidden input settings if password_option is used, and show_default rules."
+  ],
+  "api_surface": [
+   "class Option: ... (add interactive: bool = False, prompt_message: str | None = None)"
+  ],
+  "new_identifiers": [
+   "interactive"
+  ],
+  "touched_modules": [
+   "core.py",
+   "decorators.py"
+  ],
+  "why_realistic": "Command line utilities often want to accept flags non-interactively in scripts but prompt interactively when run without arguments, avoiding separate prompt code.",
+  "difficulty": "medium"
+ },
+ "status": "packaged",
+ "events": [
+  {
+   "stage": "instruction",
+   "criteria": 7,
+   "examples": 2
+  },
+  {
+   "stage": "implement",
+   "ok": true,
+   "iterations": 1
+  },
+  {
+   "stage": "testgen",
+   "tests": 7
+  },
+  {
+   "stage": "classify",
+   "round": 0,
+   "f2p": 5,
+   "fail_on_patch": 2,
+   "regressions": 0,
+   "already_passing": 0
+  },
+  {
+   "stage": "arbitrate",
+   "round": 0,
+   "implementation": [
+    "test_interactive_option_validation_error"
+   ],
+   "test": [
+    "test_interactive_option_default_map"
+   ]
+  },
+  {
+   "stage": "repair_implementation",
+   "round": 0,
+   "ok": true
+  },
+  {
+   "stage": "drop_unfair_failing_tests",
+   "round": 0,
+   "dropped": [
+    "test_interactive_option_default_map"
+   ]
+  },
+  {
+   "stage": "classify",
+   "round": 1,
+   "f2p": 5,
+   "fail_on_patch": 1,
+   "regressions": 0,
+   "already_passing": 0
+  },
+  {
+   "stage": "arbitrate",
+   "round": 1,
+   "implementation": [
+    "test_interactive_option_validation_error"
+   ],
+   "test": []
+  },
+  {
+   "stage": "repair_implementation",
+   "round": 1,
+   "ok": true
+  },
+  {
+   "stage": "classify",
+   "round": 2,
+   "f2p": 5,
+   "fail_on_patch": 1,
+   "regressions": 0,
+   "already_passing": 0
+  },
+  {
+   "stage": "drop_tests_failing_reference",
+   "dropped": [
+    "test_interactive_option_validation_error"
+   ]
+  },
+  {
+   "stage": "G5_extra_tests",
+   "uncovered_after": [
+    "AC7"
+   ]
+  },
+  {
+   "stage": "G5_alignment",
+   "unfair": 0,
+   "uncovered": [
+    "AC7"
+   ],
+   "unknown_names": []
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 0,
+   "mutants": 24,
+   "killed": 16,
+   "score": 0.667
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 1,
+   "mutants": 24,
+   "killed": 19,
+   "score": 0.792
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 2,
+   "mutants": 24,
+   "killed": 19,
+   "score": 0.792
+  },
+  {
+   "stage": "packaged",
+   "task_id": "click-interactive-default-option-cf19179",
+   "f2p": 13,
+   "mutation": 0.792
+  }
+ ],
+ "manual_fixes": 0,
+ "implement": {
+  "ok": true,
+  "iterations": 1,
+  "history": [
+   {
+    "iteration": 0,
+    "status": "ok",
+    "feedback": ""
+   }
+  ]
+ },
+ "criteria_map_writer": {
+  "AC1": [
+   "test_interactive_option_prompting"
+  ],
+  "AC2": [
+   "test_interactive_option_skipped_when_provided"
+  ],
+  "AC3": [
+   "test_interactive_option_env_variable"
+  ],
+  "AC4": [
+   "test_interactive_option_default_map"
+  ],
+  "AC5": [
+   "test_interactive_option_with_default"
+  ],
+  "AC6": [
+   "test_interactive_option_custom_prompt_message"
+  ],
+  "AC7": [
+   "test_interactive_option_validation_error"
+  ]
+ },
+ "G5": {
+  "unknown_api_names": [],
+  "unfair_dropped": [],
+  "criteria": [
+   "AC1",
+   "AC2",
+   "AC3",
+   "AC4",
+   "AC5",
+   "AC6",
+   "AC7"
+  ],
+  "uncovered_criteria": [
+   "AC7"
+  ],
+  "coverage": {
+   "AC1": [
+    "test_interactive_option_prompting"
+   ],
+   "AC2": [
+    "test_interactive_option_skipped_when_provided"
+   ],
+   "AC3": [
+    "test_interactive_option_env_variable"
+   ],
+   "AC4": [
+    "test_interactive_option_default_map"
+   ],
+   "AC5": [
+    "test_interactive_option_with_default"
+   ],
+   "AC6": [
+    "test_interactive_option_custom_prompt_message"
+   ],
+   "AC7": []
+  },
+  "rationale": "All provided tests directly correspond to the specified acceptance criteria and public API guidelines without testing unspecified or contradictory behaviors.",
+  "passed": false
+ },
+ "G4": {
+  "rounds": [
+   {
+    "round": 0,
+    "mutants": 24,
+    "killed": 16,
+    "score": 0.667
+   },
+   {
+    "round": 1,
+    "mutants": 24,
+    "killed": 19,
+    "score": 0.792
+   },
+   {
+    "round": 2,
+    "mutants": 24,
+    "killed": 19,
+    "score": 0.792
+   }
+  ],
+  "mutants": [
+   {
+    "id": 0,
+    "file": "src/click/core.py",
+    "line": 3015,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_interactive_default_option.py::test_ac1_interactive_prompt_omitted",
+     "tests/test_factory_interactive_default_option.py::test_ac3_interactive_skipped_env_var",
+     "tests/test_factory_interactive_default_option.py::test_ac4_interactive_skipped_default_map",
+     "tests/test_factory_interactive_default_option.py::test_ac5_interactive_skipped_when_default_present",
+     "tests/test_factory_interactive_default_option.py::test_ac5_interactive_triggered_when_default_unset",
+     "tests/test_factory_interactive_default_option.py::test_ac6_custom_prompt_message",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_custom_prompt_message",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_default_map",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_env_variable",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_prompting"
+    ],
+    "p2p_failed": 1074
+   },
+   {
+    "id": 1,
+    "file": "src/click/core.py",
+    "line": 3517,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_interactive_default_option.py::test_ac1_interactive_prompt_omitted",
+     "tests/test_factory_interactive_default_option.py::test_ac6_custom_prompt_message",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_custom_prompt_message",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_prompting"
+    ],
+    "p2p_failed": 99
+   },
+   {
+    "id": 2,
+    "file": "src/click/core.py",
+    "line": 3520,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.6923,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_interactive_default_option.py::test_ac1_interactive_prompt_omitted",
+     "tests/test_factory_interactive_default_option.py::test_ac6_custom_prompt_message",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_custom_prompt_message",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_prompting"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 3,
+    "file": "src/click/core.py",
+    "line": 3520,
+    "operator": "swap_comparison",
+    "description": "IsNot -> Is",
+    "reward": 0.6923,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_interactive_default_option.py::test_ac1_interactive_prompt_omitted",
+     "tests/test_factory_interactive_default_option.py::test_ac6_custom_prompt_message",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_custom_prompt_message",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_prompting"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 4,
+    "file": "src/click/core.py",
+    "line": 3521,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.8462,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_interactive_default_option.py::test_ac6_custom_prompt_message",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_custom_prompt_message"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 5,
+    "file": "src/click/core.py",
+    "line": 3524,
+    "operator": "change_constant",
+    "description": "constant ' ' -> ''",
+    "reward": 0.9231,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_interactive_default_option.py::test_ac1_interactive_prompt_omitted"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 6,
+    "file": "src/click/core.py",
+    "line": 3524,
+    "operator": "change_constant",
+    "description": "constant '' -> 'X'",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 7,
+    "file": "src/click/core.py",
+    "line": 3524,
+    "operator": "change_constant",
+    "description": "constant '_' -> ''",
+    "reward": 0.9231,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_interactive_default_option.py::test_ac1_interactive_prompt_omitted"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 8,
+    "file": "src/click/core.py",
+    "line": 3524,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.9231,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_interactive_default_option.py::test_ac1_interactive_prompt_omitted"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 9,
+    "file": "src/click/core.py",
+    "line": 3549,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [],
+    "p2p_failed": 39
+   },
+   {
+    "id": 10,
+    "file": "src/click/core.py",
+    "line": 3558,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_interactive_default_option.py::test_ac1_interactive_prompt_omitted",
+     "tests/test_factory_interactive_default_option.py::test_ac5_interactive_triggered_when_default_unset",
+     "tests/test_factory_interactive_default_option.py::test_ac6_custom_prompt_message",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_custom_prompt_message",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_prompting",
+     "tests/test_factory_interactive_default_option.py::test_interactive_unnamed_option_fallback"
+    ],
+    "p2p_failed": 60
+   },
+   {
+    "id": 11,
+    "file": "src/click/core.py",
+    "line": 3689,
+    "operator": "shift_boundary",
+    "description": "boundary Gt -> GtE",
+    "reward": 0.8462,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_interactive_default_option.py::test_ac4_interactive_skipped_default_map",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_default_map"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 12,
+    "file": "src/click/core.py",
+    "line": 3689,
+    "operator": "swap_boolean",
+    "description": "Or -> And",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [],
+    "p2p_failed": 60
+   },
+   {
+    "id": 13,
+    "file": "src/click/core.py",
+    "line": 3691,
+    "operator": "swap_boolean",
+    "description": "Or -> And",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_interactive_default_option.py::test_ac1_interactive_prompt_omitted",
+     "tests/test_factory_interactive_default_option.py::test_ac5_interactive_triggered_when_default_unset",
+     "tests/test_factory_interactive_default_option.py::test_ac6_custom_prompt_message",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_custom_prompt_message",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_prompting",
+     "tests/test_factory_interactive_default_option.py::test_interactive_unnamed_option_fallback"
+    ],
+    "p2p_failed": 95
+   },
+   {
+    "id": 14,
+    "file": "src/click/core.py",
+    "line": 3691,
+    "operator": "swap_comparison",
+    "description": "IsNot -> Is",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_interactive_default_option.py::test_ac1_interactive_prompt_omitted",
+     "tests/test_factory_interactive_default_option.py::test_ac3_interactive_skipped_env_var",
+     "tests/test_factory_interactive_default_option.py::test_ac4_interactive_skipped_default_map",
+     "tests/test_factory_interactive_default_option.py::test_ac5_interactive_skipped_when_default_present",
+     "tests/test_factory_interactive_default_option.py::test_ac5_interactive_triggered_when_default_unset",
+     "tests/test_factory_interactive_default_option.py::test_ac6_custom_prompt_message",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_custom_prompt_message",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_default_map",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_env_variable",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_prompting"
+    ],
+    "p2p_failed": 1028
+   },
+   {
+    "id": 15,
+    "file": "src/click/core.py",
+    "line": 3694,
+    "operator": "shift_boundary",
+    "description": "boundary Gt -> GtE",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 16,
+    "file": "src/click/core.py",
+    "line": 3694,
+    "operator": "swap_comparison",
+    "description": "Gt -> LtE",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 17,
+    "file": "src/click/core.py",
+    "line": 3694,
+    "operator": "swap_comparison",
+    "description": "Is -> IsNot",
+    "reward": 0.5385,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_interactive_default_option.py::test_ac1_interactive_prompt_omitted",
+     "tests/test_factory_interactive_default_option.py::test_ac5_interactive_triggered_when_default_unset",
+     "tests/test_factory_interactive_default_option.py::test_ac6_custom_prompt_message",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_custom_prompt_message",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_prompting",
+     "tests/test_factory_interactive_default_option.py::test_interactive_unnamed_option_fallback"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 18,
+    "file": "src/click/core.py",
+    "line": 3697,
+    "operator": "swap_boolean",
+    "description": "Or -> And",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_interactive_default_option.py::test_ac1_interactive_prompt_omitted",
+     "tests/test_factory_interactive_default_option.py::test_ac5_interactive_triggered_when_default_unset",
+     "tests/test_factory_interactive_default_option.py::test_ac6_custom_prompt_message",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_custom_prompt_message",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_prompting",
+     "tests/test_factory_interactive_default_option.py::test_interactive_unnamed_option_fallback"
+    ],
+    "p2p_failed": 95
+   },
+   {
+    "id": 19,
+    "file": "src/click/core.py",
+    "line": 3700,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_interactive_default_option.py::test_ac1_interactive_prompt_omitted",
+     "tests/test_factory_interactive_default_option.py::test_ac5_interactive_triggered_when_default_unset",
+     "tests/test_factory_interactive_default_option.py::test_ac6_custom_prompt_message",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_custom_prompt_message",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_prompting",
+     "tests/test_factory_interactive_default_option.py::test_interactive_unnamed_option_fallback"
+    ],
+    "p2p_failed": 95
+   },
+   {
+    "id": 20,
+    "file": "src/click/core.py",
+    "line": 3701,
+    "operator": "swap_boolean",
+    "description": "Or -> And",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_interactive_default_option.py::test_ac1_interactive_prompt_omitted",
+     "tests/test_factory_interactive_default_option.py::test_ac5_interactive_triggered_when_default_unset",
+     "tests/test_factory_interactive_default_option.py::test_ac6_custom_prompt_message",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_custom_prompt_message",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_prompting",
+     "tests/test_factory_interactive_default_option.py::test_interactive_unnamed_option_fallback"
+    ],
+    "p2p_failed": 95
+   },
+   {
+    "id": 21,
+    "file": "src/click/core.py",
+    "line": 3703,
+    "operator": "shift_boundary",
+    "description": "boundary Gt -> GtE",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 22,
+    "file": "src/click/core.py",
+    "line": 3705,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_interactive_default_option.py::test_ac1_interactive_prompt_omitted",
+     "tests/test_factory_interactive_default_option.py::test_ac5_interactive_triggered_when_default_unset",
+     "tests/test_factory_interactive_default_option.py::test_ac6_custom_prompt_message",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_custom_prompt_message",
+     "tests/test_factory_interactive_default_option.py::test_interactive_option_prompting",
+     "tests/test_factory_interactive_default_option.py::test_interactive_unnamed_option_fallback"
+    ],
+    "p2p_failed": 95
+   },
+   {
+    "id": 23,
+    "file": "src/click/core.py",
+    "line": 3706,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   }
+  ],
+  "threshold": 0.8,
+  "score": 0.792,
+  "passed": false
+ },
+ "task_id": "click-interactive-default-option-cf19179",
+ "task_dir": "tasks-seed11/click-interactive-default-option-cf19179",
+ "f2p": [
+  "tests/test_factory_interactive_default_option.py::test_ac1_interactive_prompt_omitted",
+  "tests/test_factory_interactive_default_option.py::test_ac3_interactive_skipped_env_var",
+  "tests/test_factory_interactive_default_option.py::test_ac4_interactive_skipped_default_map",
+  "tests/test_factory_interactive_default_option.py::test_ac5_interactive_skipped_when_default_present",
+  "tests/test_factory_interactive_default_option.py::test_ac5_interactive_triggered_when_default_unset",
+  "tests/test_factory_interactive_default_option.py::test_ac6_custom_prompt_message",
+  "tests/test_factory_interactive_default_option.py::test_interactive_option_custom_prompt_message",
+  "tests/test_factory_interactive_default_option.py::test_interactive_option_default_map",
+  "tests/test_factory_interactive_default_option.py::test_interactive_option_env_variable",
+  "tests/test_factory_interactive_default_option.py::test_interactive_option_prompting",
+  "tests/test_factory_interactive_default_option.py::test_interactive_option_skipped_when_provided",
+  "tests/test_factory_interactive_default_option.py::test_interactive_option_with_default",
+  "tests/test_factory_interactive_default_option.py::test_interactive_unnamed_option_fallback"
+ ],
+ "feature_p2p": [],
+ "p2p_count": 2410,
+ "seconds": 919.8,
+ "model_calls": 49,
+ "models_by_stage": {
+  "filter_probe": "gemini-3.5-flash-lite",
+  "filter_exists": "gemini-3.5-flash-lite",
+  "instruct": "gemini-3.5-flash-lite",
+  "implement": "gemini-3.5-flash-lite",
+  "testgen": "gemini-3.5-flash-lite",
+  "arbitrate": "gemini-3.5-flash-lite",
+  "repair": "gemini-3.5-flash-lite",
+  "align": "gemini-3.5-flash-lite"
+ },
+ "gates": {
+  "task": "click-interactive-default-option-cf19179",
+  "lint": [],
+  "runs": [
+   {
+    "reward": 0.0,
+    "job_dir": "evidence/harbor/click-interactive-default-option-cf19179/nop-1/2026-12-04__23-21-11",
+    "rc": 0,
+    "agent": "nop",
+    "repeat": 1,
+    "seconds": 38.4
+   },
+   {
+    "reward": 1.0,
+    "job_dir": "evidence/harbor/click-interactive-default-option-cf19179/oracle-1/2026-12-04__23-21-49",
+    "rc": 0,
+    "agent": "oracle",
+    "repeat": 1,
+    "seconds": 38.3
+   },
+   {
+    "reward": 0.0,
+    "job_dir": "evidence/harbor/click-interactive-default-option-cf19179/nop-2/2026-12-04__23-22-27",
+    "rc": 0,
+    "agent": "nop",
+    "repeat": 2,
+    "seconds": 38.4
+   },
+   {
+    "reward": 1.0,
+    "job_dir": "evidence/harbor/click-interactive-default-option-cf19179/oracle-2/2026-12-04__23-23-06",
+    "rc": 0,
+    "agent": "oracle",
+    "repeat": 2,
+    "seconds": 38.4
+   },
+   {
+    "reward": 0.0,
+    "job_dir": "evidence/harbor/click-interactive-default-option-cf19179/nop-3/2026-12-04__23-23-44",
+    "rc": 0,
+    "agent": "nop",
+    "repeat": 3,
+    "seconds": 39.3
+   },
+   {
+    "reward": 1.0,
+    "job_dir": "evidence/harbor/click-interactive-default-option-cf19179/oracle-3/2026-12-04__23-24-23",
+    "rc": 0,
+    "agent": "oracle",
+    "repeat": 3,
+    "seconds": 38.3
+   }
+  ],
+  "G0": true,
+  "G1": true,
+  "G2": true,
+  "G3": true,
+  "lint_all_rules": [],
+  "nop_rewards": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "oracle_rewards": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ }
+}

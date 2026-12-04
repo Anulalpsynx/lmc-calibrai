@@ -1,0 +1,137 @@
+{
+ "slug": "multi-select-prompt",
+ "candidate": {
+  "title": "Interactive Multi-Select Prompt",
+  "slug": "multi-select-prompt",
+  "subsystem": "prompts_termui",
+  "change_kind": "new_capability",
+  "user_story": "As a CLI developer, I want to prompt the user to select multiple items from a list so that I can perform batch operations on user-selected entities.",
+  "behaviour_delta": "Adds a new 'multiselect' function that displays a list of choices and allows the user to toggle selections, returning a list of chosen values.",
+  "rules": [
+   "The function returns a list of selected values.",
+   "If 'default' is provided, it must be an iterable of values present in 'choices'.",
+   "The prompt supports arrow key navigation and spacebar to toggle selection.",
+   "The prompt returns when the user presses Enter.",
+   "If 'abort' is True, the function raises Abort on Ctrl+C."
+  ],
+  "interactions": [
+   "Uses 'ParamType' validation logic if a type is provided.",
+   "Integrates with 'style' for UI coloring.",
+   "Respects 'err' parameter for output stream selection."
+  ],
+  "api_surface": [
+   "def multiselect(text: str, choices: t.Sequence[V], default: t.Sequence[V] | None = None, prompt_suffix: str = ': ', show_default: bool = True, err: bool = False) -> list[V]"
+  ],
+  "new_identifiers": [
+   "multiselect"
+  ],
+  "touched_modules": [
+   "termui.py"
+  ],
+  "why_realistic": "Many CLI tools require selecting multiple files, users, or configuration items from a dynamic list.",
+  "difficulty": "hard"
+ },
+ "status": "discarded",
+ "events": [
+  {
+   "stage": "instruction",
+   "criteria": 5,
+   "examples": 2
+  },
+  {
+   "stage": "implement",
+   "ok": true,
+   "iterations": 1
+  },
+  {
+   "stage": "testgen",
+   "tests": 5
+  },
+  {
+   "stage": "classify",
+   "round": 0,
+   "f2p": 1,
+   "fail_on_patch": 1,
+   "regressions": 1763,
+   "already_passing": 1
+  },
+  {
+   "stage": "arbitrate",
+   "round": 0,
+   "implementation": [
+    "test_multiselect_invalid_default_raises_bad_parameter"
+   ],
+   "test": []
+  },
+  {
+   "stage": "repair_implementation",
+   "round": 0,
+   "ok": true
+  },
+  {
+   "stage": "more_tests",
+   "round": 0
+  },
+  {
+   "stage": "classify",
+   "round": 1,
+   "f2p": 2,
+   "fail_on_patch": 0,
+   "regressions": 1763,
+   "already_passing": 1
+  },
+  {
+   "stage": "repair_implementation",
+   "round": 1,
+   "ok": true
+  },
+  {
+   "stage": "more_tests",
+   "round": 1
+  },
+  {
+   "stage": "classify",
+   "round": 2,
+   "f2p": 2,
+   "fail_on_patch": 0,
+   "regressions": 1763,
+   "already_passing": 1
+  },
+  {
+   "stage": "discarded",
+   "reason": "reference implementation breaks 1763 existing tests"
+  }
+ ],
+ "manual_fixes": 0,
+ "implement": {
+  "ok": true,
+  "iterations": 1,
+  "history": [
+   {
+    "iteration": 0,
+    "status": "ok",
+    "feedback": ""
+   }
+  ]
+ },
+ "criteria_map_writer": {
+  "AC1": [
+   "test_multiselect_returns_selection"
+  ],
+  "AC2": [
+   "test_multiselect_invalid_default_raises_bad_parameter"
+  ],
+  "AC3": [
+   "test_multiselect_abort_on_interrupt"
+  ],
+  "AC4": [
+   "test_multiselect_err_stream"
+  ],
+  "AC5": [
+   "test_multiselect_type_conversion"
+  ]
+ },
+ "discard_reason": "reference implementation breaks 1763 existing tests",
+ "seconds": 116.8,
+ "model_calls": 20
+}

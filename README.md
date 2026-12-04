@@ -1,0 +1,104 @@
+# click-task-factory
+
+An automated **coding task factory** for the Innodata AI Hackathon (Track 1). It reads
+[pallets/click](https://github.com/pallets/click) at a pinned release commit and produces realistic,
+validated **feature-development** tasks as [Harbor 0.25](https://harborframework.com) task packages.
+No task is hand-written: ideas, specifications, reference solutions and hidden tests all come from the
+pipeline, and every shipped task passes the judges' validation matrix.
+
+Team **Thattippu Team**: Muhsin Villan (leader), Anulal M G, Dhanya Soman.
+
+```
+click 8.5.1 ──► bootstrap ─► readiness ─► ideation ─► filters ─► instruction ─► reference impl ─► hidden tests
+ (cf19179)       (baseline    (subsystem   (seeded      (bug-fix,   (spec with      (edit loop in     (separate
+                  x3 Docker)   scores)      grid)        upstream,   exact API)      Docker)           context)
+                                                        distinct)
+          ─► F2P/P2P split ─► repair loop ─► G5 alignment ─► G4 mutation ─► package ─► G0 lint ─► G1 nop=0.0 ─► G2 oracle=1.0 ─► G3 x3
+```
+
+## Quick start (5 commands)
+
+Requirements: Docker running, git, Python 3.12+, [uv](https://docs.astral.sh/uv/). On **Windows**, use
+WSL2 (Ubuntu) with Docker Desktop's WSL integration enabled and run everything inside the WSL shell.
+
+```bash
+git clone <this repo> && cd click-task-factory
+make setup                      # uv sync: installs harbor==0.25.0 and the factory
+make validate                   # judges' exact nop/oracle commands on every task in tasks/ (no keys needed)
+make test                       # factory unit tests
+make replay                     # rebuild all tasks from the committed model cache (no keys needed)
+```
+
+To **generate** new tasks you need one model backend (see Profiles):
+
+```bash
+export GEMINI_API_KEY=...       # free tier from Google AI Studio (keys only ever live in env vars)
+make init                       # optional wizard: shows the readiness table, writes configs/click.yaml
+make generate                   # = factory run --config configs/click.yaml
+make report                     # evidence/report.md + evidence/report.html
+```
+
+## What is in this repository
+
+| path | contents |
+|---|---|
+| `tasks/` | **the submission set**: 5 tasks from the definitive run (seed 7), each nop 0.0 / oracle 1.0 ×3, lint clean |
+| `tasks-seed11/` | 7 more tasks from a second seed (11), same gates passed; shows the factory keeps producing distinct tasks |
+| `evidence/report.md`, `report.html` | definitive run: funnel, per-task table, mutation, readiness, variation, failures, repeatability |
+| `evidence/report-seed11.md`, `.html` | the same for the second seed |
+| `evidence/harbor/` | raw Harbor job outputs of the judges' commands for every task in `tasks/` |
+| `evidence/runs/` | per-run records: candidates, filter log, builds, gates, model usage (`usage.jsonl`) |
+| `cache/llm/` | every model response, content-addressed, so `make replay` needs no keys |
+| `docs/` | demo script, deck content; `scripts/build_deck.py` fills the official slide template |
+
+## What a task package looks like
+
+```
+tasks/click-<slug>-cf19179/
+├── instruction.md              # the only file the evaluated agent sees
+├── task.toml                   # schema 1.4; [metadata] has base_commit, repo_url, license, variation cell, models...
+├── environment/Dockerfile      # click at the base commit, pinned by digest and SHA-256; no network in RUN steps
+├── solution/solve.sh           # git apply --check, then git apply solution.patch (fails loudly)
+├── solution/solution.patch     # reference implementation (src/ only)
+└── tests/
+    ├── Dockerfile              # separate verifier image (pristine click + these tests), network disabled
+    ├── test.sh                 # copies feature tests into click's tests/, runs the full suite, ALWAYS writes a reward
+    ├── grade.py                # reward rule: any P2P failure -> 0.0, else passed F2P / total F2P
+    ├── factory_report.py       # stdlib pytest plugin: node id -> outcome JSON
+    ├── feature/test_factory_<slug>.py   # hidden feature tests
+    ├── fail_to_pass.json       # SWE-bench style
+    └── pass_to_pass.json       # every baseline-passing click test (2,410) + feature tests that pass on base
+```
+
+The agent's changes reach the verifier only through Harbor's `artifacts = ["/app/src"]`, so the
+regression tests always come from the untouched image and the agent cannot edit them.
+
+## Commands
+
+| command | what it does |
+|---|---|
+| `factory init` | wizard (every question also has a flag) that writes `configs/<name>.yaml` |
+| `factory run --config configs/click.yaml` | full pipeline; resumable; `--replay` uses only the cache; `--interactive` adds human review; `--seed`, `--profile`, `--tasks-dir` override the config |
+| `factory readiness` | bootstrap + readiness table |
+| `factory validate tasks/ --repeats 3` | judges' matrix + lint on every task, with a flake check |
+| `factory report` | evidence report (funnel, per-task table, readiness, variation matrix, heatmap, failures) |
+| `scripts/validate_all.sh [tasks/]` | bash version of the judges' matrix; asserts nop 0.0, oracle 1.0, lint clean |
+
+## Profiles (model backends)
+
+| profile | backends | tested end to end |
+|---|---|---|
+| `profiles/free.yaml` (default) | Google AI Studio free tier via its OpenAI-compatible endpoint: `gemini-3.5-flash`, falling back to `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite` and `gemma-4-31b-it` | **yes**: produced every task in `tasks/` (flash-lite answered almost every call because flash's free daily quota is tiny) |
+| `profiles/claude.yaml` | headless Claude Code (`claude -p`, your subscription via `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`), Gemini as fallback | backend unit-tested; not used for the shipped tasks |
+| `profiles/local.yaml` | Ollama (`http://localhost:11434/v1`), e.g. `qwen2.5-coder` | not tested (no GPU in our build environment) |
+| `profiles/anthropic_api.yaml` | Anthropic API key | not tested |
+
+Any OpenAI-compatible server (OpenRouter `:free` models, Groq, LM Studio) works by adding an entry with
+`base_url`, `model` and `api_key_env`. Weaker models lower the **yield** (more discarded candidates), not
+correctness: every shipped task passes the same gates.
+
+## Results
+
+See [`evidence/report.md`](evidence/report.md) (or `report.html`) for the funnel, per-task table,
+mutation scores, readiness table, variation matrix, similarity heatmap, failures and repeatability.
+Raw Harbor job outputs are in `evidence/harbor/`. Design and declarations: [`TECHNICAL.md`](TECHNICAL.md).

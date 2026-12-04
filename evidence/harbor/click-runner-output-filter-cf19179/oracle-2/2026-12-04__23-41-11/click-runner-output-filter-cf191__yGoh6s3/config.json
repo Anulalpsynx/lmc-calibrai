@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "tasks-seed11/click-runner-output-filter-cf19179"
+    },
+    "trial_name": "click-runner-output-filter-cf191__yGoh6s3",
+    "trials_dir": "evidence/harbor/click-runner-output-filter-cf19179/oracle-2/2026-12-04__23-41-11",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "a10fbc45-d253-4408-a4d6-08d85703df88"
+}

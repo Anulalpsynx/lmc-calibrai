@@ -1,0 +1,17 @@
+{
+    "jobs_dir": "evidence/harbor/click-context-default-provider-cf19179/nop-1",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "tasks-seed11/click-context-default-provider-cf19179"
+        }
+    ]
+}

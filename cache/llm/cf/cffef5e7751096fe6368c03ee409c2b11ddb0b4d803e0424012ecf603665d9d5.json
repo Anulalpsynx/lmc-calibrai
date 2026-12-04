@@ -1,0 +1,54 @@
+{
+ "key": "cffef5e7751096fe6368c03ee409c2b11ddb0b4d803e0424012ecf603665d9d5",
+ "stage": "filter_probe_multi-select-prompt",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 446,
+  "output_tokens": 195
+ },
+ "request": {
+  "stage": "filter_probe_multi-select-prompt",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Write a short Python script that uses ONLY click's existing public API\n(click 8.5.1; nothing the proposal adds) to print the CURRENT behaviour most relevant to this proposal, so we can see\nwhether click already does it. Use click.testing.CliRunner for commands and print the output. No network, no TTY.\nExercise the user-visible behaviour the proposal describes WITHOUT using any new parameter or name (for example: if it\nadds a flag to show something in help, print the help without the flag; if it adds a lookup rule, try the lookup).\nAlso give marker_if_already_supported: a substring the output would contain only if click already behaves that way.\n\nProposed feature: Interactive Multi-Select Prompt\nBehaviour change: Adds a new 'multiselect' function that displays a list of choices and allows the user to toggle selections, returning a list of chosen values.\nRules: ['The function returns a list of selected values.', \"If 'default' is provided, it must be an iterable of values present in 'choices'.\", 'The prompt supports arrow key navigation and spacebar to toggle selection.', 'The prompt returns when the user presses Enter.', \"If 'abort' is True, the function raises Abort on Ctrl+C.\"]"
+   }
+  ],
+  "schema": "Probe",
+  "schema_def": {
+   "properties": {
+    "code": {
+     "description": "a short Python script using ONLY click's existing API that prints the current behaviour most relevant to the proposal (e.g. help output, a resolved value, an error message)",
+     "title": "Code",
+     "type": "string"
+    },
+    "what_it_shows": {
+     "title": "What It Shows",
+     "type": "string"
+    },
+    "marker_if_already_supported": {
+     "description": "a short exact substring the probe output WOULD contain if click already had the proposed behaviour, and would NOT contain otherwise (e.g. '[required]', 'hello ran'); empty if no such marker",
+     "title": "Marker If Already Supported",
+     "type": "string"
+    }
+   },
+   "required": [
+    "code",
+    "what_it_shows",
+    "marker_if_already_supported"
+   ],
+   "title": "Probe",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"code\": \"import click\\nfrom click.testing import CliRunner\\n\\n@click.command()\\ndef cli():\\n    try:\\n        # Check if multiselect exists or how choice prompts currently behave\\n        res = click.prompt('Choose', type=click.Choice(['a', 'b']))\\n        click.echo(f'Got: {res}')\\n    except AttributeError as e:\\n        click.echo(f'AttributeError: {e}')\\n\\nrunner = CliRunner()\\nresult = runner.invoke(cli, input='a\\\\n')\\nprint(result.output)\",\n  \"what_it_shows\": \"Shows that click.prompt with click.Choice only allows a single selection, and click has no built-in multiselect function.\",\n  \"marker_if_already_supported\": \"multiselect\"\n}",
+ "parsed": {
+  "code": "import click\nfrom click.testing import CliRunner\n\n@click.command()\ndef cli():\n    try:\n        # Check if multiselect exists or how choice prompts currently behave\n        res = click.prompt('Choose', type=click.Choice(['a', 'b']))\n        click.echo(f'Got: {res}')\n    except AttributeError as e:\n        click.echo(f'AttributeError: {e}')\n\nrunner = CliRunner()\nresult = runner.invoke(cli, input='a\\n')\nprint(result.output)",
+  "what_it_shows": "Shows that click.prompt with click.Choice only allows a single selection, and click has no built-in multiselect function.",
+  "marker_if_already_supported": "multiselect"
+ }
+}

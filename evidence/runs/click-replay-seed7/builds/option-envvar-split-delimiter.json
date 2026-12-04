@@ -1,0 +1,235 @@
+{
+ "slug": "option-envvar-split-delimiter",
+ "candidate": {
+  "title": "Custom Environment Variable Delimiter for Multi-Value Options",
+  "slug": "option-envvar-split-delimiter",
+  "subsystem": "option_argument_parsing",
+  "change_kind": "new_interaction",
+  "user_story": "As a CLI developer using click, I want to specify envvar_split on an Option so that environment variable values for multiple or tuple options are split using custom delimiters like commas or colons.",
+  "behaviour_delta": "When an Option with multiple=True or nargs != 1 parses its value from an environment variable, specifying envvar_split determines the delimiter used to split the raw environment string instead of defaulting to whitespace splitting.",
+  "rules": [
+   "Option.__init__ accepts envvar_split: str | None = None.",
+   "When an option value is resolved from ParameterSource.ENVIRONMENT for multiple=True or nargs > 1 options:",
+   "If envvar_split is set to a non-empty string (e.g. envvar_split=','), the raw environment string is split using value.split(envvar_split).",
+   "If envvar_split is not whitespace, items in the split result have leading and trailing whitespace stripped.",
+   "If envvar_split is None (default), existing behavior using ParamType.split_envvar_value (whitespace splitting) remains unchanged."
+  ],
+  "interactions": [
+   "Interacts with Option.consume_value, Option.resolve_envvar_value, and envvar environment parsing.",
+   "Allows multiple options to correctly parse comma-separated environment variables (e.g., PATH-like strings or CSV lists) without requiring custom ParamType subclasses."
+  ],
+  "api_surface": [
+   "Option.__init__(..., envvar_split: str | None = None)"
+  ],
+  "new_identifiers": [
+   "envvar_split"
+  ],
+  "touched_modules": [
+   "core.py"
+  ],
+  "why_realistic": "Environment variables for lists (e.g., FOO_PORTS=8000,8001,8002 or PATH-style entries) frequently use commas or colons rather than spaces, requiring CLI tools to cleanly parse non-whitespace-delimited envvars.",
+  "difficulty": "medium"
+ },
+ "status": "discarded",
+ "events": [
+  {
+   "stage": "instruction",
+   "criteria": 7,
+   "examples": 3
+  },
+  {
+   "stage": "implement",
+   "ok": true,
+   "iterations": 1
+  },
+  {
+   "stage": "testgen",
+   "tests": 8
+  },
+  {
+   "stage": "classify",
+   "round": 0,
+   "f2p": 3,
+   "fail_on_patch": 5,
+   "regressions": 0,
+   "already_passing": 0
+  },
+  {
+   "stage": "arbitrate",
+   "round": 0,
+   "implementation": [
+    "test_ac1_envvar_split_comma",
+    "test_ac2_whitespace_stripping",
+    "test_ac3_whitespace_delimiter_no_extra_stripping",
+    "test_ac4_envvar_split_none_default",
+    "test_ac5_nargs_and_tuple_split"
+   ],
+   "test": []
+  },
+  {
+   "stage": "repair_implementation",
+   "round": 0,
+   "ok": true
+  },
+  {
+   "stage": "more_tests",
+   "round": 0
+  },
+  {
+   "stage": "classify",
+   "round": 1,
+   "f2p": 6,
+   "fail_on_patch": 11,
+   "regressions": 0,
+   "already_passing": 0
+  },
+  {
+   "stage": "arbitrate",
+   "round": 1,
+   "implementation": [
+    "test_ac1_envvar_split_comma",
+    "test_ac2_whitespace_stripping",
+    "test_ac3_whitespace_delimiter_no_extra_stripping",
+    "test_ac4_envvar_split_none_default",
+    "test_ac5_nargs_and_tuple_split",
+    "test_envvar_split_multiple",
+    "test_envvar_split_nargs",
+    "test_envvar_split_none_default",
+    "test_envvar_split_stripping",
+    "test_envvar_split_tuple",
+    "test_envvar_split_whitespace_no_strip"
+   ],
+   "test": []
+  },
+  {
+   "stage": "repair_implementation",
+   "round": 1,
+   "ok": true
+  },
+  {
+   "stage": "classify",
+   "round": 2,
+   "f2p": 6,
+   "fail_on_patch": 11,
+   "regressions": 0,
+   "already_passing": 0
+  },
+  {
+   "stage": "drop_tests_failing_reference",
+   "dropped": [
+    "test_ac1_envvar_split_comma",
+    "test_ac2_whitespace_stripping",
+    "test_ac3_whitespace_delimiter_no_extra_stripping",
+    "test_ac4_envvar_split_none_default",
+    "test_ac5_nargs_and_tuple_split",
+    "test_envvar_split_multiple",
+    "test_envvar_split_nargs",
+    "test_envvar_split_none_default",
+    "test_envvar_split_stripping",
+    "test_envvar_split_tuple",
+    "test_envvar_split_whitespace_no_strip"
+   ]
+  },
+  {
+   "stage": "G5_extra_tests",
+   "uncovered_after": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5"
+   ]
+  },
+  {
+   "stage": "G5_alignment",
+   "unfair": 0,
+   "uncovered": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5"
+   ],
+   "unknown_names": []
+  },
+  {
+   "stage": "discarded",
+   "reason": "G5: 5 of 7 acceptance criteria have no passing test (['AC1', 'AC2', 'AC3', 'AC4', 'AC5'])"
+  }
+ ],
+ "manual_fixes": 0,
+ "implement": {
+  "ok": true,
+  "iterations": 1,
+  "history": [
+   {
+    "iteration": 0,
+    "status": "ok",
+    "feedback": ""
+   }
+  ]
+ },
+ "criteria_map_writer": {
+  "AC1": [
+   "test_ac1_envvar_split_comma"
+  ],
+  "AC2": [
+   "test_ac2_whitespace_stripping"
+  ],
+  "AC3": [
+   "test_ac3_whitespace_delimiter_no_extra_stripping"
+  ],
+  "AC4": [
+   "test_ac4_envvar_split_none_default"
+  ],
+  "AC5": [
+   "test_ac5_nargs_and_tuple_split"
+  ],
+  "AC6": [
+   "test_ac6_empty_string_error"
+  ],
+  "AC7": [
+   "test_ac7_invalid_type_error"
+  ]
+ },
+ "G5": {
+  "unknown_api_names": [],
+  "unfair_dropped": [],
+  "criteria": [
+   "AC1",
+   "AC2",
+   "AC3",
+   "AC4",
+   "AC5",
+   "AC6",
+   "AC7"
+  ],
+  "uncovered_criteria": [
+   "AC1",
+   "AC2",
+   "AC3",
+   "AC4",
+   "AC5"
+  ],
+  "coverage": {
+   "AC1": [],
+   "AC2": [],
+   "AC3": [],
+   "AC4": [],
+   "AC5": [],
+   "AC6": [
+    "test_ac6_empty_string_error",
+    "test_envvar_split_empty_string"
+   ],
+   "AC7": [
+    "test_ac7_invalid_type_error",
+    "test_envvar_split_invalid_type"
+   ]
+  },
+  "rationale": "The provided test suite effectively checks the error conditions specified in AC6 and AC7 as well as the command-line override behavior. Note that some acceptance criteria (AC1 through AC5) do not have explicit test functions in the snippet provided, but the included tests are fully fair and align with the specification.",
+  "passed": false
+ },
+ "discard_reason": "G5: 5 of 7 acceptance criteria have no passing test (['AC1', 'AC2', 'AC3', 'AC4', 'AC5'])",
+ "seconds": 90.6,
+ "model_calls": 0
+}

@@ -1,0 +1,84 @@
+{
+ "key": "7c7000f611bcbed3dbe9537edc6b976ef9866fb84d734a3391236f0e9c23a680",
+ "stage": "align_ansi-stripped-confirmation-prompts_11",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 2245,
+  "output_tokens": 307
+ },
+ "request": {
+  "stage": "align_ansi-stripped-confirmation-prompts_11",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "You review hidden tests for a coding task. The agent sees only the specification; the tests decide pass/fail.\n\nSPECIFICATION:\n# ANSI-Stripped Confirmation Prompts\n\n## Context\n\nCLI developers often style prompt messages with ANSI escape sequences to improve readability in supported terminal environments. However, when prompts are rendered in restricted environments or logs without color support, these escape codes remain visible as raw characters. This feature allows click.confirm() to automatically strip ANSI styling when requested.\n\n## Required behaviour\n\n1. The confirm function accepts a new keyword argument strip_color defaulting to False.\n2. When strip_color is False, the prompt retains any ANSI styling codes present in the input text.\n3. When strip_color is True, unstyle is applied to the prompt text prior to output, removing all ANSI escape codes.\n4. The strip_color parameter does not affect user input parsing, valid answer values, or the boolean return value of confirm.\n\n## Public API\n\n- `def confirm(text: str, default: bool | None = False, abort: bool = False, prompt_suffix: str = ': ', show_default: bool = True, err: bool = False, strip_color: bool = False) -> bool`\n  Prompts for confirmation with an optional strip_color flag to remove ANSI styling from the displayed message.\n\n## Errors\n\n- Raises click.Abort when the user aborts input by sending an interrupt signal or EOF.\n- Outputs 'Error: invalid input' and re-prompts when the user provides unrecognized input and default is not None.\n\n## Examples\n\n### Default confirmation prompt preserves ANSI codes\n\n```python\nimport click\nstyled = click.style('Continue?', fg='red')\nresult = click.confirm(styled, default=True)\nprint(result)\n```\n\nExpected:\n\n```\n\\x1b[31mContinue?\\x1b[0m [Y/n]: y\\nTrue\n```\n\n### Confirmation prompt with strip_color=True removes ANSI codes\n\n```python\nimport click\nstyled = click.style('Continue?', fg='red')\nresult = click.confirm(styled, default=True, strip_color=True)\nprint(result)\n```\n\nExpected:\n\n```\nContinue? [Y/n]: y\\nTrue\n```\n\n## Acceptance criteria\n\n- AC1: Calling click.confirm with strip_color=False preserves ANSI codes in the rendered prompt string.\n- AC2: Calling click.confirm with strip_color=True strips all ANSI codes from the rendered prompt string using unstyle.\n- AC3: Passing strip_color=True correctly parses valid user inputs such as 'y', 'yes', 'n', and 'no'.\n- AC4: Passing strip_color=True honors the default value when the user presses Enter without input.\n- AC5: Passing strip_color=True correctly raises click.Abort when abort=True and the user answers negatively.\n\n## Backward compatibility\n\nExisting calls to click.confirm without the strip_color parameter continue to operate with strip_color defaulting to False, retaining exact backward compatibility for ANSI-styled prompts.\nAll of click's existing tests must keep passing, and behaviour that this document does not mention must not change.\n\n## Constraints\n\n- The repository is click at commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, checked out in `/app`.\n- Make all changes inside `src/click/`. Changes anywhere else (including tests) are discarded before grading.\n- Do not add third-party dependencies.\n- Anything the Public API section names as `click.<name>` must be importable from the top-level `click` package.\n\n## Out of scope\n\n- Automatic terminal capability detection for color support inside confirm.\n- Modifying prompt() or other input functions to include the strip_color parameter.\n\n\nTESTS:\n```python\nimport click\nimport pytest\n\n\n\n\ndef test_confirm_strip_color_true_removes_ansi(runner):\n    @click.command()\n    def cli():\n        styled = click.style('Continue?', fg='red')\n        res = click.confirm(styled, default=True, strip_color=True)\n        click.echo(str(res))\n\n    result = runner.invoke(cli, input='y\\n')\n    assert result.exit_code == 0\n    assert '\\x1b[31m' not in result.output\n    assert 'Continue? [Y/n]:' in result.output\n\n\ndef test_confirm_strip_color_true_parses_valid_inputs(runner):\n    @click.command()\n    def cli():\n        styled = click.style('Proceed?', fg='green')\n        res1 = click.confirm(styled, default=False, strip_color=True)\n        res2 = click.confirm(styled, default=True, strip_color=True)\n        click.echo(f\"{res1},{res2}\")\n\n    result = runner.invoke(cli, input='yes\\nn\\n')\n    assert result.exit_code == 0\n    assert 'True,False' in result.output\n    assert '\\x1b' not in result.output\n\n\ndef test_confirm_strip_color_true_honors_default(runner):\n    @click.command()\n    def cli():\n        styled = click.style('Proceed?', fg='blue')\n        res = click.confirm(styled, default=True, strip_color=True)\n        click.echo(str(res))\n\n    result = runner.invoke(cli, input='\\n')\n    assert result.exit_code == 0\n    assert 'True' in result.output\n    assert '\\x1b' not in result.output\n\n\ndef test_confirm_strip_color_true_abort(runner):\n    @click.command()\n    def cli():\n        styled = click.style('Danger!', fg='yellow')\n        click.confirm(styled, abort=True, strip_color=True)\n\n    result = runner.invoke(cli, input='n\\n')\n    assert result.exit_code != 0\n    assert '\\x1b' not in result.output\n\n\ndef test_confirm_error_invalid_input_with_strip_color(runner):\n    @click.command()\n    def cli():\n        styled = click.style('Continue?', fg='red')\n        click.confirm(styled, default=True, strip_color=True)\n\n    result = runner.invoke(cli, input='maybe\\ny\\n')\n    assert result.exit_code == 0\n    assert 'Error: invalid input' in result.output\n    assert '\\x1b' not in result.output\n\n\n\n\ndef test_confirm_strip_color_true_removes_ansi_ac2(runner):\n    @click.command()\n    def cli():\n        styled = click.style('Continue?', fg='red')\n        res = click.confirm(styled, default=True, strip_color=True)\n        click.echo(str(res))\n\n    result = runner.invoke(cli, input='y\\n')\n    assert result.exit_code == 0\n    assert '\\x1b[31m' not in result.output\n    assert 'Continue? [Y/n]:' in result.output\n\n\ndef test_confirm_strip_color_true_parses_valid_inputs_ac3(runner):\n    @click.command()\n    def cli():\n        styled = click.style('Proceed?', fg='green')\n        res1 = click.confirm(styled, default=False, strip_color=True)\n        res2 = click.confirm(styled, default=True, strip_color=True)\n        click.echo(f\"{res1},{res2}\")\n\n    result = runner.invoke(cli, input='yes\\nn\\n')\n    assert result.exit_code == 0\n    assert 'True,False' in result.output\n    assert '\\x1b' not in result.output\n\n\ndef test_confirm_strip_color_true_honors_default_ac4(runner):\n    @click.command()\n    def cli():\n        styled = click.style('Proceed?', fg='blue')\n        res = click.confirm(styled, default=True, strip_color=True)\n        click.echo(str(res))\n\n    result = runner.invoke(cli, input='\\n')\n    assert result.exit_code == 0\n    assert 'True' in result.output\n    assert '\\x1b' not in result.output\n\n\ndef test_confirm_strip_color_true_abort_ac5(runner):\n    @click.command()\n    def cli():\n        styled = click.style('Danger!', fg='yellow')\n        click.confirm(styled, abort=True, strip_color=True)\n\n    result = runner.invoke(cli, input='n\\n')\n    assert result.exit_code != 0\n    assert '\\x1b' not in result.output\n\n```\n\n1. criteria_coverage: for every acceptance criterion id (AC1, AC2, ...) list the test functions that check it.\n2. unfair_tests: list test functions that would fail a reasonable implementation which follows the specification\n   exactly, because they check behaviour, wording or formatting the specification does not state (or contradicts).\n   Tests of click's pre-existing behaviour are fair. Be strict but do not flag tests that follow the spec."
+   }
+  ],
+  "schema": "Alignment",
+  "schema_def": {
+   "properties": {
+    "criteria_coverage": {
+     "additionalProperties": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "description": "AC id -> test functions that check it (empty list if none)",
+     "title": "Criteria Coverage",
+     "type": "object"
+    },
+    "unfair_tests": {
+     "description": "test functions that check behaviour the instruction does not specify",
+     "items": {
+      "type": "string"
+     },
+     "title": "Unfair Tests",
+     "type": "array"
+    },
+    "rationale": {
+     "title": "Rationale",
+     "type": "string"
+    }
+   },
+   "required": [
+    "criteria_coverage",
+    "unfair_tests",
+    "rationale"
+   ],
+   "title": "Alignment",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"criteria_coverage\": {\n    \"AC1\": [\n      \"test_confirm_strip_color_true_removes_ansi\",\n      \"test_confirm_strip_color_true_removes_ansi_ac2\"\n    ],\n    \"AC2\": [\n      \"test_confirm_strip_color_true_removes_ansi\",\n      \"test_confirm_strip_color_true_removes_ansi_ac2\"\n    ],\n    \"AC3\": [\n      \"test_confirm_strip_color_true_parses_valid_inputs\",\n      \"test_confirm_strip_color_true_parses_valid_inputs_ac3\"\n    ],\n    \"AC4\": [\n      \"test_confirm_strip_color_true_honors_default\",\n      \"test_confirm_strip_color_true_honors_default_ac4\"\n    ],\n    \"AC5\": [\n      \"test_confirm_strip_color_true_abort\",\n      \"test_confirm_strip_color_true_abort_ac5\"\n    ]\n  },\n  \"unfair_tests\": [],\n  \"rationale\": \"All provided tests directly correspond to the specification requirements and acceptance criteria AC1 through AC5, and verify expected behavior using standard Click testing patterns without enforcing unstated or contradictory constraints.\"\n}",
+ "parsed": {
+  "criteria_coverage": {
+   "AC1": [
+    "test_confirm_strip_color_true_removes_ansi",
+    "test_confirm_strip_color_true_removes_ansi_ac2"
+   ],
+   "AC2": [
+    "test_confirm_strip_color_true_removes_ansi",
+    "test_confirm_strip_color_true_removes_ansi_ac2"
+   ],
+   "AC3": [
+    "test_confirm_strip_color_true_parses_valid_inputs",
+    "test_confirm_strip_color_true_parses_valid_inputs_ac3"
+   ],
+   "AC4": [
+    "test_confirm_strip_color_true_honors_default",
+    "test_confirm_strip_color_true_honors_default_ac4"
+   ],
+   "AC5": [
+    "test_confirm_strip_color_true_abort",
+    "test_confirm_strip_color_true_abort_ac5"
+   ]
+  },
+  "unfair_tests": [],
+  "rationale": "All provided tests directly correspond to the specification requirements and acceptance criteria AC1 through AC5, and verify expected behavior using standard Click testing patterns without enforcing unstated or contradictory constraints."
+ }
+}

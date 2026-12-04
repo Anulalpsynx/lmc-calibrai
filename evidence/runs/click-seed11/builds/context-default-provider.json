@@ -1,0 +1,620 @@
+{
+ "slug": "context-default-provider",
+ "candidate": {
+  "title": "Contextual Default Providers",
+  "slug": "context-default-provider",
+  "subsystem": "commands_groups_context",
+  "change_kind": "new_interaction",
+  "user_story": "As a CLI developer, I want to provide a dynamic default value for an option based on the current command context so that I can avoid hardcoding defaults.",
+  "behaviour_delta": "Allows passing a callable to the 'default' parameter of an Option, which will be invoked with the current 'Context' as an argument if the value is not provided via CLI or envvar.",
+  "rules": [
+   "The callable must accept exactly one argument: the Context object.",
+   "The callable is executed during parameter parsing only if no value is provided by the user.",
+   "If the callable raises an error, it is treated as a parameter parsing error."
+  ],
+  "interactions": [
+   "Integrates with 'pass_context' and 'Context.obj'.",
+   "Works with 'default_map' (default_map takes precedence)."
+  ],
+  "api_surface": [
+   "Option(..., default: t.Any | t.Callable[[Context], t.Any] = None)"
+  ],
+  "new_identifiers": [
+   "Option.default_provider"
+  ],
+  "touched_modules": [
+   "core.py",
+   "decorators.py"
+  ],
+  "why_realistic": "Often, a default value depends on another object in the context (e.g., a config object loaded by a parent group).",
+  "difficulty": "medium"
+ },
+ "status": "packaged",
+ "events": [
+  {
+   "stage": "instruction",
+   "criteria": 5,
+   "examples": 2
+  },
+  {
+   "stage": "implement",
+   "ok": true,
+   "iterations": 2
+  },
+  {
+   "stage": "testgen",
+   "tests": 6
+  },
+  {
+   "stage": "classify",
+   "round": 0,
+   "f2p": 2,
+   "fail_on_patch": 1,
+   "regressions": 0,
+   "already_passing": 3
+  },
+  {
+   "stage": "arbitrate",
+   "round": 0,
+   "implementation": [],
+   "test": [
+    "test_default_provider_exception_handling"
+   ]
+  },
+  {
+   "stage": "drop_unfair_failing_tests",
+   "round": 0,
+   "dropped": [
+    "test_default_provider_exception_handling"
+   ]
+  },
+  {
+   "stage": "more_tests",
+   "round": 0
+  },
+  {
+   "stage": "classify",
+   "round": 1,
+   "f2p": 3,
+   "fail_on_patch": 0,
+   "regressions": 0,
+   "already_passing": 3
+  },
+  {
+   "stage": "more_tests",
+   "round": 1
+  },
+  {
+   "stage": "classify",
+   "round": 2,
+   "f2p": 5,
+   "fail_on_patch": 0,
+   "regressions": 0,
+   "already_passing": 3
+  },
+  {
+   "stage": "G5_alignment",
+   "unfair": 0,
+   "uncovered": [],
+   "unknown_names": []
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 0,
+   "mutants": 24,
+   "killed": 6,
+   "score": 0.25
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 1,
+   "mutants": 24,
+   "killed": 6,
+   "score": 0.25
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 2,
+   "mutants": 24,
+   "killed": 7,
+   "score": 0.292
+  },
+  {
+   "stage": "packaged",
+   "task_id": "click-context-default-provider-cf19179",
+   "f2p": 7,
+   "mutation": 0.292
+  }
+ ],
+ "manual_fixes": 0,
+ "implement": {
+  "ok": true,
+  "iterations": 2,
+  "history": [
+   {
+    "iteration": 0,
+    "status": "check_failed",
+    "feedback": "1221 existing click tests now fail (backward compatibility broken). First failures:\n\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   AttributeError: 'super' object has no attribute 'get_default'\n_________________ test_interrupt_while_reporting_abort[body-2] _________________\ntests/test_abort_interrupt.py:107: in test_interrupt_while_reporting_abort\n    assert _exit_code(cli, stderr, monkeypatch) == 1\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests/test_abort_interrupt.py:77: in _exit_code\n    cli.main([], \"cli\")\nsrc/click/core.py:1559: in main\n    with self.make_context(prog_name, args, **extra) as ctx:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1364: in make_context\n    self.parse_args(ctx, args)\nsrc/click/core.py:1375: in parse_args\n    _, args = param.handle_parse_result(ctx, opts, args)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:2826: in handle_parse_result\n    value, source = self.consume_value(ctx, opts)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:3691: in consume_value\n    value, source = super().consume_value(ctx, opts)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:2599: in consume_value\n    default_value = self.get_default(ctx)\n                    ^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:3284: in get_default\n    raw = super(Parameter, self).get_default(ctx, call=False)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   AttributeError: 'super' object has no attribute 'get_default'\n_______________ test_interrupt_while_reporting_abort[body-None] ________________\ntests/test_abort_interrupt.py:107: in test_interrupt_while_reporting_abort\n    assert _exit_code(cli, stderr, monkeypatch) == 1\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests/test_abort_interrupt.py:77: in _exit_code\n    cli.main([], \"cli\")\nsrc/click/core.py:1559: in main\n    with self.make_context(prog_name, args, **extra) as ctx:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1364: in make_context\n    self.parse_args(ctx, args)\nsrc/click/core.py:1375: in parse_args\n    _, args = param.handle_parse_result(ctx, opts, args)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:2826: in handle_parse_result\n    value, source = self.consume_value(ctx, opts)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:3691: in consume_value\n    value, source = super().consume_value(ctx, opts)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:2599: in consume_value\n    default_value = self.get_default(ctx)\n                    ^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:3284: in get_default\n    raw = super(Parameter, self).get_default(ctx, call=False)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   AttributeError: 'super' object has no attribute 'get_default'\n________________ test_interrupt_while_reporting_abort[prompt-1] ________________\ntests/test_abort_interrupt.py:107: in test_interrupt_while_report"
+   },
+   {
+    "iteration": 1,
+    "status": "ok",
+    "feedback": ""
+   }
+  ]
+ },
+ "criteria_map_writer": {
+  "AC1": [
+   "test_contextual_default_callable_invocation",
+   "test_contextual_default_accesses_context_features"
+  ],
+  "AC2": [
+   "test_cli_argument_overrides_contextual_default"
+  ],
+  "AC3": [
+   "test_envvar_overrides_contextual_default"
+  ],
+  "AC4": [
+   "test_default_map_precedence_over_contextual_default"
+  ],
+  "AC5": [
+   "test_default_provider_exception_handling"
+  ]
+ },
+ "G5": {
+  "unknown_api_names": [],
+  "unfair_dropped": [],
+  "criteria": [
+   "AC1",
+   "AC2",
+   "AC3",
+   "AC4",
+   "AC5"
+  ],
+  "uncovered_criteria": [],
+  "coverage": {
+   "AC1": [
+    "test_contextual_default_callable_invocation",
+    "test_contextual_default_accesses_context_features",
+    "test_contextual_default_provider_basic"
+   ],
+   "AC2": [
+    "test_cli_argument_overrides_contextual_default"
+   ],
+   "AC3": [
+    "test_envvar_overrides_contextual_default"
+   ],
+   "AC4": [
+    "test_default_map_precedence_over_contextual_default"
+   ],
+   "AC5": [
+    "test_default_provider_exception_handling",
+    "test_default_provider_exception_raises_bad_parameter"
+   ]
+  },
+  "rationale": "All provided tests directly correspond to the specification, requirements, and acceptance criteria (AC1 through AC5). There are no unfair tests, extraneous requirements, or contradictions with the prompt.",
+  "passed": true
+ },
+ "G4": {
+  "rounds": [
+   {
+    "round": 0,
+    "mutants": 24,
+    "killed": 6,
+    "score": 0.25
+   },
+   {
+    "round": 1,
+    "mutants": 24,
+    "killed": 6,
+    "score": 0.25
+   },
+   {
+    "round": 2,
+    "mutants": 24,
+    "killed": 7,
+    "score": 0.292
+   }
+  ],
+  "mutants": [
+   {
+    "id": 0,
+    "file": "src/click/core.py",
+    "line": 2475,
+    "operator": "change_constant",
+    "description": "constant 'Get the default for the parameter. Tries\\n        :meth:`Context.lookup_default` first, then the local default.\\n\\n        :param ctx: Current context.\\n        :param call: If the default is a callable, call it. Disable to\\n            return the callable instead.\\n\\n        .. versionchanged:: 8.0.2\\n            Type casting is no longer performed when getting a default.\\n\\n        .. versionchanged:: 8.0.1\\n            Type casting can fail in resilient parsing mode. Invalid\\n            defaults will not prevent showing help text.\\n\\n        .. versionchanged:: 8.0\\n            Looks at ``ctx.default_map`` first.\\n\\n        .. versionchanged:: 8.0\\n            Added the ``call`` parameter.\\n        ' -> ''",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 1,
+    "file": "src/click/core.py",
+    "line": 2495,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 2,
+    "file": "src/click/core.py",
+    "line": 2497,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 3,
+    "file": "src/click/core.py",
+    "line": 2497,
+    "operator": "swap_boolean",
+    "description": "And -> Or",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 4,
+    "file": "src/click/core.py",
+    "line": 2497,
+    "operator": "swap_comparison",
+    "description": "Is -> IsNot",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 5,
+    "file": "src/click/core.py",
+    "line": 2498,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 6,
+    "file": "src/click/core.py",
+    "line": 2500,
+    "operator": "swap_boolean",
+    "description": "And -> Or",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 7,
+    "file": "src/click/core.py",
+    "line": 2502,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 8,
+    "file": "src/click/core.py",
+    "line": 2502,
+    "operator": "swap_boolean",
+    "description": "Or -> And",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 9,
+    "file": "src/click/core.py",
+    "line": 2504,
+    "operator": "change_constant",
+    "description": "constant 0 -> 1",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 10,
+    "file": "src/click/core.py",
+    "line": 2504,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 11,
+    "file": "src/click/core.py",
+    "line": 2504,
+    "operator": "shift_boundary",
+    "description": "boundary Gt -> GtE",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 12,
+    "file": "src/click/core.py",
+    "line": 2504,
+    "operator": "swap_comparison",
+    "description": "Gt -> LtE",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 13,
+    "file": "src/click/core.py",
+    "line": 2505,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 14,
+    "file": "src/click/core.py",
+    "line": 2513,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 15,
+    "file": "src/click/core.py",
+    "line": 2515,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 16,
+    "file": "src/click/core.py",
+    "line": 3292,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.4286,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_context_default_provider.py::test_ac1_callable_default_receives_context",
+     "tests/test_factory_context_default_provider.py::test_contextual_default_accesses_context_features",
+     "tests/test_factory_context_default_provider.py::test_contextual_default_callable_invocation",
+     "tests/test_factory_context_default_provider.py::test_contextual_default_provider_basic"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 17,
+    "file": "src/click/core.py",
+    "line": 3292,
+    "operator": "swap_boolean",
+    "description": "Or -> And",
+    "reward": 0.4286,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_context_default_provider.py::test_ac1_callable_default_receives_context",
+     "tests/test_factory_context_default_provider.py::test_contextual_default_accesses_context_features",
+     "tests/test_factory_context_default_provider.py::test_contextual_default_callable_invocation",
+     "tests/test_factory_context_default_provider.py::test_contextual_default_provider_basic"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 18,
+    "file": "src/click/core.py",
+    "line": 3294,
+    "operator": "change_constant",
+    "description": "constant 0 -> 1",
+    "reward": 0.4286,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_context_default_provider.py::test_ac1_callable_default_receives_context",
+     "tests/test_factory_context_default_provider.py::test_contextual_default_accesses_context_features",
+     "tests/test_factory_context_default_provider.py::test_contextual_default_callable_invocation",
+     "tests/test_factory_context_default_provider.py::test_contextual_default_provider_basic"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 19,
+    "file": "src/click/core.py",
+    "line": 3294,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_context_default_provider.py::test_ac1_callable_default_receives_context",
+     "tests/test_factory_context_default_provider.py::test_contextual_default_accesses_context_features",
+     "tests/test_factory_context_default_provider.py::test_contextual_default_callable_invocation",
+     "tests/test_factory_context_default_provider.py::test_contextual_default_provider_basic"
+    ],
+    "p2p_failed": 1
+   },
+   {
+    "id": 20,
+    "file": "src/click/core.py",
+    "line": 3294,
+    "operator": "shift_boundary",
+    "description": "boundary Gt -> GtE",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [],
+    "p2p_failed": 1
+   },
+   {
+    "id": 21,
+    "file": "src/click/core.py",
+    "line": 3294,
+    "operator": "swap_comparison",
+    "description": "Gt -> LtE",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_context_default_provider.py::test_ac1_callable_default_receives_context",
+     "tests/test_factory_context_default_provider.py::test_contextual_default_accesses_context_features",
+     "tests/test_factory_context_default_provider.py::test_contextual_default_callable_invocation",
+     "tests/test_factory_context_default_provider.py::test_contextual_default_provider_basic"
+    ],
+    "p2p_failed": 1
+   },
+   {
+    "id": 22,
+    "file": "src/click/core.py",
+    "line": 3301,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.5714,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_context_default_provider.py::test_ac5_exception_propagates_as_bad_parameter",
+     "tests/test_factory_context_default_provider.py::test_default_provider_exception_handling",
+     "tests/test_factory_context_default_provider.py::test_default_provider_exception_raises_bad_parameter"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 23,
+    "file": "src/click/core.py",
+    "line": 3303,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   }
+  ],
+  "threshold": 0.8,
+  "score": 0.292,
+  "passed": false
+ },
+ "task_id": "click-context-default-provider-cf19179",
+ "task_dir": "tasks-seed11/click-context-default-provider-cf19179",
+ "f2p": [
+  "tests/test_factory_context_default_provider.py::test_ac1_callable_default_receives_context",
+  "tests/test_factory_context_default_provider.py::test_ac5_exception_propagates_as_bad_parameter",
+  "tests/test_factory_context_default_provider.py::test_contextual_default_accesses_context_features",
+  "tests/test_factory_context_default_provider.py::test_contextual_default_callable_invocation",
+  "tests/test_factory_context_default_provider.py::test_contextual_default_provider_basic",
+  "tests/test_factory_context_default_provider.py::test_default_provider_exception_handling",
+  "tests/test_factory_context_default_provider.py::test_default_provider_exception_raises_bad_parameter"
+ ],
+ "feature_p2p": [
+  "tests/test_factory_context_default_provider.py::test_ac2_cli_argument_prevents_default_provider_call",
+  "tests/test_factory_context_default_provider.py::test_ac3_envvar_prevents_default_provider_call",
+  "tests/test_factory_context_default_provider.py::test_ac4_default_map_takes_precedence",
+  "tests/test_factory_context_default_provider.py::test_cli_argument_overrides_contextual_default",
+  "tests/test_factory_context_default_provider.py::test_default_map_precedence_over_contextual_default",
+  "tests/test_factory_context_default_provider.py::test_envvar_overrides_contextual_default",
+  "tests/test_factory_context_default_provider.py::test_zero_arg_callable_default",
+  "tests/test_factory_context_default_provider.py::test_zero_arg_callable_default_with_explicit_arg"
+ ],
+ "p2p_count": 2418,
+ "seconds": 761.6,
+ "model_calls": 51,
+ "models_by_stage": {
+  "filter_probe": "gemini-3.5-flash-lite",
+  "filter_exists": "gemini-3.5-flash-lite",
+  "instruct": "gemini-3.5-flash-lite",
+  "implement": "gemini-3.5-flash-lite",
+  "testgen": "gemini-3.5-flash-lite",
+  "arbitrate": "gemini-3.5-flash-lite",
+  "align": "gemini-3.5-flash-lite"
+ },
+ "gates": {
+  "task": "click-context-default-provider-cf19179",
+  "lint": [],
+  "runs": [
+   {
+    "reward": 0.0,
+    "job_dir": "evidence/harbor/click-context-default-provider-cf19179/nop-1/2026-12-04__23-16-36",
+    "rc": 0,
+    "agent": "nop",
+    "repeat": 1,
+    "seconds": 38.2
+   },
+   {
+    "reward": 1.0,
+    "job_dir": "evidence/harbor/click-context-default-provider-cf19179/oracle-1/2026-12-04__23-17-14",
+    "rc": 0,
+    "agent": "oracle",
+    "repeat": 1,
+    "seconds": 39.6
+   },
+   {
+    "reward": 0.0,
+    "job_dir": "evidence/harbor/click-context-default-provider-cf19179/nop-2/2026-12-04__23-17-54",
+    "rc": 0,
+    "agent": "nop",
+    "repeat": 2,
+    "seconds": 39.4
+   },
+   {
+    "reward": 1.0,
+    "job_dir": "evidence/harbor/click-context-default-provider-cf19179/oracle-2/2026-12-04__23-18-33",
+    "rc": 0,
+    "agent": "oracle",
+    "repeat": 2,
+    "seconds": 40.2
+   },
+   {
+    "reward": 0.0,
+    "job_dir": "evidence/harbor/click-context-default-provider-cf19179/nop-3/2026-12-04__23-19-13",
+    "rc": 0,
+    "agent": "nop",
+    "repeat": 3,
+    "seconds": 38.9
+   },
+   {
+    "reward": 1.0,
+    "job_dir": "evidence/harbor/click-context-default-provider-cf19179/oracle-3/2026-12-04__23-19-52",
+    "rc": 0,
+    "agent": "oracle",
+    "repeat": 3,
+    "seconds": 38.5
+   }
+  ],
+  "G0": true,
+  "G1": true,
+  "G2": true,
+  "G3": true,
+  "lint_all_rules": [],
+  "nop_rewards": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "oracle_rewards": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ }
+}

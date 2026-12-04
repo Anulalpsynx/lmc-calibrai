@@ -1,0 +1,47 @@
+{
+ "key": "8713ec4fb1ded594a9ae7749c1993dbcbeddccc94cd19376a4566a4cf438bb5c",
+ "stage": "filter_probe_ignore-empty-envvar",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 399,
+  "output_tokens": 155
+ },
+ "request": {
+  "stage": "filter_probe_ignore-empty-envvar",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Write a short Python script that uses ONLY click's existing public API\n(click 8.5.1; nothing the proposal adds) to print the CURRENT behaviour most relevant to this proposal, so we can see\nwhether click already does it. Use click.testing.CliRunner for commands and print the output. No network, no TTY.\n\nProposed feature: Ignore Empty Environment Variables Option and Context Setting\nBehaviour change: When ignore_empty_envvar is enabled, environment variables resolving to empty strings are ignored, causing resolution to fall back to default_map or default values.\nRules: ['Option.__init__ accepts ignore_empty_envvar: bool | None = None. Context.__init__ accepts ignore_empty_envvars: bool = False.', 'If Option.ignore_empty_envvar is None, it inherits Context.ignore_empty_envvars.', \"When the effective ignore_empty_envvar setting is True, Option.resolve_envvar_value ignores environment variable values that equal empty string ''.\", 'If an envvar is ignored due to being empty, click falls back to default_map or parameter default, and Context.get_parameter_source returns ParameterSource.DEFAULT_MAP or ParameterSource.DEFAULT instead of ENVIRONMENT.', 'If envvar is a list/tuple of environment variable names, empty values are skipped and subsequent environment variables in the list are checked.']"
+   }
+  ],
+  "schema": "Probe",
+  "schema_def": {
+   "properties": {
+    "code": {
+     "description": "a short Python script using ONLY click's existing API that prints the current behaviour most relevant to the proposal (e.g. help output, a resolved value, an error message)",
+     "title": "Code",
+     "type": "string"
+    },
+    "what_it_shows": {
+     "title": "What It Shows",
+     "type": "string"
+    }
+   },
+   "required": [
+    "code",
+    "what_it_shows"
+   ],
+   "title": "Probe",
+   "type": "object"
+  }
+ },
+ "response_text": "{\"code\":\"import os\\nfrom click.testing import CliRunner\\nimport click\\n\\nos.environ[\\\"MY_VAR\\\"] = \\\"\\\"\\n\\n@click.command()\\n@click.option(\\\"--val\\\", envvar=\\\"MY_VAR\\\", default=\\\"fallback\\\")\\ndef cli(val):\\n    print(f\\\"val: {val!r}\\\")\\n\\nrunner = CliRunner()\\nresult = runner.invoke(cli)\\nprint(result.output)\\n\",\"what_it_shows\":\"Shows that currently, an empty environment variable (MY_VAR=\\\"\\\") is treated as the resolved value rather than being ignored, causing click to use '' instead of falling back to the default 'fallback'.\"}",
+ "parsed": {
+  "code": "import os\nfrom click.testing import CliRunner\nimport click\n\nos.environ[\"MY_VAR\"] = \"\"\n\n@click.command()\n@click.option(\"--val\", envvar=\"MY_VAR\", default=\"fallback\")\ndef cli(val):\n    print(f\"val: {val!r}\")\n\nrunner = CliRunner()\nresult = runner.invoke(cli)\nprint(result.output)\n",
+  "what_it_shows": "Shows that currently, an empty environment variable (MY_VAR=\"\") is treated as the resolved value rather than being ignored, causing click to use '' instead of falling back to the default 'fallback'."
+ }
+}

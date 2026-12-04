@@ -1,0 +1,414 @@
+{
+ "slug": "get-envvar-name",
+ "candidate": {
+  "title": "Parameter Envvar Name Resolution",
+  "slug": "get-envvar-name",
+  "subsystem": "envvar_default_resolution",
+  "change_kind": "new_capability",
+  "user_story": "As a CLI developer using click, I want a public get_envvar_name function so that I can inspect the environment variable name(s) bound to a parameter under a given context.",
+  "behaviour_delta": "Provides a new public function get_envvar_name(param, ctx=None) that returns a list of environment variable names that Click inspects for a parameter value.",
+  "rules": [
+   "If param.envvar is set as a string, return [param.envvar].",
+   "If param.envvar is a sequence of strings, return list(param.envvar).",
+   "If param.envvar is None and ctx is provided and ctx.auto_envvar_prefix is not None and param.name is not None, return [f'{ctx.auto_envvar_prefix}_{param.name.upper()}'].",
+   "If no explicit or automatic environment variable name applies, return an empty list []."
+  ],
+  "interactions": [
+   "Interacts with Parameter.envvar, Context.auto_envvar_prefix, and Parameter.name."
+  ],
+  "api_surface": [
+   "def get_envvar_name(param: Parameter, ctx: Context | None = None) -> list[str]"
+  ],
+  "new_identifiers": [
+   "get_envvar_name"
+  ],
+  "touched_modules": [
+   "core.py",
+   "__init__.py"
+  ],
+  "why_realistic": "Developers building CLI documentation tools or diagnostic subcommands need a reliable API to inspect resolved environment variable names without reimplementing Click's internal prefix resolution.",
+  "difficulty": "easy"
+ },
+ "status": "packaged",
+ "events": [
+  {
+   "stage": "instruction",
+   "criteria": 6,
+   "examples": 4
+  },
+  {
+   "stage": "implement",
+   "ok": true,
+   "iterations": 2
+  },
+  {
+   "stage": "testgen",
+   "tests": 6
+  },
+  {
+   "stage": "classify",
+   "round": 0,
+   "f2p": 5,
+   "fail_on_patch": 1,
+   "regressions": 0,
+   "already_passing": 0
+  },
+  {
+   "stage": "arbitrate",
+   "round": 0,
+   "implementation": [],
+   "test": [
+    "test_envvar_param_name_none"
+   ]
+  },
+  {
+   "stage": "drop_unfair_failing_tests",
+   "round": 0,
+   "dropped": [
+    "test_envvar_param_name_none"
+   ]
+  },
+  {
+   "stage": "classify",
+   "round": 1,
+   "f2p": 5,
+   "fail_on_patch": 0,
+   "regressions": 0,
+   "already_passing": 0
+  },
+  {
+   "stage": "G5_extra_tests",
+   "uncovered_after": [
+    "AC6"
+   ]
+  },
+  {
+   "stage": "G5_alignment",
+   "unfair": 0,
+   "uncovered": [
+    "AC6"
+   ],
+   "unknown_names": []
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 0,
+   "mutants": 14,
+   "killed": 13,
+   "score": 0.929
+  },
+  {
+   "stage": "packaged",
+   "task_id": "click-get-envvar-name-cf19179",
+   "f2p": 5,
+   "mutation": 0.929
+  }
+ ],
+ "manual_fixes": 0,
+ "implement": {
+  "ok": true,
+  "iterations": 2,
+  "history": [
+   {
+    "iteration": 0,
+    "status": "edit_apply_failed",
+    "problems": [
+     "src/click/__init__.py: symbol 'from .core import Group as Group' not found (use 'name' or 'Class.method' of an existing definition)"
+    ]
+   },
+   {
+    "iteration": 1,
+    "status": "ok",
+    "feedback": ""
+   }
+  ]
+ },
+ "criteria_map_writer": {
+  "AC1": [
+   "test_envvar_string"
+  ],
+  "AC2": [
+   "test_envvar_sequence"
+  ],
+  "AC3": [
+   "test_envvar_auto_prefix"
+  ],
+  "AC4": [
+   "test_envvar_none"
+  ],
+  "AC5": [
+   "test_envvar_ctx_prefix_none"
+  ],
+  "AC6": [
+   "test_envvar_param_name_none"
+  ]
+ },
+ "G5": {
+  "unknown_api_names": [],
+  "unfair_dropped": [],
+  "criteria": [
+   "AC1",
+   "AC2",
+   "AC3",
+   "AC4",
+   "AC5",
+   "AC6"
+  ],
+  "uncovered_criteria": [
+   "AC6"
+  ],
+  "coverage": {
+   "AC1": [
+    "test_envvar_string"
+   ],
+   "AC2": [
+    "test_envvar_sequence"
+   ],
+   "AC3": [
+    "test_envvar_auto_prefix"
+   ],
+   "AC4": [
+    "test_envvar_none"
+   ],
+   "AC5": [
+    "test_envvar_ctx_prefix_none"
+   ],
+   "AC6": []
+  },
+  "rationale": "All tests provided directly map to and thoroughly test the acceptance criteria outlined in the specification without introducing unfair assertions or contradicting requirements. AC6 is not explicitly covered by the provided test suite, but all implemented tests are entirely fair and aligned with the spec.",
+  "passed": false
+ },
+ "G4": {
+  "rounds": [
+   {
+    "round": 0,
+    "mutants": 14,
+    "killed": 13,
+    "score": 0.929
+   }
+  ],
+  "mutants": [
+   {
+    "id": 0,
+    "file": "src/click/core.py",
+    "line": 214,
+    "operator": "change_constant",
+    "description": "constant 'Returns a list of environment variable names that Click inspects for the\\n    given parameter under the specified context.\\n\\n    :param param: The parameter to inspect.\\n    :param ctx: Optional context to check for an automatic environment variable prefix.\\n    ' -> ''",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 1,
+    "file": "src/click/core.py",
+    "line": 220,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_get_envvar_name.py::test_envvar_auto_prefix",
+     "tests/test_factory_get_envvar_name.py::test_envvar_ctx_prefix_none",
+     "tests/test_factory_get_envvar_name.py::test_envvar_none",
+     "tests/test_factory_get_envvar_name.py::test_envvar_sequence",
+     "tests/test_factory_get_envvar_name.py::test_envvar_string"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 2,
+    "file": "src/click/core.py",
+    "line": 220,
+    "operator": "swap_comparison",
+    "description": "IsNot -> Is",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_get_envvar_name.py::test_envvar_auto_prefix",
+     "tests/test_factory_get_envvar_name.py::test_envvar_ctx_prefix_none",
+     "tests/test_factory_get_envvar_name.py::test_envvar_none",
+     "tests/test_factory_get_envvar_name.py::test_envvar_sequence",
+     "tests/test_factory_get_envvar_name.py::test_envvar_string"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 3,
+    "file": "src/click/core.py",
+    "line": 221,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.6,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_get_envvar_name.py::test_envvar_sequence",
+     "tests/test_factory_get_envvar_name.py::test_envvar_string"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 4,
+    "file": "src/click/core.py",
+    "line": 222,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 0.8,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_get_envvar_name.py::test_envvar_string"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 5,
+    "file": "src/click/core.py",
+    "line": 223,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 0.8,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_get_envvar_name.py::test_envvar_sequence"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 6,
+    "file": "src/click/core.py",
+    "line": 225,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.4,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_get_envvar_name.py::test_envvar_auto_prefix",
+     "tests/test_factory_get_envvar_name.py::test_envvar_ctx_prefix_none",
+     "tests/test_factory_get_envvar_name.py::test_envvar_none"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 7,
+    "file": "src/click/core.py",
+    "line": 226,
+    "operator": "swap_boolean",
+    "description": "And -> Or",
+    "reward": 0.6,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_get_envvar_name.py::test_envvar_ctx_prefix_none",
+     "tests/test_factory_get_envvar_name.py::test_envvar_none"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 8,
+    "file": "src/click/core.py",
+    "line": 226,
+    "operator": "swap_comparison",
+    "description": "IsNot -> Is",
+    "reward": 0.6,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_get_envvar_name.py::test_envvar_auto_prefix",
+     "tests/test_factory_get_envvar_name.py::test_envvar_none"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 9,
+    "file": "src/click/core.py",
+    "line": 227,
+    "operator": "swap_comparison",
+    "description": "IsNot -> Is",
+    "reward": 0.6,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_get_envvar_name.py::test_envvar_auto_prefix",
+     "tests/test_factory_get_envvar_name.py::test_envvar_ctx_prefix_none"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 10,
+    "file": "src/click/core.py",
+    "line": 228,
+    "operator": "swap_comparison",
+    "description": "IsNot -> Is",
+    "reward": 0.8,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_get_envvar_name.py::test_envvar_auto_prefix"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 11,
+    "file": "src/click/core.py",
+    "line": 230,
+    "operator": "change_constant",
+    "description": "constant '_' -> ''",
+    "reward": 0.8,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_get_envvar_name.py::test_envvar_auto_prefix"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 12,
+    "file": "src/click/core.py",
+    "line": 230,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 0.8,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_get_envvar_name.py::test_envvar_auto_prefix"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 13,
+    "file": "src/click/core.py",
+    "line": 232,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 0.6,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_get_envvar_name.py::test_envvar_ctx_prefix_none",
+     "tests/test_factory_get_envvar_name.py::test_envvar_none"
+    ],
+    "p2p_failed": 0
+   }
+  ],
+  "threshold": 0.8,
+  "score": 0.929,
+  "passed": true
+ },
+ "task_id": "click-get-envvar-name-cf19179",
+ "task_dir": ".work/replay-tasks/click-get-envvar-name-cf19179",
+ "f2p": [
+  "tests/test_factory_get_envvar_name.py::test_envvar_auto_prefix",
+  "tests/test_factory_get_envvar_name.py::test_envvar_ctx_prefix_none",
+  "tests/test_factory_get_envvar_name.py::test_envvar_none",
+  "tests/test_factory_get_envvar_name.py::test_envvar_sequence",
+  "tests/test_factory_get_envvar_name.py::test_envvar_string"
+ ],
+ "feature_p2p": [],
+ "p2p_count": 2410,
+ "seconds": 134.6,
+ "model_calls": 0,
+ "models_by_stage": {
+  "filter_probe": "gemini-3.5-flash-lite",
+  "filter_exists": "gemini-3.5-flash-lite",
+  "instruct": "gemini-3.5-flash-lite",
+  "implement": "gemini-3.5-flash-lite",
+  "testgen": "gemini-3.5-flash-lite",
+  "arbitrate": "gemini-3.5-flash-lite",
+  "align": "gemini-3.5-flash-lite"
+ },
+ "gates": null
+}

@@ -1,0 +1,7 @@
+[
+ "tests/test_factory_pass_root_context_decorator.py::test_pass_root_context_arbitrary_nesting",
+ "tests/test_factory_pass_root_context_decorator.py::test_pass_root_context_injection",
+ "tests/test_factory_pass_root_context_decorator.py::test_pass_root_context_is_find_root",
+ "tests/test_factory_pass_root_context_decorator.py::test_pass_root_context_outside_context",
+ "tests/test_factory_pass_root_context_decorator.py::test_pass_root_context_with_options_and_arguments"
+]

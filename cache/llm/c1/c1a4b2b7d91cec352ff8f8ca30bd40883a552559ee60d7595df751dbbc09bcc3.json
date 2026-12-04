@@ -1,0 +1,54 @@
+{
+ "key": "c1a4b2b7d91cec352ff8f8ca30bd40883a552559ee60d7595df751dbbc09bcc3",
+ "stage": "filter_probe_help-page-footer-banner",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 473,
+  "output_tokens": 121
+ },
+ "request": {
+  "stage": "filter_probe_help-page-footer-banner",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Write a short Python script that uses ONLY click's existing public API\n(click 8.5.1; nothing the proposal adds) to print the CURRENT behaviour most relevant to this proposal, so we can see\nwhether click already does it. Use click.testing.CliRunner for commands and print the output. No network, no TTY.\nExercise the user-visible behaviour the proposal describes WITHOUT using any new parameter or name (for example: if it\nadds a flag to show something in help, print the help without the flag; if it adds a lookup rule, try the lookup).\nAlso give marker_if_already_supported: a substring the output would contain only if click already behaves that way.\n\nProposed feature: Help Page Footer Banner via Epilog Formatting Flag\nBehaviour change: When a new opt-in parameter or command attribute (e.g. frame_epilog=True) is set, Command.format_epilog wraps the epilog text inside a decorative box border.\nRules: ['Default behaviour (frame_epilog=False) leaves epilogs unbordered, preserving all existing help tests.', 'When frame_epilog=True, lines in the epilog are enclosed with ASCII border characters (e.g., top/bottom bars and side pipes).', 'Indentation and wrapping of the epilog text are preserved within the frame.', 'Empty epilogs produce no frame.']"
+   }
+  ],
+  "schema": "Probe",
+  "schema_def": {
+   "properties": {
+    "code": {
+     "description": "a short Python script using ONLY click's existing API that prints the current behaviour most relevant to the proposal (e.g. help output, a resolved value, an error message)",
+     "title": "Code",
+     "type": "string"
+    },
+    "what_it_shows": {
+     "title": "What It Shows",
+     "type": "string"
+    },
+    "marker_if_already_supported": {
+     "description": "a short exact substring the probe output WOULD contain if click already had the proposed behaviour, and would NOT contain otherwise (e.g. '[required]', 'hello ran'); empty if no such marker",
+     "title": "Marker If Already Supported",
+     "type": "string"
+    }
+   },
+   "required": [
+    "code",
+    "what_it_shows",
+    "marker_if_already_supported"
+   ],
+   "title": "Probe",
+   "type": "object"
+  }
+ },
+ "response_text": "{\"code\": \"import click\\nfrom click.testing import CliRunner\\n\\n@click.command(epilog=\\\"This is an epilog note.\\\")\\ndef cli():\\n    pass\\n\\nrunner = CliRunner()\\nresult = runner.invoke(cli, ['--help'])\\nprint(result.output)\\n\", \"what_it_shows\": \"Shows the standard help output with an unbordered epilog to demonstrate that click currently does not frame epilogs.\", \"marker_if_already_supported\": \"+------------------------+\"}",
+ "parsed": {
+  "code": "import click\nfrom click.testing import CliRunner\n\n@click.command(epilog=\"This is an epilog note.\")\ndef cli():\n    pass\n\nrunner = CliRunner()\nresult = runner.invoke(cli, ['--help'])\nprint(result.output)\n",
+  "what_it_shows": "Shows the standard help output with an unbordered epilog to demonstrate that click currently does not frame epilogs.",
+  "marker_if_already_supported": "+------------------------+"
+ }
+}

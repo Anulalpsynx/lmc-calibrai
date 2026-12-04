@@ -1,0 +1,47 @@
+{
+ "key": "aec51298d646ca7901708de1d1b29fbb1f7e3e323fa54cda85b9a167cab86fa9",
+ "stage": "filter_probe_validate-clirunner-env-keys",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 385,
+  "output_tokens": 234
+ },
+ "request": {
+  "stage": "filter_probe_validate-clirunner-env-keys",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Write a short Python script that uses ONLY click's existing public API\n(click 8.5.1; nothing the proposal adds) to print the CURRENT behaviour most relevant to this proposal, so we can see\nwhether click already does it. Use click.testing.CliRunner for commands and print the output. No network, no TTY.\n\nProposed feature: Validate Environment Variable Key Names in CliRunner\nBehaviour change: Passing invalid environment variable keys in the env dictionary to CliRunner.invoke or CliRunner.make_env now raises explicit TypeError or ValueError exceptions during environment construction instead of causing silent failures or OS-level process errors.\nRules: ['CliRunner.make_env(overrides) iterates through all keys in overrides.', 'If any key is not a str instance, raise TypeError(f\"Environment variable key must be a string, got {type(key).__name__}: {key!r}\").', 'If any key is an empty string, raise ValueError(\"Environment variable key cannot be an empty string.\").', 'If any key contains \\'=\\' or \\'\\\\0\\', raise ValueError(f\"Invalid environment variable key {key!r}: key must not contain \\'=\\' or null characters.\").', 'CliRunner.invoke passes its env mapping through make_env, enforcing these rules prior to command execution.']"
+   }
+  ],
+  "schema": "Probe",
+  "schema_def": {
+   "properties": {
+    "code": {
+     "description": "a short Python script using ONLY click's existing API that prints the current behaviour most relevant to the proposal (e.g. help output, a resolved value, an error message)",
+     "title": "Code",
+     "type": "string"
+    },
+    "what_it_shows": {
+     "title": "What It Shows",
+     "type": "string"
+    }
+   },
+   "required": [
+    "code",
+    "what_it_shows"
+   ],
+   "title": "Probe",
+   "type": "object"
+  }
+ },
+ "response_text": "{\"code\": \"import click\\nfrom click.testing import CliRunner\\n\\n@click.command()\\ndef cli():\\n    pass\\n\\nrunner = CliRunner()\\n\\nfor invalid_env in [{123: \\\"value\\\"}, {\\\"\\\": \\\"value\\\"}, {\\\"KEY=\\\": \\\"value\\\"}, {\\\"KEY\\\\0\\\": \\\"value\\\"}]:\\n    try:\\n        result = runner.invoke(cli, env=invalid_env)\\n        print(f\\\"Env {invalid_env}: Exit code {result.exit_code}, Exception: {type(result.exception).__name__}: {result.exception}\\\")\\n    except Exception as e:\\n        print(f\\\"Env {invalid_env}: Raised {type(e).__name__}: {e}\\\")\\n\", \"what_it_shows\": \"Shows how click currently handles invalid environment variable keys (non-string, empty, containing '=' or '\\\\0') passed to CliRunner.invoke, demonstrating whether it raises explicit TypeError/ValueError or fails silently/at OS level.\"}",
+ "parsed": {
+  "code": "import click\nfrom click.testing import CliRunner\n\n@click.command()\ndef cli():\n    pass\n\nrunner = CliRunner()\n\nfor invalid_env in [{123: \"value\"}, {\"\": \"value\"}, {\"KEY=\": \"value\"}, {\"KEY\\0\": \"value\"}]:\n    try:\n        result = runner.invoke(cli, env=invalid_env)\n        print(f\"Env {invalid_env}: Exit code {result.exit_code}, Exception: {type(result.exception).__name__}: {result.exception}\")\n    except Exception as e:\n        print(f\"Env {invalid_env}: Raised {type(e).__name__}: {e}\")\n",
+  "what_it_shows": "Shows how click currently handles invalid environment variable keys (non-string, empty, containing '=' or '\\0') passed to CliRunner.invoke, demonstrating whether it raises explicit TypeError/ValueError or fails silently/at OS level."
+ }
+}

@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "evidence/harbor/click-help-page-footer-banner-cf19179/oracle-3",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "tasks-seed11/click-help-page-footer-banner-cf19179"
+        }
+    ]
+}

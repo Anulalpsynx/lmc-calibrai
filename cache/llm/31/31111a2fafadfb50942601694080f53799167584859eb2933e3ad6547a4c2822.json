@@ -1,0 +1,54 @@
+{
+ "key": "31111a2fafadfb50942601694080f53799167584859eb2933e3ad6547a4c2822",
+ "stage": "filter_probe_ip-address-param-type",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 582,
+  "output_tokens": 164
+ },
+ "request": {
+  "stage": "filter_probe_ip-address-param-type",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Write a short Python script that uses ONLY click's existing public API\n(click 8.5.1; nothing the proposal adds) to print the CURRENT behaviour most relevant to this proposal, so we can see\nwhether click already does it. Use click.testing.CliRunner for commands and print the output. No network, no TTY.\nExercise the user-visible behaviour the proposal describes WITHOUT using any new parameter or name (for example: if it\nadds a flag to show something in help, print the help without the flag; if it adds a lookup rule, try the lookup).\nAlso give marker_if_already_supported: a substring the output would contain only if click already behaves that way.\n\nProposed feature: IPAddress Parameter Type for IPv4/IPv6 Validation\nBehaviour change: Adds the IPAddress parameter type class and IPADDRESS singleton constant to parse and validate IP address CLI values.\nRules: [\"IPAddress inherits from ParamType and has name = 'ip_address'.\", '__init__(v4=True, v6=True) allows restricting accepted IP versions. If both v4 and v6 are False, raises ValueError.', 'convert parses string values using standard library ipaddress.ip_address. Returns IPv4Address or IPv6Address instance.', 'If a string is an invalid IP address, conversion fails with BadParameter(\\'\"{value}\" is not a valid IP address.\\').', 'If v4 is False and an IPv4 address is provided, conversion fails with BadParameter(\\'\"{value}\" is an IPv4 address, but IPv4 is not allowed.\\').', 'If v6 is False and an IPv6 address is provided, conversion fails with BadParameter(\\'\"{value}\" is an IPv6 address, but IPv6 is not allowed.\\').', 'IPADDRESS is pre-instantiated with default options (v4=True, v6=True) and available at top-level click.']"
+   }
+  ],
+  "schema": "Probe",
+  "schema_def": {
+   "properties": {
+    "code": {
+     "description": "a short Python script using ONLY click's existing API that prints the current behaviour most relevant to the proposal (e.g. help output, a resolved value, an error message)",
+     "title": "Code",
+     "type": "string"
+    },
+    "what_it_shows": {
+     "title": "What It Shows",
+     "type": "string"
+    },
+    "marker_if_already_supported": {
+     "description": "a short exact substring the probe output WOULD contain if click already had the proposed behaviour, and would NOT contain otherwise (e.g. '[required]', 'hello ran'); empty if no such marker",
+     "title": "Marker If Already Supported",
+     "type": "string"
+    }
+   },
+   "required": [
+    "code",
+    "what_it_shows",
+    "marker_if_already_supported"
+   ],
+   "title": "Probe",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"code\": \"import click\\nfrom click.testing import CliRunner\\n\\n@click.command()\\n@click.option('--ip', type=str)\\ndef main(ip):\\n    click.echo(f\\\"ip: {ip}\\\")\\n\\nrunner = CliRunner()\\nresult = runner.invoke(main, ['--ip', '192.168.1.1'])\\nprint(result.output)\\nprint(hasattr(click, 'IPADDRESS'))\\n\",\n  \"what_it_shows\": \"Shows that click currently treats IP addresses as plain strings and does not provide an IPADDRESS type or validation.\",\n  \"marker_if_already_supported\": \"IPADDRESS\"\n}",
+ "parsed": {
+  "code": "import click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option('--ip', type=str)\ndef main(ip):\n    click.echo(f\"ip: {ip}\")\n\nrunner = CliRunner()\nresult = runner.invoke(main, ['--ip', '192.168.1.1'])\nprint(result.output)\nprint(hasattr(click, 'IPADDRESS'))\n",
+  "what_it_shows": "Shows that click currently treats IP addresses as plain strings and does not provide an IPADDRESS type or validation.",
+  "marker_if_already_supported": "IPADDRESS"
+ }
+}

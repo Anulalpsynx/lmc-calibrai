@@ -1,0 +1,77 @@
+{
+ "key": "19e88fae837b7129a402a5c2a81940a51f157d539fe10b7788086e3ac4c58aac",
+ "stage": "align_option-envvar-split-delimiter_0",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 2075,
+  "output_tokens": 193
+ },
+ "request": {
+  "stage": "align_option-envvar-split-delimiter_0",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "You review hidden tests for a coding task. The agent sees only the specification; the tests decide pass/fail.\n\nSPECIFICATION:\n# Custom Environment Variable Delimiter for Multi-Value Options\n\n## Context\n\nCommand-line tools frequently receive multi-value configurations via environment variables using custom delimiters such as commas or colons (e.g. PATH-like strings or CSV values). By default, Click splits environment variable strings for multi-value options using whitespace. Adding an envvar_split parameter to Option allows command-line developers to cleanly parse delimited environment variable values without creating custom ParamType subclasses.\n\n## Required behaviour\n\n1. Option accepts an envvar_split parameter during initialization with default None.\n2. When an option with multiple=True or nargs != 1 parses its value from ParameterSource.ENVIRONMENT, specifying envvar_split as a non-empty string splits the environment variable string using value.split(envvar_split).\n3. If envvar_split is a string that is not entirely whitespace, each string item in the split result has leading and trailing whitespace stripped.\n4. If envvar_split is a string composed entirely of whitespace, split items do not have additional leading or trailing whitespace stripped.\n5. If envvar_split is None, environment variable splitting preserves the existing default behavior using ParamType.split_envvar_value.\n6. Command-line option values explicitly supplied via command line arguments override environment variable parsing and are unaffected by envvar_split.\n\n## Public API\n\n- `click.Option(..., envvar_split: str | None = None)`\n  Sets a custom delimiter string for splitting environment variable values when parsing multi-value options.\n- `click.option(*param_decls: str, envvar_split: str | None = None, **attrs: t.Any)`\n  Decorator to declare an Option on a Command, passing envvar_split to the Option constructor.\n\n## Errors\n\n- If envvar_split is an empty string (''), Option.__init__ raises ValueError('envvar_split cannot be an empty string.').\n- If envvar_split is neither a string nor None, Option.__init__ raises TypeError('envvar_split must be a string or None.').\n\n## Examples\n\n### Splitting multiple option values from environment variable using comma\n\n```python\nimport click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option(\"--tags\", multiple=True, envvar_split=\",\")\ndef cli(tags):\n    click.echo(f\"Tags: {list(tags)}\")\n\nrunner = CliRunner()\nresult = runner.invoke(cli, env={\"TAGS\": \"python, cli , click\"})\nprint(result.output)\n```\n\nExpected:\n\n```\nTags: ['python', 'cli', 'click']\n```\n\n### Splitting tuple option values using colon delimiter\n\n```python\nimport click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option(\"--point\", type=(int, int), envvar_split=\":\")\ndef cli(point):\n    click.echo(f\"Point: {point}\")\n\nrunner = CliRunner()\nresult = runner.invoke(cli, env={\"POINT\": \"10 : 20\"})\nprint(result.output)\n```\n\nExpected:\n\n```\nPoint: (10, 20)\n```\n\n### Passing an empty string for envvar_split\n\n```python\nimport click\n\ntry:\n    click.Option([\"--tags\"], envvar_split=\"\")\nexcept ValueError as e:\n    print(e)\n```\n\nExpected:\n\n```\nenvvar_split cannot be an empty string.\n```\n\n## Acceptance criteria\n\n- AC1: Option with multiple=True and envvar_split=',' splits an environment variable value by comma when invoked via CliRunner with an env dictionary.\n- AC2: When envvar_split is a non-whitespace string, leading and trailing whitespace on split items is stripped.\n- AC3: When envvar_split is a whitespace string (e.g. ' '), items are split by that delimiter without applying extra whitespace stripping.\n- AC4: When envvar_split is None, default whitespace splitting via ParamType.split_envvar_value is preserved.\n- AC5: Option with nargs > 1 or tuple type (nargs != 1) correctly uses envvar_split to split environment variable strings into item tuples.\n- AC6: Option.__init__ raises ValueError with message 'envvar_split cannot be an empty string.' when envvar_split=''.\n- AC7: Option.__init__ raises TypeError with message 'envvar_split must be a string or None.' when envvar_split is passed a non-string non-None object.\n\n## Backward compatibility\n\nDefault behavior is completely unchanged as envvar_split defaults to None, which preserves existing ParamType.split_envvar_value functionality for environment variables.\nAll of click's existing tests must keep passing, and behaviour that this document does not mention must not change.\n\n## Constraints\n\n- The repository is click at commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, checked out in `/app`.\n- Make all changes inside `src/click/`. Changes anywhere else (including tests) are discarded before grading.\n- Do not add third-party dependencies.\n- Anything the Public API section names as `click.<name>` must be importable from the top-level `click` package.\n\n## Out of scope\n\n- Splitting positional Argument environment variable values.\n- Splitting option values passed directly as command-line flag arguments.\n- Quoting or escaped delimiter parsing within environment variable strings.\n\n\nTESTS:\n```python\nfrom click.testing import CliRunner\nimport click\nimport pytest\n\n\n\n\n\n\n\n\n\n\n\n\ndef test_ac6_empty_string_error():\n    from click import Option\n    with pytest.raises(ValueError, match=\"envvar_split cannot be an empty string.\"):\n        Option([\"--tags\"], envvar_split=\"\")\n\n\ndef test_ac7_invalid_type_error():\n    from click import Option\n    with pytest.raises(TypeError, match=\"envvar_split must be a string or None.\"):\n        Option([\"--tags\"], envvar_split=123)\n\n\ndef test_command_line_override(runner):\n    @click.command()\n    @click.option(\"--tags\", multiple=True, envvar_split=\",\")\n    def cli(tags):\n        click.echo(f\"Tags: {list(tags)}\")\n\n    result = runner.invoke(cli, [\"--tags\", \"cli,override\"], env={\"TAGS\": \"python,click\"})\n    assert result.exit_code == 0\n    assert result.output == \"Tags: ['cli,override']\\n\"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ndef test_envvar_split_empty_string():\n    \"\"\"AC6: Option.__init__ raises ValueError when envvar_split=''.\"\"\"\n    with pytest.raises(ValueError) as excinfo:\n        click.Option([\"--tags\"], envvar_split=\"\")\n    assert str(excinfo.value) == \"envvar_split cannot be an empty string.\"\n\n\ndef test_envvar_split_invalid_type():\n    \"\"\"AC7: Option.__init__ raises TypeError when envvar_split is not a string or None.\"\"\"\n    with pytest.raises(TypeError) as excinfo:\n        click.Option([\"--tags\"], envvar_split=123)\n    assert str(excinfo.value) == \"envvar_split must be a string or None.\"\n\n\ndef test_envvar_split_cli_override(runner):\n    \"\"\"Required behaviour 6: Command-line arguments override environment variables and are unaffected by envvar_split.\"\"\"\n    @click.command()\n    @click.option(\"--tags\", multiple=True, envvar_split=\",\")\n    def cli(tags):\n        click.echo(f\"Tags: {list(tags)}\")\n\n    # Env var is set, but CLI args should take precedence and not be split by comma\n    result = runner.invoke(cli, args=[\"--tags\", \"a,b\", \"--tags\", \"c\"], env={\"TAGS\": \"env1,env2\"})\n    assert result.exit_code == 0\n    assert result.output == \"Tags: ['a,b', 'c']\\n\"\n\n```\n\n1. criteria_coverage: for every acceptance criterion id (AC1, AC2, ...) list the test functions that check it.\n2. unfair_tests: list test functions that would fail a reasonable implementation which follows the specification\n   exactly, because they check behaviour, wording or formatting the specification does not state (or contradicts).\n   Tests of click's pre-existing behaviour are fair. Be strict but do not flag tests that follow the spec."
+   }
+  ],
+  "schema": "Alignment",
+  "schema_def": {
+   "properties": {
+    "criteria_coverage": {
+     "additionalProperties": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "description": "AC id -> test functions that check it (empty list if none)",
+     "title": "Criteria Coverage",
+     "type": "object"
+    },
+    "unfair_tests": {
+     "description": "test functions that check behaviour the instruction does not specify",
+     "items": {
+      "type": "string"
+     },
+     "title": "Unfair Tests",
+     "type": "array"
+    },
+    "rationale": {
+     "title": "Rationale",
+     "type": "string"
+    }
+   },
+   "required": [
+    "criteria_coverage",
+    "unfair_tests",
+    "rationale"
+   ],
+   "title": "Alignment",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"criteria_coverage\": {\n    \"AC1\": [],\n    \"AC2\": [],\n    \"AC3\": [],\n    \"AC4\": [],\n    \"AC5\": [],\n    \"AC6\": [\n      \"test_ac6_empty_string_error\",\n      \"test_envvar_split_empty_string\"\n    ],\n    \"AC7\": [\n      \"test_ac7_invalid_type_error\",\n      \"test_envvar_split_invalid_type\"\n    ]\n  },\n  \"unfair_tests\": [],\n  \"rationale\": \"All provided test functions correctly check their respective acceptance criteria without making any unexpected or contradictory demands. Some acceptance criteria (AC1 to AC5) do not have explicit test functions in the provided snippet, but the existing tests are entirely fair and adhere strictly to the specification.\"\n}",
+ "parsed": {
+  "criteria_coverage": {
+   "AC1": [],
+   "AC2": [],
+   "AC3": [],
+   "AC4": [],
+   "AC5": [],
+   "AC6": [
+    "test_ac6_empty_string_error",
+    "test_envvar_split_empty_string"
+   ],
+   "AC7": [
+    "test_ac7_invalid_type_error",
+    "test_envvar_split_invalid_type"
+   ]
+  },
+  "unfair_tests": [],
+  "rationale": "All provided test functions correctly check their respective acceptance criteria without making any unexpected or contradictory demands. Some acceptance criteria (AC1 to AC5) do not have explicit test functions in the provided snippet, but the existing tests are entirely fair and adhere strictly to the specification."
+ }
+}

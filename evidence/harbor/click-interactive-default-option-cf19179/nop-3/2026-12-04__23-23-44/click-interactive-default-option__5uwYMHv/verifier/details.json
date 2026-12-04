@@ -1,0 +1,23 @@
+{
+  "reward": 0.0,
+  "f2p_total": 13,
+  "f2p_passed": 0,
+  "f2p_not_passed": [
+    "tests/test_factory_interactive_default_option.py::test_ac1_interactive_prompt_omitted",
+    "tests/test_factory_interactive_default_option.py::test_ac3_interactive_skipped_env_var",
+    "tests/test_factory_interactive_default_option.py::test_ac4_interactive_skipped_default_map",
+    "tests/test_factory_interactive_default_option.py::test_ac5_interactive_skipped_when_default_present",
+    "tests/test_factory_interactive_default_option.py::test_ac5_interactive_triggered_when_default_unset",
+    "tests/test_factory_interactive_default_option.py::test_ac6_custom_prompt_message",
+    "tests/test_factory_interactive_default_option.py::test_interactive_option_custom_prompt_message",
+    "tests/test_factory_interactive_default_option.py::test_interactive_option_default_map",
+    "tests/test_factory_interactive_default_option.py::test_interactive_option_env_variable",
+    "tests/test_factory_interactive_default_option.py::test_interactive_option_prompting",
+    "tests/test_factory_interactive_default_option.py::test_interactive_option_skipped_when_provided",
+    "tests/test_factory_interactive_default_option.py::test_interactive_option_with_default",
+    "tests/test_factory_interactive_default_option.py::test_interactive_unnamed_option_fallback"
+  ],
+  "p2p_total": 2410,
+  "p2p_not_passed_count": 0,
+  "p2p_not_passed": []
+}

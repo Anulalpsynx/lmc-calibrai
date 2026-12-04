@@ -1,0 +1,85 @@
+{
+ "key": "c75c438e5ea12586b2d01a93873a25903b07a82371eb8e0a9c67030d055047d4",
+ "stage": "align_choice-prefix-matching_0",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 2135,
+  "output_tokens": 236
+ },
+ "request": {
+  "stage": "align_choice-prefix-matching_0",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "You review hidden tests for a coding task. The agent sees only the specification; the tests decide pass/fail.\n\nSPECIFICATION:\n# Choice Prefix Matching\n\n## Context\n\nCLI developers often provide large sets of choices for options and arguments, which can be tedious for users to type fully. By enabling prefix matching, command-line interfaces become more user-friendly by letting users type an unambiguous prefix instead of the full choice string.\n\n## Required behaviour\n\n1. Choice accepts an optional boolean parameter match_prefix defaulting to False.\n2. When match_prefix is False, input values must match a choice exactly.\n3. When match_prefix is True and an input value does not match any choice exactly, Choice.convert evaluates normalized choice candidates starting with the normalized input value.\n4. When exactly one choice matches the prefix, Choice.convert returns that matched original choice.\n5. When multiple choices match the prefix, Choice.convert raises click.BadParameter indicating the value is ambiguous.\n6. When no choices match the prefix, Choice.convert raises the standard invalid choice click.BadParameter.\n7. Prefix matching respects the case_sensitive parameter configuration.\n\n## Public API\n\n- `click.Choice(choices: cabc.Iterable[_ValueT_co], case_sensitive: bool = True, match_prefix: bool = False)`\n  Initialize a Choice parameter type with an optional match_prefix flag to allow prefix matching on convert.\n\n## Errors\n\n- When match_prefix=True and multiple choices match the given prefix, raise click.BadParameter with message 'Error: Invalid value for \"<param>\": {value!r} is ambiguous ({matches}).'\n- When no choices match the input value or prefix, raise click.BadParameter using the existing invalid choice formatting.\n\n## Examples\n\n### Exact match when prefix matching is disabled\n\n```python\nimport click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option('--color', type=click.Choice(['red', 'green', 'blue']))\ndef cli(color):\n    click.echo(color)\n\nresult = CliRunner().invoke(cli, ['--color', 'gr'])\nprint(result.exit_code)\nprint(result.output.strip())\n```\n\nExpected:\n\n```\n2\nError: Invalid value for '--option': 'gr' is not one of 'red', 'green', 'blue'.\n```\n\n### Unambiguous prefix match when enabled\n\n```python\nimport click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option('--color', type=click.Choice(['red', 'green', 'blue'], match_prefix=True))\ndef cli(color):\n    click.echo(color)\n\nresult = CliRunner().invoke(cli, ['--color', 'gr'])\nprint(result.exit_code)\nprint(result.output.strip())\n```\n\nExpected:\n\n```\n0\ngreen\n```\n\n### Ambiguous prefix match raises error\n\n```python\nimport click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option('--color', type=click.Choice(['red', 'green', 'grape', 'blue'], match_prefix=True))\ndef cli(color):\n    click.echo(color)\n\nresult = CliRunner().invoke(cli, ['--color', 'gr'])\nprint(result.exit_code)\nprint(result.output.strip())\n```\n\nExpected:\n\n```\n2\nError: Invalid value for '--color': 'gr' is ambiguous (green, grape).\n```\n\n## Acceptance criteria\n\n- AC1: Instantiating Choice with match_prefix=True stores the attribute correctly and info dict includes it if applicable.\n- AC2: When match_prefix=False, calling Choice.convert with a prefix instead of an exact choice raises click.BadParameter.\n- AC3: When match_prefix=True, calling Choice.convert with a unique prefix returns the corresponding full choice value.\n- AC4: When match_prefix=True, calling Choice.convert with an exact match returns that choice directly without ambiguity checks.\n- AC5: When match_prefix=True, calling Choice.convert with a prefix matching multiple choices raises click.BadParameter specifying the ambiguous candidates.\n- AC6: When match_prefix=True, calling Choice.convert with a string matching no choices raises standard invalid choice click.BadParameter.\n- AC7: Prefix matching respects case_sensitive=False by matching lowercased or casefolded inputs correctly.\n\n## Backward compatibility\n\nFully backward compatible. match_prefix defaults to False, maintaining existing exact matching behavior for all current Choice parameters.\nAll of click's existing tests must keep passing, and behaviour that this document does not mention must not change.\n\n## Constraints\n\n- The repository is click at commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, checked out in `/app`.\n- Make all changes inside `src/click/`. Changes anywhere else (including tests) are discarded before grading.\n- Do not add third-party dependencies.\n- Anything the Public API section names as `click.<name>` must be importable from the top-level `click` package.\n\n## Out of scope\n\n- Automatic shell completion changes beyond existing shell completion behavior.\n- Custom prefix matching algorithms or wildcard support.\n\n\nTESTS:\n```python\nimport click\nimport pytest\n\n\ndef test_choice_match_prefix_param_and_info():\n    from click import Choice\n    choice = Choice([\"apple\", \"banana\"], match_prefix=True)\n    assert choice.match_prefix is True\n    info = choice.to_info_dict()\n    assert info[\"match_prefix\"] is True\n\n\ndef test_choice_prefix_disabled_exact_only(runner):\n    @click.command()\n    @click.option(\"--fruit\", type=click.Choice([\"apple\", \"apricot\"], match_prefix=False))\n    def cli(fruit):\n        click.echo(fruit)\n\n    result = runner.invoke(cli, [\"--fruit\", \"ap\"])\n    assert result.exit_code == 2\n    assert \"is not one of\" in result.output\n\n\ndef test_choice_unique_prefix_match(runner):\n    @click.command()\n    @click.option(\"--fruit\", type=click.Choice([\"apple\", \"banana\"], match_prefix=True))\n    def cli(fruit):\n        click.echo(fruit)\n\n    result = runner.invoke(cli, [\"--fruit\", \"app\"])\n    assert result.exit_code == 0\n    assert result.output.strip() == \"apple\"\n\n\ndef test_choice_exact_match_with_prefix_enabled(runner):\n    @click.command()\n    @click.option(\"--fruit\", type=click.Choice([\"apple\", \"apricot\"], match_prefix=True))\n    def cli(fruit):\n        click.echo(fruit)\n\n    result = runner.invoke(cli, [\"--fruit\", \"apple\"])\n    assert result.exit_code == 0\n    assert result.output.strip() == \"apple\"\n\n\ndef test_choice_ambiguous_prefix_match(runner):\n    @click.command()\n    @click.option(\"--fruit\", type=click.Choice([\"apple\", \"apricot\", \"banana\"], match_prefix=True))\n    def cli(fruit):\n        click.echo(fruit)\n\n    result = runner.invoke(cli, [\"--fruit\", \"ap\"])\n    assert result.exit_code == 2\n    assert \"Error: Invalid value for '--fruit': 'ap' is ambiguous (apple, apricot).\" in result.output\n\n\ndef test_choice_no_match_prefix(runner):\n    @click.command()\n    @click.option(\"--fruit\", type=click.Choice([\"apple\", \"banana\"], match_prefix=True))\n    def cli(fruit):\n        click.echo(fruit)\n\n    result = runner.invoke(cli, [\"--fruit\", \"orange\"])\n    assert result.exit_code == 2\n    assert \"is not one of\" in result.output\n\n\ndef test_choice_prefix_case_insensitive(runner):\n    @click.command()\n    @click.option(\"--fruit\", type=click.Choice([\"Apple\", \"Banana\"], case_sensitive=False, match_prefix=True))\n    def cli(fruit):\n        click.echo(fruit)\n\n    result = runner.invoke(cli, [\"--fruit\", \"app\"])\n    assert result.exit_code == 0\n    assert result.output.strip() == \"Apple\"\n\n```\n\n1. criteria_coverage: for every acceptance criterion id (AC1, AC2, ...) list the test functions that check it.\n2. unfair_tests: list test functions that would fail a reasonable implementation which follows the specification\n   exactly, because they check behaviour, wording or formatting the specification does not state (or contradicts).\n   Tests of click's pre-existing behaviour are fair. Be strict but do not flag tests that follow the spec."
+   }
+  ],
+  "schema": "Alignment",
+  "schema_def": {
+   "properties": {
+    "criteria_coverage": {
+     "additionalProperties": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "description": "AC id -> test functions that check it (empty list if none)",
+     "title": "Criteria Coverage",
+     "type": "object"
+    },
+    "unfair_tests": {
+     "description": "test functions that check behaviour the instruction does not specify",
+     "items": {
+      "type": "string"
+     },
+     "title": "Unfair Tests",
+     "type": "array"
+    },
+    "rationale": {
+     "title": "Rationale",
+     "type": "string"
+    }
+   },
+   "required": [
+    "criteria_coverage",
+    "unfair_tests",
+    "rationale"
+   ],
+   "title": "Alignment",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"criteria_coverage\": {\n    \"AC1\": [\n      \"test_choice_match_prefix_param_and_info\"\n    ],\n    \"AC2\": [\n      \"test_choice_prefix_disabled_exact_only\"\n    ],\n    \"AC3\": [\n      \"test_choice_unique_prefix_match\"\n    ],\n    \"AC4\": [\n      \"test_choice_exact_match_with_prefix_enabled\"\n    ],\n    \"AC5\": [\n      \"test_choice_ambiguous_prefix_match\"\n    ],\n    \"AC6\": [\n      \"test_choice_no_match_prefix\"\n    ],\n    \"AC7\": [\n      \"test_choice_prefix_case_insensitive\"\n    ]\n  },\n  \"unfair_tests\": [],\n  \"rationale\": \"All provided tests directly correspond to the acceptance criteria and public specification requirements. There are no assertions on behavior, error messages, or formats that contradict the specification or add unspecified constraints.\"\n}",
+ "parsed": {
+  "criteria_coverage": {
+   "AC1": [
+    "test_choice_match_prefix_param_and_info"
+   ],
+   "AC2": [
+    "test_choice_prefix_disabled_exact_only"
+   ],
+   "AC3": [
+    "test_choice_unique_prefix_match"
+   ],
+   "AC4": [
+    "test_choice_exact_match_with_prefix_enabled"
+   ],
+   "AC5": [
+    "test_choice_ambiguous_prefix_match"
+   ],
+   "AC6": [
+    "test_choice_no_match_prefix"
+   ],
+   "AC7": [
+    "test_choice_prefix_case_insensitive"
+   ]
+  },
+  "unfair_tests": [],
+  "rationale": "All provided tests directly correspond to the acceptance criteria and public specification requirements. There are no assertions on behavior, error messages, or formats that contradict the specification or add unspecified constraints."
+ }
+}

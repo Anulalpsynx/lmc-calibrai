@@ -1,0 +1,100 @@
+{
+ "slug": "ip-address-param-type",
+ "candidate": {
+  "title": "IPAddress Parameter Type for IPv4/IPv6 Validation",
+  "slug": "ip-address-param-type",
+  "subsystem": "parameter_types",
+  "change_kind": "new_capability",
+  "user_story": "As a CLI developer using click, I want a built-in IPAddress parameter type so that IP address parameters are automatically validated and converted to ipaddress.IPv4Address or ipaddress.IPv6Address objects.",
+  "behaviour_delta": "Adds the IPAddress parameter type class and IPADDRESS singleton constant to parse and validate IP address CLI values.",
+  "rules": [
+   "IPAddress inherits from ParamType and has name = 'ip_address'.",
+   "__init__(v4=True, v6=True) allows restricting accepted IP versions. If both v4 and v6 are False, raises ValueError.",
+   "convert parses string values using standard library ipaddress.ip_address. Returns IPv4Address or IPv6Address instance.",
+   "If a string is an invalid IP address, conversion fails with BadParameter('\"{value}\" is not a valid IP address.').",
+   "If v4 is False and an IPv4 address is provided, conversion fails with BadParameter('\"{value}\" is an IPv4 address, but IPv4 is not allowed.').",
+   "If v6 is False and an IPv6 address is provided, conversion fails with BadParameter('\"{value}\" is an IPv6 address, but IPv6 is not allowed.').",
+   "IPADDRESS is pre-instantiated with default options (v4=True, v6=True) and available at top-level click."
+  ],
+  "interactions": [
+   "Works with click.option, click.argument, nargs, multiple=True, and default value conversion.",
+   "Integrates with standard error formatting and BadParameter reporting."
+  ],
+  "api_surface": [
+   "class IPAddress(ParamType): def __init__(self, v4: bool = True, v6: bool = True) -> None",
+   "IPAddress.v4: bool",
+   "IPAddress.v6: bool",
+   "IPADDRESS: IPAddress"
+  ],
+  "new_identifiers": [
+   "IPAddress",
+   "IPADDRESS"
+  ],
+  "touched_modules": [
+   "types.py",
+   "__init__.py"
+  ],
+  "why_realistic": "CLI tools dealing with networking, server configuration, or system management frequently require validating user-supplied IP addresses.",
+  "difficulty": "medium"
+ },
+ "status": "discarded",
+ "events": [
+  {
+   "stage": "instruction",
+   "criteria": 7,
+   "examples": 2
+  },
+  {
+   "stage": "implement",
+   "ok": false,
+   "iterations": 5
+  },
+  {
+   "stage": "discarded",
+   "reason": "reference implementation did not pass click's existing suite within the iteration limit"
+  }
+ ],
+ "manual_fixes": 0,
+ "implement": {
+  "ok": false,
+  "iterations": 5,
+  "history": [
+   {
+    "iteration": 0,
+    "status": "edit_apply_failed",
+    "problems": [
+     "src/click/types.py: search text not found verbatim (prefer symbol edits):\n_`UUID: t.Final[UUIDParameterType] = UUIDParameterType()`"
+    ]
+   },
+   {
+    "iteration": 1,
+    "status": "check_failed",
+    "feedback": "1 existing click tests now fail (backward compatibility broken). First failures:\nF                                                                        [100%]\n=================================== FAILURES ===================================\n______________________________ test_light_imports ______________________________\ntests/test_imports.py:80: in test_light_imports\n    assert module in ALLOWED_IMPORTS\nE   AssertionError: assert 'ipaddress' in {'__future__', 'abc', 'codecs', 'collections', 'collections.abc', 'configparser', ...}\n1 failed\n"
+   },
+   {
+    "iteration": 2,
+    "status": "edit_apply_failed",
+    "problems": [
+     "src/click/types.py: search text not found verbatim (prefer symbol edits):\n_-IPADDRESS: IPAddress = IPAddress()"
+    ]
+   },
+   {
+    "iteration": 3,
+    "status": "edit_apply_failed",
+    "problems": [
+     "src/click/types.py: symbol 'UUID' not found (use 'name' or 'Class.method' of an existing definition)",
+     "src/click/__init__.py: search text not found verbatim (prefer symbol edits):\nfrom .types import UNPROCESSED as UNPROCESSED\nfrom .types import UUID as UUID"
+    ]
+   },
+   {
+    "iteration": 4,
+    "status": "check_failed",
+    "feedback": "1 existing click tests now fail (backward compatibility broken). First failures:\nF                                                                        [100%]\n=================================== FAILURES ===================================\n______________________________ test_light_imports ______________________________\ntests/test_imports.py:80: in test_light_imports\n    assert module in ALLOWED_IMPORTS\nE   AssertionError: assert 'ipaddress' in {'__future__', 'abc', 'codecs', 'collections', 'collections.abc', 'configparser', ...}\n1 failed\n"
+   }
+  ],
+  "last_feedback": "1 existing click tests now fail (backward compatibility broken). First failures:\nF                                                                        [100%]\n=================================== FAILURES ===================================\n______________________________ test_light_imports ______________________________\ntests/test_imports.py:80: in test_light_imports\n    assert module in ALLOWED_IMPORTS\nE   AssertionError: assert 'ipaddress' in {'__future__', 'abc', 'codecs', 'collections', 'collections.abc', 'configparser', ...}\n1 failed\n"
+ },
+ "discard_reason": "reference implementation did not pass click's existing suite within the iteration limit",
+ "seconds": 13.6,
+ "model_calls": 0
+}

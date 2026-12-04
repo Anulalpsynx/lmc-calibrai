@@ -1,0 +1,7 @@
+[
+ "tests/test_factory_get_envvar_name.py::test_envvar_auto_prefix",
+ "tests/test_factory_get_envvar_name.py::test_envvar_ctx_prefix_none",
+ "tests/test_factory_get_envvar_name.py::test_envvar_none",
+ "tests/test_factory_get_envvar_name.py::test_envvar_sequence",
+ "tests/test_factory_get_envvar_name.py::test_envvar_string"
+]

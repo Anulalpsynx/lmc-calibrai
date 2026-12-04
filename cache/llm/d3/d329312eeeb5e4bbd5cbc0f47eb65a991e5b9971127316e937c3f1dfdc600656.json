@@ -1,0 +1,82 @@
+{
+ "key": "d329312eeeb5e4bbd5cbc0f47eb65a991e5b9971127316e937c3f1dfdc600656",
+ "stage": "align_parameter-cross-validation_0",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 1962,
+  "output_tokens": 196
+ },
+ "request": {
+  "stage": "align_parameter-cross-validation_0",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "You review hidden tests for a coding task. The agent sees only the specification; the tests decide pass/fail.\n\nSPECIFICATION:\n# Parameter Cross-Validation Constraint\n\n## Context\n\nCLI developers frequently need to enforce complex dependency rules and validation constraints between multiple parameters, such as ensuring mutually exclusive options or conditionally required parameters. Implementing these checks manually inside command callbacks or individual parameter custom types leads to repetitive boilerplate code and delayed error feedback. This feature allows developers to declare parameter dependencies and exclusion rules directly on parameters, providing precise validation errors before any command callback execution occurs.\n\n## Required behaviour\n\n1. Parameters accept a mutually_exclusive_with sequence parameter containing names of other parameters that cannot be provided simultaneously.\n2. Parameters accept a required_with sequence parameter containing names of other parameters that must also be provided when the primary parameter is present.\n3. Cross-validation constraints are evaluated after all individual parameters have successfully finished parsing, converting, and populating their values from command line arguments, environment variables, or defaults.\n4. If a parameter is provided and violates a mutually_exclusive_with constraint, a click.BadParameter exception is raised.\n5. If a parameter is provided and violates a required_with constraint, a click.MissingParameter or click.BadParameter exception is raised indicating the missing dependency.\n6. Constraints inspect parameter sources using ParameterSource to correctly distinguish between explicitly provided user values and default fallbacks.\n\n## Public API\n\n- `click.Parameter(..., mutually_exclusive_with: cabc.Sequence[str] | None = None, required_with: cabc.Sequence[str] | None = None)`\n  Add mutually_exclusive_with and required_with sequence parameters to the base Parameter constructor.\n- `click.Option(..., mutually_exclusive_with: cabc.Sequence[str] | None = None, required_with: cabc.Sequence[str] | None = None)`\n  Accept mutually_exclusive_with and required_with on Option parameters.\n- `click.Argument(..., mutually_exclusive_with: cabc.Sequence[str] | None = None, required_with: cabc.Sequence[str] | None = None)`\n  Accept mutually_exclusive_with and required_with on Argument parameters.\n\n## Errors\n\n- click.BadParameter is raised when mutually exclusive parameters are provided together, with an error message indicating mutual exclusivity.\n- click.MissingParameter or click.BadParameter is raised when a required_with dependency is absent when the parent parameter is provided.\n\n## Examples\n\n### Mutually Exclusive Options\n\n```python\nimport click\n\n@click.command()\n@click.option('--foo', mutually_exclusive_with=['bar'])\n@click.option('--bar')\ndef cli(foo, bar):\n    pass\n\nif __name__ == '__main__':\n    cli(['--foo', '1', '--bar', '2'], standalone_mode=False)\n```\n\nExpected:\n\n```\nclick.exceptions.BadParameter: Error: Parameter '--foo' is mutually exclusive with '--bar'.\n```\n\n### Conditionally Required Options\n\n```python\nimport click\n\n@click.command()\n@click.option('--username', required_with=['password'])\n@click.option('--password')\ndef cli(username, password):\n    pass\n\nif __name__ == '__main__':\n    cli(['--username', 'admin'], standalone_mode=False)\n```\n\nExpected:\n\n```\nclick.exceptions.MissingParameter: Error: Parameter '--username' requires '--password' to be provided.\n```\n\n## Acceptance criteria\n\n- AC1: Passing both options configured in a mutually_exclusive_with relationship raises a click.BadParameter exception.\n- AC2: Passing only one of the mutually exclusive options parses successfully without raising an error.\n- AC3: Passing the primary option without its required_with dependency raises a missing parameter or bad parameter exception.\n- AC4: Passing both the primary option and its required_with dependency parses successfully.\n- AC5: Unprovided parameters with constraints that are not active do not trigger validation errors.\n- AC6: Validation correctly respects parameter sources, ignoring fallback default values unless explicitly provided.\n\n## Backward compatibility\n\nFully backward-compatible. Existing parameters without mutually_exclusive_with or required_with constraints retain their exact default behavior.\nAll of click's existing tests must keep passing, and behaviour that this document does not mention must not change.\n\n## Constraints\n\n- The repository is click at commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, checked out in `/app`.\n- Make all changes inside `src/click/`. Changes anywhere else (including tests) are discarded before grading.\n- Do not add third-party dependencies.\n- Anything the Public API section names as `click.<name>` must be importable from the top-level `click` package.\n\n## Out of scope\n\n- Complex boolean logic expressions or conditional expressions for dependencies beyond simple lists.\n- Cross-command validation constraints.\n\n\nTESTS:\n```python\nimport click\nimport pytest\n\n\ndef test_mutually_exclusive_failure(runner):\n    @click.command()\n    @click.option('--foo', mutually_exclusive_with=['bar'])\n    @click.option('--bar')\n    def cli(foo, bar):\n        pass\n\n    result = runner.invoke(cli, ['--foo', '1', '--bar', '2'], standalone_mode=False)\n    assert result.exit_code != 0\n    assert isinstance(result.exception, click.BadParameter)\n    assert \"mutually exclusive\" in str(result.exception)\n\n\ndef test_mutually_exclusive_success(runner):\n    @click.command()\n    @click.option('--foo', mutually_exclusive_with=['bar'])\n    @click.option('--bar')\n    def cli(foo, bar):\n        pass\n\n    result = runner.invoke(cli, ['--foo', '1'], standalone_mode=False)\n    assert result.exit_code == 0\n\n\ndef test_required_with_failure(runner):\n    @click.command()\n    @click.option('--username', required_with=['password'])\n    @click.option('--password')\n    def cli(username, password):\n        pass\n\n    result = runner.invoke(cli, ['--username', 'admin'], standalone_mode=False)\n    assert result.exit_code != 0\n    assert isinstance(result.exception, (click.MissingParameter, click.BadParameter))\n    assert \"requires\" in str(result.exception)\n\n\ndef test_required_with_success(runner):\n    @click.command()\n    @click.option('--username', required_with=['password'])\n    @click.option('--password')\n    def cli(username, password):\n        pass\n\n    result = runner.invoke(cli, ['--username', 'admin', '--password', 'secret'], standalone_mode=False)\n    assert result.exit_code == 0\n\n\ndef test_constraints_not_active_unprovided(runner):\n    @click.command()\n    @click.option('--foo', mutually_exclusive_with=['bar'])\n    @click.option('--bar', required_with=['baz'])\n    @click.option('--baz')\n    def cli(foo, bar, baz):\n        pass\n\n    result = runner.invoke(cli, [], standalone_mode=False)\n    assert result.exit_code == 0\n\n\ndef test_parameter_sources_default_fallback(runner):\n    @click.command()\n    @click.option('--foo', required_with=['bar'], default='default-val')\n    @click.option('--bar', default='bar-default')\n    def cli(foo, bar):\n        pass\n\n    result = runner.invoke(cli, [], standalone_mode=False)\n    assert result.exit_code == 0\n\n```\n\n1. criteria_coverage: for every acceptance criterion id (AC1, AC2, ...) list the test functions that check it.\n2. unfair_tests: list test functions that would fail a reasonable implementation which follows the specification\n   exactly, because they check behaviour, wording or formatting the specification does not state (or contradicts).\n   Tests of click's pre-existing behaviour are fair. Be strict but do not flag tests that follow the spec."
+   }
+  ],
+  "schema": "Alignment",
+  "schema_def": {
+   "properties": {
+    "criteria_coverage": {
+     "additionalProperties": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "description": "AC id -> test functions that check it (empty list if none)",
+     "title": "Criteria Coverage",
+     "type": "object"
+    },
+    "unfair_tests": {
+     "description": "test functions that check behaviour the instruction does not specify",
+     "items": {
+      "type": "string"
+     },
+     "title": "Unfair Tests",
+     "type": "array"
+    },
+    "rationale": {
+     "title": "Rationale",
+     "type": "string"
+    }
+   },
+   "required": [
+    "criteria_coverage",
+    "unfair_tests",
+    "rationale"
+   ],
+   "title": "Alignment",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"criteria_coverage\": {\n    \"AC1\": [\n      \"test_mutually_exclusive_failure\"\n    ],\n    \"AC2\": [\n      \"test_mutually_exclusive_success\"\n    ],\n    \"AC3\": [\n      \"test_required_with_failure\"\n    ],\n    \"AC4\": [\n      \"test_required_with_success\"\n    ],\n    \"AC5\": [\n      \"test_constraints_not_active_unprovided\"\n    ],\n    \"AC6\": [\n      \"test_parameter_sources_default_fallback\"\n    ]\n  },\n  \"unfair_tests\": [],\n  \"rationale\": \"All tests directly map to the acceptance criteria and examples provided in the specification, correctly asserting behavior for both successful and failing constraint scenarios as well as respecting parameter source defaults.\"\n}",
+ "parsed": {
+  "criteria_coverage": {
+   "AC1": [
+    "test_mutually_exclusive_failure"
+   ],
+   "AC2": [
+    "test_mutually_exclusive_success"
+   ],
+   "AC3": [
+    "test_required_with_failure"
+   ],
+   "AC4": [
+    "test_required_with_success"
+   ],
+   "AC5": [
+    "test_constraints_not_active_unprovided"
+   ],
+   "AC6": [
+    "test_parameter_sources_default_fallback"
+   ]
+  },
+  "unfair_tests": [],
+  "rationale": "All tests directly map to the acceptance criteria and examples provided in the specification, correctly asserting behavior for both successful and failing constraint scenarios as well as respecting parameter source defaults."
+ }
+}

@@ -1,0 +1,16 @@
+{
+  "reward": 0.0,
+  "f2p_total": 6,
+  "f2p_passed": 0,
+  "f2p_not_passed": [
+    "tests/test_factory_parameter_cross_validation.py::test_constraints_not_active_unprovided",
+    "tests/test_factory_parameter_cross_validation.py::test_mutually_exclusive_failure",
+    "tests/test_factory_parameter_cross_validation.py::test_mutually_exclusive_success",
+    "tests/test_factory_parameter_cross_validation.py::test_parameter_sources_default_fallback",
+    "tests/test_factory_parameter_cross_validation.py::test_required_with_failure",
+    "tests/test_factory_parameter_cross_validation.py::test_required_with_success"
+  ],
+  "p2p_total": 2410,
+  "p2p_not_passed_count": 0,
+  "p2p_not_passed": []
+}

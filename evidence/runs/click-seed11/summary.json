@@ -1,0 +1,23 @@
+{
+ "config": "click",
+ "seed": 11,
+ "profile": "profiles/free.yaml",
+ "replay": false,
+ "candidates": 12,
+ "selected": 9,
+ "built": 7,
+ "shipped": 7,
+ "discarded": [
+  {
+   "slug": "multi-select-prompt",
+   "reason": "reference implementation breaks 1763 existing tests"
+  },
+  {
+   "slug": "context-aware-help-section-sorting",
+   "reason": "reference implementation did not pass click's existing suite within the iteration limit"
+  }
+ ],
+ "failed_gates": [],
+ "model_calls_this_run": 147,
+ "seconds": 2657.6
+}

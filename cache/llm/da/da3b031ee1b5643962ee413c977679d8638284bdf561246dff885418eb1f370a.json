@@ -1,0 +1,79 @@
+{
+ "key": "da3b031ee1b5643962ee413c977679d8638284bdf561246dff885418eb1f370a",
+ "stage": "arbitrate_ansi-stripped-confirmation-prompts_1",
+ "tier": "strong",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 1977,
+  "output_tokens": 135
+ },
+ "request": {
+  "stage": "arbitrate_ansi-stripped-confirmation-prompts_1",
+  "tier": "strong",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "A reference implementation and hidden tests were written independently from the same specification.\nThese tests fail against the reference implementation: ['test_confirm_strip_color_false_preserves_ansi'].\nFor each failing test decide who is wrong: \"implementation\" (it deviates from the specification), \"test\" (the test\nchecks something the specification does not say, or contradicts it), or \"unclear\".\n\nSPECIFICATION:\n# ANSI-Stripped Confirmation Prompts\n\n## Context\n\nCLI developers often style prompt messages with ANSI escape sequences to improve readability in supported terminal environments. However, when prompts are rendered in restricted environments or logs without color support, these escape codes remain visible as raw characters. This feature allows click.confirm() to automatically strip ANSI styling when requested.\n\n## Required behaviour\n\n1. The confirm function accepts a new keyword argument strip_color defaulting to False.\n2. When strip_color is False, the prompt retains any ANSI styling codes present in the input text.\n3. When strip_color is True, unstyle is applied to the prompt text prior to output, removing all ANSI escape codes.\n4. The strip_color parameter does not affect user input parsing, valid answer values, or the boolean return value of confirm.\n\n## Public API\n\n- `def confirm(text: str, default: bool | None = False, abort: bool = False, prompt_suffix: str = ': ', show_default: bool = True, err: bool = False, strip_color: bool = False) -> bool`\n  Prompts for confirmation with an optional strip_color flag to remove ANSI styling from the displayed message.\n\n## Errors\n\n- Raises click.Abort when the user aborts input by sending an interrupt signal or EOF.\n- Outputs 'Error: invalid input' and re-prompts when the user provides unrecognized input and default is not None.\n\n## Examples\n\n### Default confirmation prompt preserves ANSI codes\n\n```python\nimport click\nstyled = click.style('Continue?', fg='red')\nresult = click.confirm(styled, default=True)\nprint(result)\n```\n\nExpected:\n\n```\n\\x1b[31mContinue?\\x1b[0m [Y/n]: y\\nTrue\n```\n\n### Confirmation prompt with strip_color=True removes ANSI codes\n\n```python\nimport click\nstyled = click.style('Continue?', fg='red')\nresult = click.confirm(styled, default=True, strip_color=True)\nprint(result)\n```\n\nExpected:\n\n```\nContinue? [Y/n]: y\\nTrue\n```\n\n## Acceptance criteria\n\n- AC1: Calling click.confirm with strip_color=False preserves ANSI codes in the rendered prompt string.\n- AC2: Calling click.confirm with strip_color=True strips all ANSI codes from the rendered prompt string using unstyle.\n- AC3: Passing strip_color=True correctly parses valid user inputs such as 'y', 'yes', 'n', and 'no'.\n- AC4: Passing strip_color=True honors the default value when the user presses Enter without input.\n- AC5: Passing strip_color=True correctly raises click.Abort when abort=True and the user answers negatively.\n\n## Backward compatibility\n\nExisting calls to click.confirm without the strip_color parameter continue to operate with strip_color defaulting to False, retaining exact backward compatibility for ANSI-styled prompts.\nAll of click's existing tests must keep passing, and behaviour that this document does not mention must not change.\n\n## Constraints\n\n- The repository is click at commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, checked out in `/app`.\n- Make all changes inside `src/click/`. Changes anywhere else (including tests) are discarded before grading.\n- Do not add third-party dependencies.\n- Anything the Public API section names as `click.<name>` must be importable from the top-level `click` package.\n\n## Out of scope\n\n- Automatic terminal capability detection for color support inside confirm.\n- Modifying prompt() or other input functions to include the strip_color parameter.\n\n\nTEST MODULE:\n```python\nimport click\nimport pytest\n\n\ndef test_confirm_strip_color_false_preserves_ansi(runner):\n    @click.command()\n    def cli():\n        styled = click.style('Continue?', fg='red')\n        res = click.confirm(styled, default=True, strip_color=False)\n        click.echo(str(res))\n\n    result = runner.invoke(cli, input='y\\n')\n    assert result.exit_code == 0\n    assert '\\x1b[31mContinue?\\x1b[0m' in result.output\n\n\ndef test_confirm_strip_color_true_removes_ansi(runner):\n    @click.command()\n    def cli():\n        styled = click.style('Continue?', fg='red')\n        res = click.confirm(styled, default=True, strip_color=True)\n        click.echo(str(res))\n\n    result = runner.invoke(cli, input='y\\n')\n    assert result.exit_code == 0\n    assert '\\x1b[31m' not in result.output\n    assert 'Continue? [Y/n]:' in result.output\n\n\ndef test_confirm_strip_color_true_parses_valid_inputs(runner):\n    @click.command()\n    def cli():\n        styled = click.style('Proceed?', fg='green')\n        res1 = click.confirm(styled, default=False, strip_color=True)\n        res2 = click.confirm(styled, default=True, strip_color=True)\n        click.echo(f\"{res1},{res2}\")\n\n    result = runner.invoke(cli, input='yes\\nn\\n')\n    assert result.exit_code == 0\n    assert 'True,False' in result.output\n    assert '\\x1b' not in result.output\n\n\ndef test_confirm_strip_color_true_honors_default(runner):\n    @click.command()\n    def cli():\n        styled = click.style('Proceed?', fg='blue')\n        res = click.confirm(styled, default=True, strip_color=True)\n        click.echo(str(res))\n\n    result = runner.invoke(cli, input='\\n')\n    assert result.exit_code == 0\n    assert 'True' in result.output\n    assert '\\x1b' not in result.output\n\n\ndef test_confirm_strip_color_true_abort(runner):\n    @click.command()\n    def cli():\n        styled = click.style('Danger!', fg='yellow')\n        click.confirm(styled, abort=True, strip_color=True)\n\n    result = runner.invoke(cli, input='n\\n')\n    assert result.exit_code != 0\n    assert '\\x1b' not in result.output\n\n\ndef test_confirm_error_invalid_input_with_strip_color(runner):\n    @click.command()\n    def cli():\n        styled = click.style('Continue?', fg='red')\n        click.confirm(styled, default=True, strip_color=True)\n\n    result = runner.invoke(cli, input='maybe\\ny\\n')\n    assert result.exit_code == 0\n    assert 'Error: invalid input' in result.output\n    assert '\\x1b' not in result.output\n\n```\n\nFAILURE OUTPUT:\nF                                                                        [100%]\n=================================== FAILURES ===================================\n________________ test_confirm_strip_color_false_preserves_ansi _________________\ntests/test_factory_ansi_stripped_confirmation_prompts.py:14: in test_confirm_strip_color_false_preserves_ansi\n    assert '\\x1b[31mContinue?\\x1b[0m' in result.output\nE   AssertionError: assert '\\x1b[31mContinue?\\x1b[0m' in 'Continue? [Y/n]: y\\nTrue\\n'\nE    +  where 'Continue? [Y/n]: y\\nTrue\\n' = <Result okay>.output\n1 failed\n\n"
+   }
+  ],
+  "schema": "Arbitration",
+  "schema_def": {
+   "$defs": {
+    "Verdict": {
+     "properties": {
+      "test": {
+       "title": "Test",
+       "type": "string"
+      },
+      "fault": {
+       "enum": [
+        "implementation",
+        "test",
+        "unclear"
+       ],
+       "title": "Fault",
+       "type": "string"
+      },
+      "rationale": {
+       "title": "Rationale",
+       "type": "string"
+      }
+     },
+     "required": [
+      "test",
+      "fault",
+      "rationale"
+     ],
+     "title": "Verdict",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "verdicts": {
+     "items": {
+      "$ref": "#/$defs/Verdict"
+     },
+     "title": "Verdicts",
+     "type": "array"
+    }
+   },
+   "required": [
+    "verdicts"
+   ],
+   "title": "Arbitration",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"verdicts\": [\n    {\n      \"test\": \"test_confirm_strip_color_false_preserves_ansi\",\n      \"fault\": \"implementation\",\n      \"rationale\": \"The specification and acceptance criteria (AC1) explicitly state that calling click.confirm with strip_color=False preserves ANSI codes in the rendered prompt string, and the reference example shows the ANSI escape sequences in the output. The failure indicates the implementation stripped color even when strip_color=False or when color was not forced/supported by the CliRunner, meaning the implementation deviates from the required behavior.\"\n    }\n  ]\n}",
+ "parsed": {
+  "verdicts": [
+   {
+    "test": "test_confirm_strip_color_false_preserves_ansi",
+    "fault": "implementation",
+    "rationale": "The specification and acceptance criteria (AC1) explicitly state that calling click.confirm with strip_color=False preserves ANSI codes in the rendered prompt string, and the reference example shows the ANSI escape sequences in the output. The failure indicates the implementation stripped color even when strip_color=False or when color was not forced/supported by the CliRunner, meaning the implementation deviates from the required behavior."
+   }
+  ]
+ }
+}

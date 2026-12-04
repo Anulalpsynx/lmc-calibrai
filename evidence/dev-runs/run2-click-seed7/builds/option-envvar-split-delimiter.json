@@ -1,0 +1,92 @@
+{
+ "slug": "option-envvar-split-delimiter",
+ "candidate": {
+  "title": "Custom Environment Variable Delimiter for Multi-Value Options",
+  "slug": "option-envvar-split-delimiter",
+  "subsystem": "option_argument_parsing",
+  "change_kind": "new_interaction",
+  "user_story": "As a CLI developer using click, I want to specify envvar_split on an Option so that environment variable values for multiple or tuple options are split using custom delimiters like commas or colons.",
+  "behaviour_delta": "When an Option with multiple=True or nargs != 1 parses its value from an environment variable, specifying envvar_split determines the delimiter used to split the raw environment string instead of defaulting to whitespace splitting.",
+  "rules": [
+   "Option.__init__ accepts envvar_split: str | None = None.",
+   "When an option value is resolved from ParameterSource.ENVIRONMENT for multiple=True or nargs > 1 options:",
+   "If envvar_split is set to a non-empty string (e.g. envvar_split=','), the raw environment string is split using value.split(envvar_split).",
+   "If envvar_split is not whitespace, items in the split result have leading and trailing whitespace stripped.",
+   "If envvar_split is None (default), existing behavior using ParamType.split_envvar_value (whitespace splitting) remains unchanged."
+  ],
+  "interactions": [
+   "Interacts with Option.consume_value, Option.resolve_envvar_value, and envvar environment parsing.",
+   "Allows multiple options to correctly parse comma-separated environment variables (e.g., PATH-like strings or CSV lists) without requiring custom ParamType subclasses."
+  ],
+  "api_surface": [
+   "Option.__init__(..., envvar_split: str | None = None)"
+  ],
+  "new_identifiers": [
+   "envvar_split"
+  ],
+  "touched_modules": [
+   "core.py"
+  ],
+  "why_realistic": "Environment variables for lists (e.g., FOO_PORTS=8000,8001,8002 or PATH-style entries) frequently use commas or colons rather than spaces, requiring CLI tools to cleanly parse non-whitespace-delimited envvars.",
+  "difficulty": "medium"
+ },
+ "status": "discarded",
+ "events": [
+  {
+   "stage": "instruction",
+   "criteria": 7,
+   "examples": 2
+  },
+  {
+   "stage": "implement",
+   "ok": false,
+   "iterations": 4
+  },
+  {
+   "stage": "discarded",
+   "reason": "reference implementation did not pass click's existing suite within the iteration limit"
+  }
+ ],
+ "manual_fixes": 0,
+ "implement": {
+  "ok": false,
+  "iterations": 4,
+  "history": [
+   {
+    "iteration": 0,
+    "status": "edit_apply_failed",
+    "problems": [
+     "src/click/decorators.py: search text not found verbatim:\ndef option(*param_decls: str, **attrs: t.Any) -> t.Callable[[FC], FC]:\n    \"\"\"Attaches an option to the command.  All parameters are forwarded to\n    :class:`Option`.  Refer to its documentation for stackable behavior of\n    options.\n    \"\"\""
+    ]
+   },
+   {
+    "iteration": 1,
+    "status": "check_failed",
+    "feedback": "6 existing click tests now fail (backward compatibility broken). First failures:\nFFFFFF                                                                   [100%]\n=================================== FAILURES ===================================\n____________________________ test_command[Command] _____________________________\ntests/test_info_dict.py:256: in test_command\n    assert out == expect\nE   AssertionError: assert {'deprecated'...': False, ...} == {'deprecated'...': False, ...}\nE     \nE     Omitting 6 identical items, use -vv to show\nE     Differing items:\nE     {'params': [{'count': False, 'default': 1, 'envvar': None, 'envvar_split': None, ...}, {'count': False, 'default': False, 'envvar': None, 'envvar_split': None, ...}]} != {'params': [{'count': False, 'default': 1, 'envvar': None, 'flag_value': None, ...}, {'count': False, 'default': False, 'envvar': None, 'flag_value': True, ...}]}\nE     Use -v to get more diff\n_____________________________ test_command[Group] ______________________________\ntests/test_info_dict.py:256: in test_command\n    assert out == expect\nE   AssertionError: assert {'chain': Fal...g': None, ...} == {'chain': Fal...g': None, ...}\nE     \nE     Omitting 7 identical items, use -vv to show\nE     Differing items:\nE     {'commands': {'hello': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}} != {'commands': {'hello': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}}\nE     {'params': [{'count': False, 'default': False, 'envvar': None, 'envvar_split': None, ...}]} != {'params': [{'count': False, 'default': False, 'envvar': None, 'flag_value': True, ...}]}\nE     Use -v to get more diff\n__________________________ test_command[Nested Group] __________________________\ntests/test_info_dict.py:256: in test_command\n    assert out == expect\nE   AssertionError: assert {'chain': Fal...g': None, ...} == {'chain': Fal...g': None, ...}\nE     \nE     Omitting 7 identical items, use -vv to show\nE     Differing items:\nE     {'commands': {'cli': {'chain': False, 'commands': {'hello': {'deprecated': False, 'epilog': None, 'help': None, 'hidde...ated': False, 'epilog': None, ...}, 'test': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}} != {'commands': {'cli': {'chain': False, 'commands': {'hello': {'deprecated': False, 'epilog': None, 'help': None, 'hidde...ated': False, 'epilog': None, ...}, 'test': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}}\nE     {'params': [{'count': False, 'def...\nE     \nE     ...Full output truncated (2 lines hidden), use '-vv' to show\n_________________________________ test_context _________________________________\ntests/test_info_dict.py:262: in test_context\n    assert out == {\nE   AssertionError: assert {'allow_extra...se, ...}, ...} == {'allow_extra...se, ...}, ...}\nE     \nE     Omitting 5 identical items, use -vv to show\nE     Differing items:\nE     {'command': {'deprecated': False, 'epilog': None, 'help': No"
+   },
+   {
+    "iteration": 2,
+    "status": "edit_apply_failed",
+    "problems": [
+     "src/click/core.py: search text not found verbatim:\n        show_choices: bool = True,\n        show_envvar: bool = False,\n        deprecated: bool | str = False,\n        **attrs: t.Any,\n    ) -> None:\n        super().__init__(\n            param_decls,\n            type=type,\n            multiple=multiple,\n            deprecated=deprecated,\n            help=help,\n            **attrs,\n        )",
+     "src/click/core.py: search text not found verbatim:\n        self.allow_from_autoenv = allow_from_autoenv\n        self.show_default = show_default\n        self.show_choices = show_choices\n        self.show_envvar = show_envvar\n\n        # Phase 5: validate. Raises on illegal kwarg combinations.",
+     "src/click/core.py: search text not found verbatim:\n        # Split the envvar value if it is allowed to be repeated.\n        value_depth = (self.nargs != 1) + bool(self.multiple)\n        if value_depth > 0:\n            multi_rv = self.type.split_envvar_value(rv)\n\n            if self.multiple and self.nargs != 1:\n                multi_rv = batch(multi_rv, self.nargs)  # type: ignore[assignment]\n\n            return multi_rv",
+     "src/click/decorators.py: search text not found verbatim:\ndef option(\n    *param_decls: str, cls: type[Option] | None = None, **attrs: t.Any\n) -> t.Callable[[FC], FC]:\n    \"\"\"Attaches an option to the command.  All options are passed to the\n    corresponding :class:`Option` object.\n\n    Encouraged way to insert an option:\n\n    .. code-block:: python\n\n        @click.option(\"-c\", \"--count\", default=1, help=\"count of items\")\n        def command(count):\n    "
+    ]
+   },
+   {
+    "iteration": 3,
+    "status": "edit_apply_failed",
+    "problems": [
+     "src/click/core.py: search text not found verbatim:\n    def __init__(\n        self,\n        param_decls: cabc.Sequence[str] | None = None,\n        show_default: bool | str | None = None,\n        prompt: bool | str = False,\n        confirmation_prompt: bool | str = False,\n        prompt_required: bool = True,\n        hide_input: bool = False,\n        is_flag: bool | None = None,\n        flag_value: t.Any = UNSET,\n        multiple: bool = False,\n    ",
+     "src/click/core.py: search text not found verbatim:\n        self.allow_from_autoenv = allow_from_autoenv\n        self.show_default = show_default\n        self.show_choices = show_choices\n        self.show_envvar = show_envvar\n\n        # Phase 5: validate. Raises on illegal kwarg combinations.",
+     "src/click/core.py: search text not found verbatim:\n        # Split the envvar value if it is allowed to be repeated.\n        value_depth = (self.nargs != 1) + bool(self.multiple)\n        if value_depth > 0:\n            multi_rv = self.type.split_envvar_value(rv)\n\n            if self.multiple and self.nargs != 1:\n                multi_rv = batch(multi_rv, self.nargs)  # type: ignore[assignment]\n\n            return multi_rv"
+    ]
+   }
+  ],
+  "last_feedback": "Some edits could not be applied:\nsrc/click/core.py: search text not found verbatim:\n    def __init__(\n        self,\n        param_decls: cabc.Sequence[str] | None = None,\n        show_default: bool | str | None = None,\n        prompt: bool | str = False,\n        confirmation_prompt: bool | str = False,\n        prompt_required: bool = True,\n        hide_input: bool = False,\n        is_flag: bool | None = None,\n        flag_value: t.Any = UNSET,\n        multiple: bool = False,\n    \nsrc/click/core.py: search text not found verbatim:\n        self.allow_from_autoenv = allow_from_autoenv\n        self.show_default = show_default\n        self.show_choices = show_choices\n        self.show_envvar = show_envvar\n\n        # Phase 5: validate. Raises on illegal kwarg combinations.\nsrc/click/core.py: search text not found verbatim:\n        # Split the envvar value if it is allowed to be repeated.\n        value_depth = (self.nargs != 1) + bool(self.multiple)\n        if value_depth > 0:\n            multi_rv = self.type.split_envvar_value(rv)\n\n            if self.multiple and self.nargs != 1:\n                multi_rv = batch(multi_rv, self.nargs)  # type: ignore[assignment]\n\n            return multi_rv"
+ },
+ "discard_reason": "reference implementation did not pass click's existing suite within the iteration limit",
+ "seconds": 346.2,
+ "model_calls": 6
+}

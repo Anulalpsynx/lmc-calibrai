@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "tasks-seed11/click-parameter-cross-validation-cf19179"
+    },
+    "trial_name": "click-parameter-cross-validation__Nv2NGJa",
+    "trials_dir": "evidence/harbor/click-parameter-cross-validation-cf19179/nop-2/2026-12-04__23-13-09",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "f9888d37-5829-40d2-ae02-f2c9096bff99"
+}

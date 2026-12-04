@@ -1,0 +1,54 @@
+{
+ "key": "ec3e4606ef7cb6695de99579d7e78d393b5b4f5fca7e266235f21185d863a8bc",
+ "stage": "filter_probe_context-aware-help-section-sorting",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 459,
+  "output_tokens": 202
+ },
+ "request": {
+  "stage": "filter_probe_context-aware-help-section-sorting",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Write a short Python script that uses ONLY click's existing public API\n(click 8.5.1; nothing the proposal adds) to print the CURRENT behaviour most relevant to this proposal, so we can see\nwhether click already does it. Use click.testing.CliRunner for commands and print the output. No network, no TTY.\nExercise the user-visible behaviour the proposal describes WITHOUT using any new parameter or name (for example: if it\nadds a flag to show something in help, print the help without the flag; if it adds a lookup rule, try the lookup).\nAlso give marker_if_already_supported: a substring the output would contain only if click already behaves that way.\n\nProposed feature: Context-Aware Help Section Sorting\nBehaviour change: HelpFormatter and Command.format_options / format_arguments can reorder or prioritize help sections based on custom ordering functions or weights stored in Context.meta or context_settings.\nRules: ['If no custom sort order is configured in Context, the default relative ordering of help sections (Options, Arguments, Commands) is preserved exactly.', 'Custom section ordering keys/weights are specified via a new context setting or formatter registration.', 'Hidden sections or options maintain their internal relative stability.', 'Does not alter help text formatting or wrapping mechanics, only the sequence in which sections are emitted.']"
+   }
+  ],
+  "schema": "Probe",
+  "schema_def": {
+   "properties": {
+    "code": {
+     "description": "a short Python script using ONLY click's existing API that prints the current behaviour most relevant to the proposal (e.g. help output, a resolved value, an error message)",
+     "title": "Code",
+     "type": "string"
+    },
+    "what_it_shows": {
+     "title": "What It Shows",
+     "type": "string"
+    },
+    "marker_if_already_supported": {
+     "description": "a short exact substring the probe output WOULD contain if click already had the proposed behaviour, and would NOT contain otherwise (e.g. '[required]', 'hello ran'); empty if no such marker",
+     "title": "Marker If Already Supported",
+     "type": "string"
+    }
+   },
+   "required": [
+    "code",
+    "what_it_shows",
+    "marker_if_already_supported"
+   ],
+   "title": "Probe",
+   "type": "object"
+  }
+ },
+ "response_text": "{\"code\": \"import click\\nfrom click.testing import CliRunner\\n\\n@click.command()\\n@click.option('--z-opt', help='Z option')\\n@click.argument('b-arg', required=False)\\n@click.argument('a-arg', required=False)\\n@click.option('--a-opt', help='A option')\\ndef cli(z_opt, a_opt, b_arg, a_arg):\\n    pass\\n\\nrunner = CliRunner()\\nresult = runner.invoke(cli, ['--help'])\\nprint(result.output)\\n\", \"what_it_shows\": \"The default help output ordering where options are listed before arguments (or vice-versa depending on click's standard formatting), showing that click currently outputs sections in its hardcoded order without supporting custom context-aware section reordering.\", \"marker_if_already_supported\": \"\"}",
+ "parsed": {
+  "code": "import click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option('--z-opt', help='Z option')\n@click.argument('b-arg', required=False)\n@click.argument('a-arg', required=False)\n@click.option('--a-opt', help='A option')\ndef cli(z_opt, a_opt, b_arg, a_arg):\n    pass\n\nrunner = CliRunner()\nresult = runner.invoke(cli, ['--help'])\nprint(result.output)\n",
+  "what_it_shows": "The default help output ordering where options are listed before arguments (or vice-versa depending on click's standard formatting), showing that click currently outputs sections in its hardcoded order without supporting custom context-aware section reordering.",
+  "marker_if_already_supported": ""
+ }
+}

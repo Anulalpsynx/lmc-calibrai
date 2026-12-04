@@ -1,0 +1,17 @@
+{
+    "jobs_dir": "evidence/harbor/click-pass-root-context-decorator-cf19179/nop-1",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "tasks/click-pass-root-context-decorator-cf19179"
+        }
+    ]
+}

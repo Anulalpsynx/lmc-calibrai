@@ -1,0 +1,80 @@
+{
+ "key": "6ecfc859127754b57e1d6c16e1a29d5a0b6168fb239075903accaf70baee5b17",
+ "stage": "align_get-envvar-name_0",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 1799,
+  "output_tokens": 192
+ },
+ "request": {
+  "stage": "align_get-envvar-name_0",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "You review hidden tests for a coding task. The agent sees only the specification; the tests decide pass/fail.\n\nSPECIFICATION:\n# Parameter Envvar Name Resolution\n\n## Context\n\nCommand-line tools often need to inspect or document which environment variables are bound to their options and arguments. Without a centralized lookup function, developers have to duplicate the internal rules for resolving environment variable names across different utility functions. This feature introduces a public function to inspect the bound environment variable names for any parameter under a given context.\n\n## Required behaviour\n\n1. Provide a public function get_envvar_name(param, ctx=None) that returns a list of environment variable names inspected for a parameter value.\n2. If param.envvar is set as a single string, return a list containing that string.\n3. If param.envvar is set as a sequence of strings, return a list containing all strings in that sequence.\n4. If param.envvar is None and ctx is provided with a non-None auto_envvar_prefix and param.name is not None, return a list containing the string formed by joining auto_envvar_prefix and the upper case of param.name with an underscore.\n5. If no explicit or automatic environment variable name applies, return an empty list.\n\n## Public API\n\n- `click.get_envvar_name(param: Parameter, ctx: Context | None = None) -> list[str]`\n  Returns a list of environment variable names that Click inspects for the given parameter under the specified context.\n\n## Examples\n\n### Explicit string environment variable\n\n```python\nimport click\n\n@click.command()\n@click.option(\"--count\", envvar=\"MY_COUNT\")\ndef cli(count):\n    pass\n\nparam = cli.params[0]\nprint(click.get_envvar_name(param))\n```\n\nExpected:\n\n```\n['MY_COUNT']\n```\n\n### Automatic environment variable prefix from context\n\n```python\nimport click\n\n@click.command()\n@click.option(\"--port\")\ndef cli(port):\n    pass\n\nctx = click.Context(cli, auto_envvar_prefix=\"MYAPP\")\nparam = cli.params[0]\nprint(click.get_envvar_name(param, ctx))\n```\n\nExpected:\n\n```\n['MYAPP_PORT']\n```\n\n### Sequence of environment variables\n\n```python\nimport click\n\n@click.command()\n@click.option(\"--mode\", envvar=[\"MY_MODE_A\", \"MY_MODE_B\"])\ndef cli(mode):\n    pass\n\nparam = cli.params[0]\nprint(click.get_envvar_name(param))\n```\n\nExpected:\n\n```\n['MY_MODE_A', 'MY_MODE_B']\n```\n\n### No environment variable bound\n\n```python\nimport click\n\n@click.command()\n@click.option(\"--debug\")\ndef cli(debug):\n    pass\n\nparam = cli.params[0]\nprint(click.get_envvar_name(param))\n```\n\nExpected:\n\n```\n[]\n```\n\n## Acceptance criteria\n\n- AC1: Calling click.get_envvar_name with a parameter whose envvar attribute is a string returns a single-item list containing that string.\n- AC2: Calling click.get_envvar_name with a parameter whose envvar attribute is a sequence of strings returns a list of all those strings in order.\n- AC3: Calling click.get_envvar_name with a parameter whose envvar is None, in the presence of a context with auto_envvar_prefix and a parameter with a name, returns the constructed prefix combination string.\n- AC4: Calling click.get_envvar_name with a parameter that has no explicit envvar and no context auto_envvar_prefix returns an empty list.\n- AC5: Calling click.get_envvar_name with a parameter that has no explicit envvar and a context where auto_envvar_prefix is None returns an empty list.\n- AC6: Calling click.get_envvar_name with a parameter whose name is None returns an empty list even if context auto_envvar_prefix is set.\n\n## Backward compatibility\n\nThe feature is purely additive, introducing a new public function without modifying existing signatures, default behaviours, or return values of current functions.\nAll of click's existing tests must keep passing, and behaviour that this document does not mention must not change.\n\n## Constraints\n\n- The repository is click at commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, checked out in `/app`.\n- Make all changes inside `src/click/`. Changes anywhere else (including tests) are discarded before grading.\n- Do not add third-party dependencies.\n- Anything the Public API section names as `click.<name>` must be importable from the top-level `click` package.\n\n## Out of scope\n\n- Reading actual values from the operating system environment variables.\n- Modifying how parameters parse command-line arguments or defaults.\n\n\nTESTS:\n```python\nimport click\nimport pytest\n\n\ndef test_envvar_string():\n    from click import get_envvar_name\n\n    @click.command()\n    @click.option(\"--count\", envvar=\"MY_COUNT\")\n    def cli(count):\n        pass\n\n    param = cli.params[0]\n    assert get_envvar_name(param) == [\"MY_COUNT\"]\n\n\ndef test_envvar_sequence():\n    from click import get_envvar_name\n\n    @click.command()\n    @click.option(\"--mode\", envvar=[\"MY_MODE_A\", \"MY_MODE_B\"])\n    def cli(mode):\n        pass\n\n    param = cli.params[0]\n    assert get_envvar_name(param) == [\"MY_MODE_A\", \"MY_MODE_B\"]\n\n\ndef test_envvar_auto_prefix():\n    from click import get_envvar_name\n\n    @click.command()\n    @click.option(\"--port\")\n    def cli(port):\n        pass\n\n    ctx = click.Context(cli, auto_envvar_prefix=\"MYAPP\")\n    param = cli.params[0]\n    assert get_envvar_name(param, ctx) == [\"MYAPP_PORT\"]\n\n\ndef test_envvar_none():\n    from click import get_envvar_name\n\n    @click.command()\n    @click.option(\"--debug\")\n    def cli(debug):\n        pass\n\n    param = cli.params[0]\n    assert get_envvar_name(param) == []\n\n\ndef test_envvar_ctx_prefix_none():\n    from click import get_envvar_name\n\n    @click.command()\n    @click.option(\"--debug\")\n    def cli(debug):\n        pass\n\n    ctx = click.Context(cli, auto_envvar_prefix=None)\n    param = cli.params[0]\n    assert get_envvar_name(param, ctx) == []\n\n\n\n```\n\n1. criteria_coverage: for every acceptance criterion id (AC1, AC2, ...) list the test functions that check it.\n2. unfair_tests: list test functions that would fail a reasonable implementation which follows the specification\n   exactly, because they check behaviour, wording or formatting the specification does not state (or contradicts).\n   Tests of click's pre-existing behaviour are fair. Be strict but do not flag tests that follow the spec."
+   }
+  ],
+  "schema": "Alignment",
+  "schema_def": {
+   "properties": {
+    "criteria_coverage": {
+     "additionalProperties": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "description": "AC id -> test functions that check it (empty list if none)",
+     "title": "Criteria Coverage",
+     "type": "object"
+    },
+    "unfair_tests": {
+     "description": "test functions that check behaviour the instruction does not specify",
+     "items": {
+      "type": "string"
+     },
+     "title": "Unfair Tests",
+     "type": "array"
+    },
+    "rationale": {
+     "title": "Rationale",
+     "type": "string"
+    }
+   },
+   "required": [
+    "criteria_coverage",
+    "unfair_tests",
+    "rationale"
+   ],
+   "title": "Alignment",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"criteria_coverage\": {\n    \"AC1\": [\n      \"test_envvar_string\"\n    ],\n    \"AC2\": [\n      \"test_envvar_sequence\"\n    ],\n    \"AC3\": [\n      \"test_envvar_auto_prefix\"\n    ],\n    \"AC4\": [\n      \"test_envvar_none\"\n    ],\n    \"AC5\": [\n      \"test_envvar_ctx_prefix_none\"\n    ],\n    \"AC6\": []\n  },\n  \"unfair_tests\": [],\n  \"rationale\": \"All tests provided directly map to the acceptance criteria and specification without assuming unstated behaviors, edge cases outside the spec, or wording requirements. AC6 does not have a dedicated test in the provided test suite, but all existing tests are fair and valid.\"\n}",
+ "parsed": {
+  "criteria_coverage": {
+   "AC1": [
+    "test_envvar_string"
+   ],
+   "AC2": [
+    "test_envvar_sequence"
+   ],
+   "AC3": [
+    "test_envvar_auto_prefix"
+   ],
+   "AC4": [
+    "test_envvar_none"
+   ],
+   "AC5": [
+    "test_envvar_ctx_prefix_none"
+   ],
+   "AC6": []
+  },
+  "unfair_tests": [],
+  "rationale": "All tests provided directly map to the acceptance criteria and specification without assuming unstated behaviors, edge cases outside the spec, or wording requirements. AC6 does not have a dedicated test in the provided test suite, but all existing tests are fair and valid."
+ }
+}

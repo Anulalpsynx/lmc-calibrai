@@ -1,0 +1,86 @@
+{
+ "key": "5062d9e799895289a6186d44bcabb5591abf052a61fd514c73f2604dba32e306",
+ "stage": "filter_same",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 1289,
+  "output_tokens": 169
+ },
+ "request": {
+  "stage": "filter_same",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "For each pair of task ideas, answer: is B essentially the same task as A, reworded or renamed (same behaviour, rules and interactions)? Different behaviour, rules or interactions means NOT the same.\n\nPAIR (9,11)\nA: Display Required Flag in Option Help Output: When show_required=True is set on an Option or enabled via Context.show_required, options that have required=True append '[required]' to their help text column. By default (show_required=None/False), standard help output is unchanged. RULES ['Context.__init__ accepts show_required: bool | None = None (default None).', 'Option.__init__ accepts show_required: bool | None = None (default None).', 'When resolving help for an option in Option.get_help_record(ctx), if option.show_required is not None, use option.show_required; else if ctx is provided and ctx.show_required is not None, use ctx.show_required; else default to False.', \"If the resolved show_required is True and option.required is True, '[required]' is appended to the option's help text record.\", \"If the option already has help text, '[required]' is appended separated by a space (e.g. 'The API key. [required]'). If help text is absent, '[required]' becomes the help description.\"]\nB: Custom Environment Variable Delimiter for Multi-Value Options: When an Option with multiple=True or nargs != 1 parses its value from an environment variable, specifying envvar_split determines the delimiter used to split the raw environment string instead of defaulting to whitespace splitting. RULES ['Option.__init__ accepts envvar_split: str | None = None.', 'When an option value is resolved from ParameterSource.ENVIRONMENT for multiple=True or nargs > 1 options:', \"If envvar_split is set to a non-empty string (e.g. envvar_split=','), the raw environment string is split using value.split(envvar_split).\", 'If envvar_split is not whitespace, items in the split result have leading and trailing whitespace stripped.', 'If envvar_split is None (default), existing behavior using ParamType.split_envvar_value (whitespace splitting) remains unchanged.']\n\nPAIR (2,7)\nA: IPAddress Parameter Type for IPv4/IPv6 Validation: Adds the IPAddress parameter type class and IPADDRESS singleton constant to parse and validate IP address CLI values. RULES [\"IPAddress inherits from ParamType and has name = 'ip_address'.\", '__init__(v4=True, v6=True) allows restricting accepted IP versions. If both v4 and v6 are False, raises ValueError.', 'convert parses string values using standard library ipaddress.ip_address. Returns IPv4Address or IPv6Address instance.', 'If a string is an invalid IP address, conversion fails with BadParameter(\\'\"{value}\" is not a valid IP address.\\').', 'If v4 is False and an IPv4 address is provided, conversion fails with BadParameter(\\'\"{value}\" is an IPv4 address, but IPv4 is not allowed.\\').', 'If v6 is False and an IPv6 address is provided, conversion fails with BadParameter(\\'\"{value}\" is an IPv6 address, but IPv6 is not allowed.\\').', 'IPADDRESS is pre-instantiated with default options (v4=True, v6=True) and available at top-level click.']\nB: Choice Prefix Matching: Adds an optional match_prefix=False parameter to Choice.__init__. When match_prefix=True, Choice.convert accepts unique prefixes of valid choices. RULES ['Default match_prefix is False, preserving exact matching behaviour.', 'When match_prefix=True and the input value does not exactly match a choice, Choice.convert searches for choices starting with value (respecting case_sensitive).', 'If exactly one choice starts with value, return that matching choice.', 'If multiple choices start with value, raise BadParameter indicating that value is ambiguous.', 'If no choice starts with value, raise standard invalid choice BadParameter.']"
+   }
+  ],
+  "schema": "SameJudge",
+  "schema_def": {
+   "$defs": {
+    "SamePair": {
+     "properties": {
+      "a": {
+       "title": "A",
+       "type": "integer"
+      },
+      "b": {
+       "title": "B",
+       "type": "integer"
+      },
+      "same_task_reworded": {
+       "title": "Same Task Reworded",
+       "type": "boolean"
+      },
+      "rationale": {
+       "title": "Rationale",
+       "type": "string"
+      }
+     },
+     "required": [
+      "a",
+      "b",
+      "same_task_reworded",
+      "rationale"
+     ],
+     "title": "SamePair",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "pairs": {
+     "items": {
+      "$ref": "#/$defs/SamePair"
+     },
+     "title": "Pairs",
+     "type": "array"
+    }
+   },
+   "required": [
+    "pairs"
+   ],
+   "title": "SameJudge",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"pairs\": [\n    {\n      \"a\": 9,\n      \"b\": 11,\n      \"same_task_reworded\": false,\n      \"rationale\": \"Task A deals with displaying a required flag in option help text, whereas Task B deals with custom environment variable delimiters for multi-value options. These are completely different features and behaviours.\"\n    },\n    {\n      \"a\": 2,\n      \"b\": 7,\n      \"same_task_reworded\": false,\n      \"rationale\": \"Task A adds an IPAddress parameter type for IPv4/IPv6 validation, while Task B adds choice prefix matching to the Choice parameter type. These are distinct functionalities and rules.\"\n    }\n  ]\n}",
+ "parsed": {
+  "pairs": [
+   {
+    "a": 9,
+    "b": 11,
+    "same_task_reworded": false,
+    "rationale": "Task A deals with displaying a required flag in option help text, whereas Task B deals with custom environment variable delimiters for multi-value options. These are completely different features and behaviours."
+   },
+   {
+    "a": 2,
+    "b": 7,
+    "same_task_reworded": false,
+    "rationale": "Task A adds an IPAddress parameter type for IPv4/IPv6 validation, while Task B adds choice prefix matching to the Choice parameter type. These are distinct functionalities and rules."
+   }
+  ]
+ }
+}

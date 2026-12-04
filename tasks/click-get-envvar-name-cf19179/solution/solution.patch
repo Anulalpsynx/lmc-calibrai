@@ -1,0 +1,45 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..78e551f 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -8,6 +8,7 @@ composable.
+ from __future__ import annotations
+ 
+ from .core import Argument as Argument
++from .core import get_envvar_name as get_envvar_name
+ from .core import Command as Command
+ from .core import CommandCollection as CommandCollection
+ from .core import Context as Context
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..4b18be4 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -210,6 +210,28 @@ class ParameterSource(enum.IntEnum):
+     """Used the default specified by the parameter."""
+ 
+ 
++def get_envvar_name(param: Parameter, ctx: Context | None = None) -> list[str]:
++    """Returns a list of environment variable names that Click inspects for the
++    given parameter under the specified context.
++
++    :param param: The parameter to inspect.
++    :param ctx: Optional context to check for an automatic environment variable prefix.
++    """
++    if param.envvar is not None:
++        if isinstance(param.envvar, str):
++            return [param.envvar]
++        return list(param.envvar)
++
++    if (
++        ctx is not None
++        and ctx.auto_envvar_prefix is not None
++        and param.name is not None
++    ):
++        return [f"{ctx.auto_envvar_prefix}_{param.name.upper()}"]
++
++    return []
++
++
+ class Context:
+     """The context is a special internal object that holds state relevant
+     for the script execution at every single level.  It's normally invisible

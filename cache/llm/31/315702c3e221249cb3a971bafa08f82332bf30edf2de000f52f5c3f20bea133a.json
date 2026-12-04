@@ -1,0 +1,47 @@
+{
+ "key": "315702c3e221249cb3a971bafa08f82332bf30edf2de000f52f5c3f20bea133a",
+ "stage": "filter_probe_show-required-option-help",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 429,
+  "output_tokens": 140
+ },
+ "request": {
+  "stage": "filter_probe_show-required-option-help",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Write a short Python script that uses ONLY click's existing public API\n(click 8.5.1; nothing the proposal adds) to print the CURRENT behaviour most relevant to this proposal, so we can see\nwhether click already does it. Use click.testing.CliRunner for commands and print the output. No network, no TTY.\n\nProposed feature: Display Required Flag in Option Help Output\nBehaviour change: When show_required=True is set on an Option or enabled via Context.show_required, options that have required=True append '[required]' to their help text column. By default (show_required=None/False), standard help output is unchanged.\nRules: ['Context.__init__ accepts show_required: bool | None = None (default None).', 'Option.__init__ accepts show_required: bool | None = None (default None).', 'When resolving help for an option in Option.get_help_record(ctx), if option.show_required is not None, use option.show_required; else if ctx is provided and ctx.show_required is not None, use ctx.show_required; else default to False.', \"If the resolved show_required is True and option.required is True, '[required]' is appended to the option's help text record.\", \"If the option already has help text, '[required]' is appended separated by a space (e.g. 'The API key. [required]'). If help text is absent, '[required]' becomes the help description.\"]"
+   }
+  ],
+  "schema": "Probe",
+  "schema_def": {
+   "properties": {
+    "code": {
+     "description": "a short Python script using ONLY click's existing API that prints the current behaviour most relevant to the proposal (e.g. help output, a resolved value, an error message)",
+     "title": "Code",
+     "type": "string"
+    },
+    "what_it_shows": {
+     "title": "What It Shows",
+     "type": "string"
+    }
+   },
+   "required": [
+    "code",
+    "what_it_shows"
+   ],
+   "title": "Probe",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"code\": \"import click\\nfrom click.testing import CliRunner\\n\\n@click.command()\\n@click.option(\\\"--api-key\\\", required=True, help=\\\"The API key.\\\")\\ndef cli(api_key):\\n    pass\\n\\nrunner = CliRunner()\\nresult = runner.invoke(cli, [\\\"--help\\\"])\\nprint(result.output)\\n\",\n  \"what_it_shows\": \"Prints the current --help output for a required option without show_required enabled, demonstrating that '[required]' is not present by default in Click 8.5.1.\"\n}",
+ "parsed": {
+  "code": "import click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option(\"--api-key\", required=True, help=\"The API key.\")\ndef cli(api_key):\n    pass\n\nrunner = CliRunner()\nresult = runner.invoke(cli, [\"--help\"])\nprint(result.output)\n",
+  "what_it_shows": "Prints the current --help output for a required option without show_required enabled, demonstrating that '[required]' is not present by default in Click 8.5.1."
+ }
+}

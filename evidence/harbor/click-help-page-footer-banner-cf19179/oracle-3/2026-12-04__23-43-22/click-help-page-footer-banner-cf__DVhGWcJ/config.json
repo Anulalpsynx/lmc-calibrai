@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "tasks-seed11/click-help-page-footer-banner-cf19179"
+    },
+    "trial_name": "click-help-page-footer-banner-cf__DVhGWcJ",
+    "trials_dir": "evidence/harbor/click-help-page-footer-banner-cf19179/oracle-3/2026-12-04__23-43-22",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "b54ed264-2b9a-4bc9-b38a-a35ea1f70d67"
+}

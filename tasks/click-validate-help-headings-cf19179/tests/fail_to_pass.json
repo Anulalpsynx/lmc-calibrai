@@ -1,0 +1,8 @@
+[
+ "tests/test_factory_validate_help_headings.py::test_section_empty_or_whitespace",
+ "tests/test_factory_validate_help_headings.py::test_section_leading_trailing_whitespace",
+ "tests/test_factory_validate_help_headings.py::test_section_newline",
+ "tests/test_factory_validate_help_headings.py::test_write_heading_empty_or_whitespace",
+ "tests/test_factory_validate_help_headings.py::test_write_heading_leading_trailing_whitespace",
+ "tests/test_factory_validate_help_headings.py::test_write_heading_newlines"
+]

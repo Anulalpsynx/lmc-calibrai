@@ -1,0 +1,113 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..6f21eb3 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2999,6 +2999,8 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        interactive: bool = False,
++        prompt_message: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3010,6 +3012,9 @@ class Option(Parameter):
+             **attrs,
+         )
+ 
++        self.interactive = interactive
++        self.prompt_message = prompt_message
++
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.
+         if prompt is True:
+@@ -3509,7 +3514,17 @@ class Option(Parameter):
+         user until a valid value exists and then returns the processed
+         value as result.
+         """
+-        assert self.prompt is not None
++        if self.prompt is not None:
++            prompt_text = self.prompt
++        elif self.interactive:
++            if self.prompt_message is not None:
++                prompt_text = self.prompt_message
++            else:
++                prompt_text = self.help or (
++                    self.name.replace("_", " ").capitalize() if self.name else ""
++                )
++        else:
++            assert False
+ 
+         # Calculate the default before prompting anything to lock in the value before
+         # attempting any user interaction.
+@@ -3531,7 +3546,7 @@ class Option(Parameter):
+             # get [Y/n] or [y/N] depending on the truthy value of the default.
+             else:
+                 default = bool(default)
+-            return confirm(self.prompt, default)
++            return confirm(prompt_text, default)
+ 
+         # If show_default is given, provide this to `prompt` as well,
+         # otherwise we use `prompt`'s default behavior
+@@ -3539,18 +3554,19 @@ class Option(Parameter):
+         if self.show_default is not None:
+             prompt_kwargs["show_default"] = self.show_default
+ 
+-        return prompt(
+-            self.prompt,
+-            # Use ``None`` to inform the prompt() function to reiterate until a valid
+-            # value is provided by the user if we have no default.
+-            default=self._hide_unset(default),
+-            type=self.type,
+-            hide_input=self.hide_input,
+-            show_choices=self.show_choices,
+-            confirmation_prompt=self.confirmation_prompt,
+-            value_proc=lambda x: self.process_value(ctx, x),
+-            **prompt_kwargs,
+-        )
++        with augment_usage_errors(ctx, param=self):
++            return prompt(
++                prompt_text,
++                # Use ``None`` to inform the prompt() function to reiterate until a valid
++                # value is provided by the user if we have no default.
++                default=self._hide_unset(default),
++                type=self.type,
++                hide_input=self.hide_input,
++                show_choices=self.show_choices,
++                confirmation_prompt=self.confirmation_prompt,
++                value_proc=lambda x: self.process_value(ctx, x),
++                **prompt_kwargs,
++            )
+ 
+     def resolve_envvar_value(self, ctx: Context) -> str | None:
+         """:class:`Option` resolves its environment variable the same way as
+@@ -3670,13 +3686,24 @@ class Option(Parameter):
+         # The value wasn't set, or used the param's default, prompt for one to the user
+         # if prompting is enabled.
+         elif (
+-            (value is UNSET or source >= ParameterSource.DEFAULT_MAP)
+-            and self.prompt is not None
+-            and (self.required or self.prompt_required)
++            (value is UNSET or source > ParameterSource.DEFAULT_MAP)
++            and (
++                self.prompt is not None
++                or (
++                    self.interactive
++                    and (self.default is UNSET or source > ParameterSource.DEFAULT)
++                )
++            )
++            and (self.required or self.prompt_required or self.interactive)
+             and not ctx.resilient_parsing
+         ):
+-            value = self.prompt_for_value(ctx)
+-            source = ParameterSource.PROMPT
++            if (
++                not self.interactive
++                or self.default is UNSET
++                or source > ParameterSource.DEFAULT
++            ):
++                value = self.prompt_for_value(ctx)
++                source = ParameterSource.PROMPT
+ 
+         return value, source
+ 

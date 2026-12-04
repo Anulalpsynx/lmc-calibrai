@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "tasks/click-get-envvar-name-cf19179"
+    },
+    "trial_name": "click-get-envvar-name-cf19179__5dG6ky4",
+    "trials_dir": "evidence/harbor/click-get-envvar-name-cf19179/nop-1/2026-12-04__22-24-47",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "1dd9afc1-c27c-4ddc-9893-bfb0737b022c"
+}

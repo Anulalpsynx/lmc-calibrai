@@ -1,0 +1,263 @@
+{
+ "key": "69e6ba347255008fc64232a9d33b742d16ff5051c3bc612e84fef6b22a80e292",
+ "stage": "ideate_2",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.1-flash-lite",
+ "usage": {
+  "input_tokens": 11183,
+  "output_tokens": 1568
+ },
+ "request": {
+  "stage": "ideate_2",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "You design realistic feature-development tasks for the Python CLI library click (version at our base commit).\nPropose exactly 4 candidate features, one per grid cell below, in the same order. Each must be substantively\ndifferent in behaviour, rules or interactions from the others (not the same idea renamed).\n\nGrid cells:\n1. subsystem=prompts_termui (Interactive helpers: prompt, confirm, progress bars, style/secho, pause, edit, getchar.); change kind=new_capability: a new capability (new public function, class, parameter type or option that did not exist)\n2. subsystem=parameter_types (ParamType subclasses and value conversion (click.types): Choice, IntRange, Path, File, DateTime, Tuple, custom types.); change kind=opt_in_behaviour_change: an opt-in change to existing behaviour (a new flag/parameter that changes how an existing feature behaves; default behaviour unchanged)\n3. subsystem=testing_utilities (click.testing: CliRunner, Result, isolated filesystem, input/output capture.); change kind=opt_in_behaviour_change: an opt-in change to existing behaviour (a new flag/parameter that changes how an existing feature behaves; default behaviour unchanged)\n4. subsystem=commands_groups_context (Command, Group, chaining, Context objects, invocation, decorators and context passing to subcommands.); change kind=new_interaction: a new interaction between existing components (e.g. how groups pass data to subcommands, how defaults interact with envvars, how types interact with help)\n\nHard requirements for every candidate:\n- It is a FEATURE or an opt-in behaviour change. NOT a bug fix, NOT a refactor, NOT docs or typing only.\n- Default behaviour of existing code stays exactly the same (backward compatible); all existing tests keep passing.\n- It must not already exist in click (check the API listing and changelog below) and must not be a known upstream addition.\n- Implementable inside src/click/ in roughly 40-250 lines, without new dependencies.\n- Checkable by deterministic offline pytest tests (click.testing.CliRunner, direct API calls); no TTY, network, credentials, sleeping or timing.\n- Realism comes from genuine needs of people writing command-line tools with click. Do NOT add any industry or business story.\n- No security vulnerabilities, malicious code, network access or real credentials.\n- Use precise names: give every new public identifier in new_identifiers, and exact signatures in api_surface.\n\nPublic API of click: Abort, Argument, BOOL, BadArgumentUsage, BadOptionUsage, BadParameter, Choice, ClickException, Command, CommandCollection, Context, DateTime, FLOAT, File, FileError, FloatRange, Group, HelpFormatter, INT, IntRange, MissingParameter, NoSuchCommand, NoSuchOption, Option, ParamType, Parameter, ParameterSource, Path, STRING, Tuple, UNPROCESSED, UUID, UsageError, argument, clear, command, confirm, confirmation_option, custom_version_option, echo, echo_via_pager, edit, format_filename, get_app_dir, get_current_context, get_pager_file, getchar, group, help_option, launch, make_pass_decorator, open_file, option, pass_context, pass_obj, password_option, pause, progressbar, prompt, secho, style, unstyle, version_option, wrap_text\n\nRelevant modules (signatures):\n# module _termui_impl.py (970 lines)\ndef get_pager_file(color: bool | None=None) -> t.Generator[t.TextIO, None, None]  # Context manager.\ndef open_url(url: str, wait: bool=False, locate: bool=False) -> int  # \nclass ProgressBar(t.Generic[V]):  # \n    def __init__(self, iterable: cabc.Iterable[V] | None, length: int | None=None, fill_char: str='#', empty_char: str=' ', bar_template: str='%(bar)s', info_sep: str='  ', hidden: bool=False, show_eta: bool=True, show_percent: bool | None=None, show_pos: bool=False, item_show_func: t.Callable[[V | None], str | None] | None=None, label: str | None=None, file: t.TextIO | None=None, color: bool | None=None, update_min_steps: int=1, width: int=30) -> None\n    def render_finish(self) -> None\n    def pct(self) -> float\n    def time_per_iteration(self) -> float\n    def eta(self) -> float\n    def format_eta(self) -> str\n    def format_pos(self) -> str\n    def format_pct(self) -> str\n    def format_bar(self) -> str\n    def format_progress_line(self) -> str\n    def render_progress(self) -> None\n    def make_step(self, n_steps: int) -> None\n    def update(self, n_steps: int, current_item: V | None=None) -> None\n    def finish(self) -> None\n    def generator(self) -> cabc.Iterator[V]\nclass _PagerWriter():  # Wrap a pager's output stream to strip ANSI styling when colors are disabled.\n    def __init__(self, stream: t.TextIO, color: bool) -> None\n    def write(self, text: str) -> int\n    def writelines(self, lines: cabc.Iterable[str]) -> None\n    def flush(self) -> None\n    def close(self) -> None\nclass Editor():  # \n    def __init__(self, editor: str | None=None, env: cabc.Mapping[str, str] | None=None, require_save: bool=True, extension: str='.txt') -> None\n    def get_editor(self) -> str\n    def edit_files(self, filenames: cabc.Iterable[str | os.PathLike[str]]) -> None\n    def edit(self, text: bytes | bytearray) -> bytes | None\n    def edit(self, text: str | None) -> str | None\n    def edit(self, text: str | bytes | bytearray | None) -> str | bytes | None\n\n# module core.py (3825 lines)\ndef batch(iterable: cabc.Iterable[V], batch_size: int) -> list[tuple[V, ...]]  # \ndef augment_usage_errors(ctx: Context, param: Parameter | None=None) -> cabc.Generator[None]  # Context manager that attaches extra information to exceptions.\ndef iter_params_for_processing(invocation_order: cabc.Sequence[Parameter], declaration_order: cabc.Sequence[Parameter]) -> list[Parameter]  # Returns all declared parameters in the order they should be processed.\nclass ParameterSource(enum.IntEnum):  # This is an :class:`~enum.IntEnum` that indicates the source of a parameter's value.\nclass Context():  # The context is a special internal object that holds state relevant for the script execution at every\n    def __init__(self, command: Command, parent: Context | None=None, info_name: str | None=None, obj: t.Any | None=None, auto_envvar_prefix: str | None=None, default_map: cabc.MutableMapping[str, t.Any] | None=None, terminal_width: int | None=None, max_content_width: int | None=None, resilient_parsing: bool=False, allow_extra_args: bool | None=None, allow_interspersed_args: bool | None=None, ignore_unknown_options: bool | None=None, help_option_names: list[str] | None=None, token_normalize_func: t.Callable[[str], str] | None=None, color: bool | None=None, show_default: bool | None=None) -> None\n    def protected_args(self) -> list[str]\n    def to_info_dict(self) -> dict[str, t.Any]\n    def scope(self, cleanup: bool=True) -> cabc.Generator[Context]\n    def meta(self) -> dict[str, t.Any]\n    def make_formatter(self) -> HelpFormatter\n    def with_resource(self, context_manager: AbstractContextManager[V]) -> V\n    def call_on_close(self, f: t.Callable[..., t.Any]) -> t.Callable[..., t.Any]\n    def close(self) -> None\n    def command_path(self) -> str\n    def find_root(self) -> Context\n    def find_object(self, object_type: type[V]) -> V | None\n    def ensure_object(self, object_type: type[V]) -> V\n    def lookup_default(self, name: str, call: t.Literal[True]=True) -> t.Any | None\n    def lookup_default(self, name: str, call: t.Literal[False]=...) -> t.Any | t.Callable[[], t.Any] | None\n    def lookup_default(self, name: str, call: bool=True) -> t.Any | None\n    def fail(self, message: str) -> t.NoReturn\n    def abort(self) -> t.NoReturn\n    def exit(self, code: int=0) -> t.NoReturn\n    def get_usage(self) -> str\n    def get_help(self) -> str\n    def invoke(self, callback: t.Callable[..., V], /, *args: t.Any, **kwargs: t.Any) -> V\n    def invoke(self, callback: Command, /, *args: t.Any, **kwargs: t.Any) -> t.Any\n    def invoke(self, callback: Command | t.Callable[..., V], /, *args: t.Any, **kwargs: t.Any) -> t.Any | V\n    def forward(self, cmd: Command, /, *args: t.Any, **kwargs: t.Any) -> t.Any\n    def set_parameter_source(self, name: str, source: ParameterSource) -> None\n    def get_parameter_source(self, name: str) -> ParameterSource | None\nclass Command():  # Commands are the basic building block of command line interfaces in Click.  A basic command handles \n    def __init__(self, name: str | None, context_settings: cabc.MutableMapping[str, t.Any] | None=None, callback: t.Callable[..., t.Any] | None=None, params: list[Parameter] | None=None, help: str | None=None, epilog: str | None=None, short_help: str | None=None, options_metavar: str | None='[OPTIONS]', add_help_option: bool=True, no_args_is_help: bool=False, hidden: bool=False, deprecated: bool | str=False) -> None\n    def to_info_dict(self, ctx: Context) -> dict[str, t.Any]\n    def get_usage(self, ctx: Context) -> str\n    def get_params(self, ctx: Context) -> list[Parameter]\n    def format_usage(self, ctx: Context, formatter: HelpFormatter) -> None\n    def collect_usage_pieces(self, ctx: Context) -> list[str]\n    def get_help_option_names(self, ctx: Context) -> list[str]\n    def get_help_option(self, ctx: Context) -> Option | None\n    def make_parser(self, ctx: Context) -> _OptionParser\n    def get_help(self, ctx: Context) -> str\n    def get_short_help_str(self, limit: int=45) -> str\n    def format_help(self, ctx: Context, formatter: HelpFormatter) -> None\n    def format_help_text(self, ctx: Context, formatter: HelpFormatter) -> None\n    def format_options(self, ctx: Context, formatter: HelpFormatter) -> None\n    def format_arguments(self, ctx: Context, formatter: HelpFormatter) -> None\n    def format_epilog(self, ctx: Context, formatter: HelpFormatter) -> None\n    def make_context(self, info_name: str | None, args: list[str], parent: Context | None=None, **extra: t.Any) -> Context\n    def parse_args(self, ctx: Context, args: list[str]) -> list[str]\n    def invoke(self, ctx: Context) -> t.Any\n    def shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]\n    def main(self, args: cabc.Sequence[str] | None=None, prog_name: str | None=None, complete_var: str | None=None, standalone_mode: t.Literal[True]=True, **extra: t.Any) -> t.NoReturn\n    def main(self, args: cabc.Sequence[str] | None=None, prog_name: str | None=No\n\n# module decorators.py (625 lines)\ndef pass_context(f: t.Callable[te.Concatenate[Context, P], R]) -> t.Callable[P, R]  # Marks a callback as wanting to receive the current context object as first argument.\ndef pass_obj(f: t.Callable[te.Concatenate[T, P], R]) -> t.Callable[P, R]  # Similar to :func:`pass_context`, but only pass the object on the context onwards (:attr:`Context.obj\ndef make_pass_decorator(object_type: type[T], ensure: bool=False) -> t.Callable[[t.Callable[te.Concatenate[T, P], R]], t.Callable[P, R]]  # Given an object type this creates a decorator that will work similar to :func:`pass_obj` but instead\ndef pass_meta_key(key: str, *, doc_description: str | None=None) -> t.Callable[[t.Callable[te.Concatenate[T, P], R]], t.Callable[P, R]]  # Create a decorator that passes a key from :attr:`click.Context.meta` as the first argument to the de\ndef command(name: _AnyCallable) -> Command  # \ndef command(name: str | None, cls: type[CmdType], **attrs: t.Any) -> t.Callable[[_AnyCallable], CmdType]  # \ndef command(name: None=None, *, cls: type[CmdType], **attrs: t.Any) -> t.Callable[[_AnyCallable], CmdType]  # \ndef command(name: str | None=..., cls: None=None, **attrs: t.Any) -> t.Callable[[_AnyCallable], Command]  # \ndef command(name: str | _AnyCallable | None=None, cls: type[CmdType] | None=None, **attrs: t.Any) -> Command | t.Callable[[_AnyCallable], Command | CmdType]  # Creates a new :class:`Command` and uses the decorated function as callback.  This will also automati\ndef group(name: _AnyCallable) -> Group  # \ndef group(name: str | None, cls: type[GrpType], **attrs: t.Any) -> t.Callable[[_AnyCallable], GrpType]  # \ndef group(name: None=None, *, cls: type[GrpType], **attrs: t.Any) -> t.Callable[[_AnyCallable], GrpType]  # \ndef group(name: str | None=..., cls: None=None, **attrs: t.Any) -> t.Callable[[_AnyCallable], Group]  # \ndef group(name: str | _AnyCallable | None=None, cls: type[GrpType] | None=None, **attrs: t.Any) -> Group | t.Callable[[_AnyCallable], Group | GrpType]  # Creates a new :class:`Group` with a function as callback.  This works otherwise the same as :func:`c\ndef argument(*param_decls: str, cls: type[Argument] | None=None, **attrs: t.Any) -> t.Callable[[FC], FC]  # Attaches an argument to the command.  All positional arguments are passed as parameter declarations \ndef option(*param_decls: str, cls: type[Option] | None=None, **attrs: t.Any) -> t.Callable[[FC], FC]  # Attaches an option to the command.  All positional arguments are passed as parameter declarations to\ndef confirmation_option(*param_decls: str, **kwargs: t.Any) -> t.Callable[[FC], FC]  # Add a ``--yes`` option which shows a prompt before continuing if not passed. If the prompt is declin\ndef password_option(*param_decls: str, **kwargs: t.Any) -> t.Callable[[FC], FC]  # Add a ``--password`` option which prompts for a password, hiding input and asking to enter the value\ndef version_option(version: str | None=None, *param_decls: str, package_name: str | None=None, prog_name: str | None=None, message: str | None=None, **kwargs: t.Any) -> t.Callable[[FC], FC]  # Add a ``--version`` option which immediately prints the version number and exits the program.\ndef custom_version_option(callback: t.Callable[[Context], str], *param_decls: str, **kwargs: t.Any) -> t.Callable[[FC], FC]  # Add a ``--version`` option whose output is produced by ``callback``.\ndef help_option(*param_decls: str, **kwargs: t.Any) -> t.Callable[[FC], FC]  # Pre-configured ``--help`` option which immediately prints the help page and exits the program.\n\n# module globals.py (67 lines)\ndef get_current_context(silent: t.Literal[False]=False) -> Context  # \ndef get_current_context(silent: bool=...) -> Context | None  # \ndef get_current_context(silent: bool=False) -> Context | None  # Returns the current click context.  This can be used as a way to access the current context object f\ndef push_context(ctx: Context) -> None  # Pushes a new context to the current stack.\ndef pop_context() -> None  # Removes the top level from the stack.\ndef resolve_color_default(color: bool | None=None) -> bool | None  # Internal helper to get the default value of the color flag.  If a value is passed it's returned unch\n\n# module termui.py (1024 lines)\ndef hidden_prompt_func(prompt: str) -> str  # \ndef prompt(text: str, default: str | None=None, hide_input: bool=False, confirmation_prompt: bool | str=False, type: None=None, value_proc: None=None, prompt_suffix: str=': ', show_default: bool | str=True, err: bool=False, show_choices: bool=True) -> str  # \ndef prompt(text: str, default: V | str | None=None, hide_input: bool=False, confirmation_prompt: bool | str=False, type: ParamType[V, str] | type[V] | None=None, value_proc: t.Callable[[str], V] | None=None, prompt_suffix: str=': ', show_default: bool | str=True, err: bool=False, show_choices: bool=True) -> V  # \ndef prompt(text: str, default: V | str | None=None, hide_input: bool=False, confirmation_prompt: bool | str=False, type: ParamType[V, str] | type[V] | None=None, value_proc: t.Callable[[str], V] | None=None, prompt_suffix: str=': ', show_default: bool | str=True, err: bool=False, show_choices: bool=True) -> V  # Prompts a user for input.  This is a convenience function that can be used to prompt a user for inpu\ndef confirm(text: str, default: bool | None=False, abort: bool=False, prompt_suffix: str=': ', show_default: bool=True, err: bool=False) -> bool  # Prompts for confirmation (yes/no question).\ndef get_pager_file(color: bool | None=None) -> t.ContextManager[t.TextIO]  # Context manager.\ndef echo_via_pager(text_or_generator: cabc.Iterable[str] | t.Callable[[], cabc.Iterable[str]] | str, color: bool | None=None) -> None  # This function takes a text and shows it via an environment specific pager on stdout.\ndef progressbar(*, length: int, label: str | None=None, hidden: bool=False, show_eta: bool=True, show_percent: bool | None=None, show_pos: bool=False, fill_char: str='#', empty_char: str='-', bar_template: str='%(label)s  [%(bar)s]  %(info)s', info_sep: str='  ', width: int=36, file: t.TextIO | None=None, color: bool | None=None, update_min_steps: int=1) -> ProgressBar[int]  # \ndef progressbar(iterable: cabc.Iterable[V] | None=None, length: int | None=None, label: str | None=None, hidden: bool=False, show_eta: bool=True, show_percent: bool | None=None, show_pos: bool=False, item_show_func: t.Callable[[V | None], str | None] | None=None, fill_char: str='#', empty_char: str='-', bar_template: str='%(label)s  [%(bar)s]  %(info)s', info_sep: str='  ', width: int=36, file: t.TextIO | None=None, color: bool | None=None, update_min_steps: int=1) -> ProgressBar[V]  # \ndef progressbar(iterable: cabc.Iterable[V] | None=None, length: int | None=None, label: str | None=None, hidden: bool=False, show_eta: bool=True, show_percent: bool | None=None, show_pos: bool=False, item_show_func: t.Callable[[V | None], str | None] | None=None, fill_char: str='#', empty_char: str='-', bar_template: str='%(label)s  [%(bar)s]  %(info)s', info_sep: str='  ', width: int=36, file: t.TextIO | None=None, color: bool | None=None, update_min_steps: int=1) -> ProgressBar[V]  # This function creates an iterable context manager that can be used to iterate over something while s\ndef clear() -> None  # Clears the terminal screen.  This will have the effect of clearing the whole visible space of the te\ndef style(text: t.Any, fg: int | tuple[int, int, int] | str | None=None, bg: int | tuple[int, int, int] | str | None=None, bold: bool | None=None, dim: bool | None=None, underline: bool | None=None, overline: bool | None=None, italic: bool | None=None, blink: bool | None=None, reverse: bool | None=None, strikethrough: bool | None=None, reset: bool=True) -> str  # Styles a text with ANSI styles and returns the new string.  By default the styling is self contained\ndef unstyle(text: str) -> str  # Removes ANSI styling information from a string.  Usually it's not necessary to use this function as \ndef secho(message: t.Any | None=None, file: t.IO[t.AnyStr] | None=None, nl: bool=True, err: bool=False, color: bool | None=None, **styles: t.Any) -> None  # This function combines :func:`echo` and :func:`style` into one call.  As such the following two call\ndef edit(text: bytes | bytearray, editor: str | None=None, env: cabc.Mapping[str, str] | None=None, require_save: bool=False, extension: str='.txt') -> bytes | None  # \ndef edit(text: str, editor: str | None=None, env: cabc.Mapping[str, str] | None=None, require_save: bool=True, extension: str='.txt') -> str | None  # \ndef edit(text: None=None, editor: str | None=None, env: cabc.Mapping[str, str] | None=None, require_save: bool=True, extension: str='.txt', filename: str | os.PathLike[str] | cabc.Iterable[str | os.PathLike[str]] | None=None) -> None  # \ndef edit(text: str | bytes | bytearray | None=None, editor: str | None=None, env: cabc.Mapping[str, str] | None=None, require_save: bool=True, extension: str='.txt', filename: str | os.PathLike[str] | cabc.Iterable[str | os.PathLike[str]] | None=None) -> str | bytes | bytearray | None  # Edits the given text in the defined editor.  If an editor is given (should be the full path to the e\ndef launch(url: str, wait:\n\n# module testing.py (796 lines)\ndef make_input_stream(input: str | bytes | t.IO[t.Any] | None, charset: str) -> t.BinaryIO  # \nclass EchoingStdin():  # \n    def __init__(self, input: t.BinaryIO, output: t.BinaryIO) -> None\n    def read(self, n: int=-1) -> bytes\n    def read1(self, n: int=-1) -> bytes\n    def readline(self, n: int=-1) -> bytes\n    def readlines(self) -> list[bytes]\nclass _FDCapture():  # Redirect a file descriptor to a temporary file for capture.\n    def __init__(self, targetfd: int) -> None\n    def start(self) -> None\n    def stop(self) -> bytes\nclass BytesIOCopy(io.BytesIO):  # Patch ``io.BytesIO`` to let the written stream be copied to another.\n    def __init__(self, copy_to: io.BytesIO) -> None\n    def flush(self) -> None\n    def write(self, b: ReadableBuffer) -> int\nclass StreamMixer():  # Mixes `<stdout>` and `<stderr>` streams.\n    def __init__(self) -> None\nclass _NamedTextIOWrapper(io.TextIOWrapper):  # A :class:`~io.TextIOWrapper` with custom ``name`` and ``mode`` that does not close its underlying bu\n    def __init__(self, buffer: t.BinaryIO, name: str, mode: str, **kwargs: t.Any) -> None\n    def close(self) -> None\n    def fileno(self) -> int\n    def name(self) -> str\n    def mode(self) -> str\nclass Result():  # Holds the captured result of an invoked CLI script.\n    def __init__(self, runner: CliRunner, stdout_bytes: bytes, stderr_bytes: bytes, output_bytes: bytes, return_value: t.Any, exit_code: int, exception: BaseException | None, exc_info: ExceptionInfo | None=None) -> None\n    def output(self) -> str\n    def stdout(self) -> str\n    def stderr(self) -> str\nclass CliRunner():  # The CLI runner provides functionality to invoke a Click command line script for unittesting purposes\n    def __init__(self, charset: str='utf-8', env: cabc.Mapping[str, str | None] | None=None, echo_stdin: bool=False, catch_exceptions: bool=True, capture: CaptureMode='sys') -> None\n    def get_default_prog_name(self, cli: Command) -> str\n    def make_env(self, overrides: cabc.Mapping[str, str | None] | None=None) -> cabc.Mapping[str, str | None]\n    def isolation(self, input: str | bytes | t.IO[t.Any] | None=None, env: cabc.Mapping[str, str | None] | None=None, color: bool=False) -> cabc.Generator[tuple[io.BytesIO, io.BytesIO, io.BytesIO]]\n    def invoke(self, cli: Command, args: str | cabc.Sequence[str] | None=None, input: str | bytes | t.IO[t.Any] | None=None, env: cabc.Mapping[str, str | None] | None=None, catch_exceptions: bool | None=None, color: bool=False, **extra: t.Any) -> Result\n    def isolated_filesystem(self, temp_dir: str | os.PathLike[str] | None=None) -> cabc.Generator[str]\n\n# module types.py (1437 lines)\ndef convert_type(ty: None, default: None=None) -> StringParamType  # \ndef convert_type(ty: type | ParamType[t.Any], default: t.Any | None=None) -> ParamType[t.Any]  # \ndef convert_type(ty: t.Any | None, default: t.Any | None=None) -> ParamType[t.Any]  # \ndef convert_type(ty: t.Any | None=None, default: t.Any | None=None) -> ParamType[t.Any]  # Find the most appropriate :class:`ParamType` for the given Python type. If the type isn't provided, \nclass ParamTypeInfoDict(t.TypedDict):  # \nclass ParamType(t.Generic[_ValueT_co, _InputT_contra], abc.ABC):  # Represents the type of a parameter. Validates and converts values from the command line or Python in\n    def to_info_dict(self) -> ParamTypeInfoDict\n    def get_metavar(self, param: Parameter, ctx: Context) -> str | None\n    def get_missing_message(self, param: Parameter, ctx: Context | None) -> str | None\n    def convert(self, value: _InputT_contra, param: Parameter | None, ctx: Context | None) -> _ValueT_co\n    def split_envvar_value(self, rv: str) -> cabc.Sequence[str]\n    def fail(self, message: str, param: Parameter | None=None, ctx: Context | None=None) -> t.NoReturn\n    def shell_complete(self, ctx: Context, param: Parameter, incomplete: str) -> list[CompletionItem]\nclass CompositeParamType(ParamType[_ValueT_co]):  # \n    def arity(self) -> int\nclass FuncParamType(ParamType[_ValueT_co], t.Generic[_ValueT_contra, _ValueT_co]):  # \n    def __init__(self, func: t.Callable[[_ValueT_contra], _ValueT_co]) -> None\n    def to_info_dict(self) -> FuncParamTypeInfoDict[_ValueT_contra, _ValueT_co]\n    def convert(self, value: _ValueT_contra, param: Parameter | None, ctx: Context | None) -> _ValueT_co\nclass UnprocessedParamType(ParamType[t.Any]):  # \n    def convert(self, value: _ValueT, param: Parameter | None, ctx: Context | None) -> _ValueT\nclass StringParamType(ParamType[str]):  # \n    def convert(self, value: t.Any, param: Parameter | None, ctx: Context | None) -> str\nclass Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):  # The choice type allows a value to be checked against a fixed set of supported values.\n    def __init__(self, choices: cabc.Iterable[_ValueT_co], case_sensitive: bool=True) -> None\n    def to_info_dict(self) -> ChoiceInfoDict[_ValueT_co]\n    def normalize_choice(self, choice: object, ctx: Context | None) -> str\n    def get_metavar(self, param: Parameter, ctx: Context) -> str | None\n    def get_missing_message(self, param: Parameter, ctx: Context | None) -> str\n    def convert(self, value: t.Any, param: Parameter | None, ctx: Context | None) -> _ValueT_co\n    def get_invalid_choice_message(self, value: t.Any, ctx: Context | None) -> str\n    def shell_complete(self, ctx: Context, param: Parameter, incomplete: str) -> list[CompletionItem]\nclass DateTimeInfoDict(ParamTypeInfoDict):  # \nclass DateTime(ParamType[datetime]):  # The DateTime type converts date strings into `datetime` objects.\n    def __init__(self, formats: cabc.Sequence[str] | None=None)\n    def to_info_dict(self) -> DateTimeInfoDict\n    def get_metavar(self, param: Parameter, ctx: Context) -> str\n    def convert(self, value: t.Any, param: Parameter | None, ctx: Context | None) -> datetime\nclass _NumberParamTypeBase(ParamType[_ValueT_co], t.Generic[_ValueT_contra, _ValueT_co]):  # \n    def convert(self, value: _ValueT_contra, param: Parameter | None, ctx: Context | None) -> _ValueT_co\nclass _NumberRangeBase(_NumberParamTypeBase[_ValueT_contra, _FloatValueT_co], t.Generic[_ValueT_contra, _FloatValueT_co]):  # \n    def __init__(self, min: _FloatValueT_co | None=None, max: _FloatValueT_co | None=None, min_open: bool=False, max_open: bool=False, clamp: bool=False) -> None\n    def to_info_dict(self) -> NumberRangeInfoDict[_FloatValueT_co]\n    def convert(self, value: _ValueT_contra, param: Parameter | None, ctx: Context | None) -> _FloatValueT_co\nclass IntParamType(_NumberParamTypeBase[t.SupportsInt | t.SupportsIndex, int]):  # \nclass IntRange(_NumberRangeBase[int, int], IntParamType):  # Restrict an :data:`click.INT` value to a range of accepted values. See :ref:`ranges`.\nclass FloatParamType(_NumberParamTypeBase[t.SupportsFloat | t.SupportsIndex, float]):  # \nclass FloatRange(_NumberRangeBase[float, float], FloatParamType):  # Restrict a :data:`click.FLOAT` value to a range of accepted values. See :ref:`ranges`.\n    def __init__(self, min: float | None=None, max: float | None=None, min_open: bool=False, max_open: bool=False, clamp: bool=False) -> None\nclass BoolParamType(ParamType[bool]):  # \n    def str_to_bool(value: str | bool) -> bool | None\n    def convert(self, value: t.Any, param: Parameter | None, ctx: Context | None) -> bool\nclass UUIDParameterType(ParamType[uuid.UUID]):  # \n    def convert(self, value: uuid.UUID | str, param: Parameter | None, ctx: Context | None) -> uuid.UUID\nclass FileInfoDict(ParamTypeInfoDict):  # \nclass File(ParamType[t.IO[t.Any]]):  # Declares a parameter to be a file for reading or writing.  The file is automatically\n\n# module utils.py (676 lines)\ndef make_str(value: t.Any) -> str  # Converts a value into a valid string.\ndef echo(message: object=None, file: t.IO[t.Any] | None=None, nl: bool=True, err: bool=False, color: bool | None=None) -> None  # Print a message and newline to stdout or a file. This should be used instead of :func:`print` becaus\ndef open_file(filename: str | os.PathLike[str], mode: str='r', encoding: str | None=None, errors: str | None='strict', lazy: bool=False, atomic: bool=False) -> t.IO[t.Any]  # Open a file, with extra behavior to handle ``'-'`` to indicate a standard stream, lazy open on write\ndef format_filename(filename: str | bytes | os.PathLike[str] | os.PathLike[bytes], shorten: bool=False) -> str  # Format a filename as a string for display. Ensures the filename can be displayed by replacing any in\ndef get_app_dir(app_name: str, roaming: bool=True, force_posix: bool=False) -> str  # Returns the config folder for the application.  The default behavior is to return whatever is most a\nclass _LazyFile():  # A lazy file works like a regular file but it does not fully open the file but it does perform some b\n    def __init__(self, filename: str | os.PathLike[str], mode: str='r', encoding: str | None=None, errors: str | None='strict', atomic: bool=False) -> None\n    def open(self) -> t.IO[t.Any]\n    def close(self) -> None\n    def close_intelligently(self) -> None\nclass _KeepOpenFile():  # Proxy a file object but keep it open across a ``with`` block.\n    def __init__(self, file: t.IO[t.Any]) -> None\nclass _PacifyFlushWrapper():  # This wrapper is used to catch and suppress BrokenPipeErrors resulting from ``.flush()`` being called\n    def __init__(self, wrapped: t.IO[t.Any]) -> None\n    def flush(self) -> None\n\nRecent changelog of click (features that already exist; do not propose these):\n## Version 8.5.1\n\nReleased 2026-11-09\n\n- Fix `copy.deepcopy()` and `pickle` on a `Parameter`, `Option` or `Command`. {pr}`3805`\n- A `KeyboardInterrupt` arriving while `Command.main()` reports an abort or an error,\n  or while it exits, no longer escapes as an unhandled traceback. The command still\n  exits with the intended code; only the message may be lost. {issue}`3802`\n- Add {meth}`Option.get_help_spec`, which returns the option's left help\n  column even when the option is hidden. {meth}`Option.get_help_record` still\n  returns `None` for hidden options, so help screens are unchanged. {pr}`3821`\n- The `Positional arguments` help section lists every argument of the command,\n  not only the documented ones. An argument with no `help` gets an empty\n  description, the same way an option with no `help` does. {pr}`3860`\n- {meth}`Argument.get_help_record` always returns a tuple. It used to return\n  `None` for an argument with no `help`. {pr}`3860`\n- Document which types are inferred from `default`, and what an unrecognized\n  `type` callable does to a command-line value. {issue}`3036` {pr}`3808`\n- `path_type` narrows the converted value's type for `convert` and `prompt`.\n  {issue}`3822` {pr}`3858`\n- {class}`Parameter` accepts a new `help` argument and {class}`Option` and {class}`Argument`\n  inherits it. {meth}`Parameter.to_info_dict` now reports `help` for every kind of parameter.\n  {pr}`3861`\n- A command's short help no longer stops at an abbreviation such as `vs.` or `e.g.`\n  inside the first sentence. A period ends the sentence only when it closes the text\n  or the next word does not start in lowercase. {pr}`3865`\n- With `show_envvar=True`, an option's error message now prints all variables of an\n  `envvar` sequence instead of the `repr` of the sequence. {pr}`3884`\n- An empty `envvar`, such as `[]` or `\"\"`, shows the same help and error message as\n  no `envvar` when `show_envvar=True`. The help screen used to show `[env var: ]`.\n  {pr}`3884`\n- Align command's deprecated help text to options and arguments: do not translate the\n  command's own help text, only the `(DEPRECATED)` label. {pr}`3901`\n\n## Version 8.5.0\n\nReleased 2026-08-24\n\n- Add built-in shell completion support for PowerShell (Windows PowerShell\n  5.1+ and pwsh 7+) alongside the existing `bash`, `zsh`, and `fish`\n  completers. Use `_FOO_BAR_COMPLETE=powershell_source foo-bar` to generate\n  the completion script. {issue}`2672` {pr}`3637`\n- Supported versions of Windows enable ANSI terminal styles by default.\n  Colorama is no longer a dependency and is not used. {issue}`2986` {pr}`3505`\n- {class}`Argument` accepts a `help` parameter, and help output includes\n  a `Positional arguments` section when argument help is available. {issue}`2983` {pr}`3473`\n- `confirm()` and `prompt()` strip ANSI color and style codes from the\n  prompt when the output stream does not support them, matching `echo()`.\n  This stripping was lost in `8.4.0` when {pr}`2969` began writing the\n  prompt with `input()` directly. {issue}`3572` {pr}`3653`\n- Fix test failures when using pytest >= 9.1. {pr}`3656`\n- {class}`Path` with `allow_dash=True` no longer triggers a `BytesWarning`,\n  an error under `python -bb`, when checking a value against the `-`\n  convention. {issue}`2877` {pr}`3642`\n- Add {func}`custom_version_option`, a `--version` option whose output is\n  produced by a callback, covering cases {func}`version_option` intentionally\n  does not. The feature set of {func}`version_option` is now frozen. {pr}`3581`\n- `style()` and `secho()` no longer silently drop the 256-color index `0`\n  (black) passed as `fg` or `bg`, and now validate color arguments. Invalid\n  colors raise a `ValueError` instead of a `TypeError`. {pr}`3677`\n- The automatic help option stores its value under the reserved name\n  `_click_default_help` instead of `help`, so a parameter named `help` no\n  longer breaks parsing. The new name is visible in\n  {meth}`Command.to_info_dict` output. Parameters that overwrite each other's\n  value trigger a warning: an argument sharing its name with another\n  parameter, or any parameter claiming the reserved name. Options may still\n  share a name to compete for the same value (feature switches).\n  {issue}`2819` {pr}`3678`\n- `unstyle` and the ANSI handling behind help-text wrapping now strip the full\n  CSI escape-sequence grammar. {pr}`3681`\n- Streamline `Option` flag handling: the flag-kind, type, lazy-default and\n  validation steps in `Option.__init__` move into focused helpers, and\n  `flag_value` and `default` keep their unset sentinel at construction\n  (resolved lazily on read) so `is UNSET` reliably tells a user-supplied value\n  from an auto-derived one. Runtime behavior is unchanged, but\n  {meth}`Parameter.to_info_dict` now resolves `default=True` on a feature\n  switch to its `flag_value`, matching what the function receives at call\n  time. {pr}`3641`\n- {func}`get_binary_stream` and {func}`get_text_stream` are deprecated and\n  will be removed in Click 9.0. {issue}`3481` {pr}`3695`\n- The following `click.utils` names were never intentionally public and are\n  now private (`_`-prefixed). The old names remain available with a\n  `DeprecationWarning` until Click 9.0: `LazyFile`, `KeepOpenFile`,\n  `make_default_short_help`, `PacifyFlushWrapper`, and `safecall`.\n  {issue}`3099` {pr}`3695`\n- Deprecate {meth}`CliRunner.isolated_filesystem`. It relies on\n  {func}`os.chdir`, which mutates process-global state and is not\n  thread-safe. The helper predates Python 3 and modern pytest: use a\n  temporary directory ({class}`tempfile.TemporaryDirectory` or pytest's\n  `tmp_path` fixture) with absolute paths instead. For running tests in\n  parallel, use process-based isolation (such as `pytest-xdist`) rather\n  than threads, since {meth}`CliRunner.invoke` also redirects the\n  process-global standard streams. {issue}`3501` {issue}`3700` {pr}`3704`\n- `prompt()` is now generically typed and returns the type produced by\n  `type`, `value_proc`, or a matching `default` instead of `A\n"
+   }
+  ],
+  "schema": "CandidateBatch",
+  "schema_def": {
+   "$defs": {
+    "Candidate": {
+     "properties": {
+      "title": {
+       "title": "Title",
+       "type": "string"
+      },
+      "slug": {
+       "description": "short kebab-case name, 2-5 words, e.g. 'choice-aliases'",
+       "title": "Slug",
+       "type": "string"
+      },
+      "subsystem": {
+       "title": "Subsystem",
+       "type": "string"
+      },
+      "change_kind": {
+       "title": "Change Kind",
+       "type": "string"
+      },
+      "user_story": {
+       "description": "As a CLI developer using click, I want ... so that ...",
+       "title": "User Story",
+       "type": "string"
+      },
+      "behaviour_delta": {
+       "description": "exactly what behaves differently after the change",
+       "title": "Behaviour Delta",
+       "type": "string"
+      },
+      "rules": {
+       "description": "precise behavioural rules, including edge cases and error behaviour",
+       "items": {
+        "type": "string"
+       },
+       "title": "Rules",
+       "type": "array"
+      },
+      "interactions": {
+       "description": "how it interacts with existing click features",
+       "items": {
+        "type": "string"
+       },
+       "title": "Interactions",
+       "type": "array"
+      },
+      "api_surface": {
+       "description": "new or changed public API: full signatures with defaults",
+       "items": {
+        "type": "string"
+       },
+       "title": "Api Surface",
+       "type": "array"
+      },
+      "new_identifiers": {
+       "description": "every NEW public name (functions, classes, parameters, attributes) the feature introduces",
+       "items": {
+        "type": "string"
+       },
+       "title": "New Identifiers",
+       "type": "array"
+      },
+      "touched_modules": {
+       "description": "files under src/click/ expected to change, e.g. 'types.py'",
+       "items": {
+        "type": "string"
+       },
+       "title": "Touched Modules",
+       "type": "array"
+      },
+      "why_realistic": {
+       "title": "Why Realistic",
+       "type": "string"
+      },
+      "difficulty": {
+       "enum": [
+        "easy",
+        "medium",
+        "hard"
+       ],
+       "title": "Difficulty",
+       "type": "string"
+      }
+     },
+     "required": [
+      "title",
+      "slug",
+      "subsystem",
+      "change_kind",
+      "user_story",
+      "behaviour_delta",
+      "rules",
+      "interactions",
+      "api_surface",
+      "new_identifiers",
+      "touched_modules",
+      "why_realistic",
+      "difficulty"
+     ],
+     "title": "Candidate",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "candidates": {
+     "items": {
+      "$ref": "#/$defs/Candidate"
+     },
+     "title": "Candidates",
+     "type": "array"
+    }
+   },
+   "required": [
+    "candidates"
+   ],
+   "title": "CandidateBatch",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"candidates\": [\n    {\n      \"title\": \"Interactive Multi-Select Prompt\",\n      \"slug\": \"multi-select-prompt\",\n      \"subsystem\": \"prompts_termui\",\n      \"change_kind\": \"new_capability\",\n      \"user_story\": \"As a CLI developer, I want to prompt the user to select multiple items from a list so that I can perform batch operations on user-selected entities.\",\n      \"behaviour_delta\": \"Adds a new 'multiselect' function that displays a list of choices and allows the user to toggle selections, returning a list of chosen values.\",\n      \"rules\": [\n        \"The function returns a list of selected values.\",\n        \"If 'default' is provided, it must be an iterable of values present in 'choices'.\",\n        \"The prompt supports arrow key navigation and spacebar to toggle selection.\",\n        \"The prompt returns when the user presses Enter.\",\n        \"If 'abort' is True, the function raises Abort on Ctrl+C.\"\n      ],\n      \"interactions\": [\n        \"Uses 'ParamType' validation logic if a type is provided.\",\n        \"Integrates with 'style' for UI coloring.\",\n        \"Respects 'err' parameter for output stream selection.\"\n      ],\n      \"api_surface\": [\n        \"def multiselect(text: str, choices: t.Sequence[V], default: t.Sequence[V] | None = None, prompt_suffix: str = ': ', show_default: bool = True, err: bool = False) -> list[V]\"\n      ],\n      \"new_identifiers\": [\n        \"multiselect\"\n      ],\n      \"touched_modules\": [\n        \"termui.py\"\n      ],\n      \"why_realistic\": \"Many CLI tools require selecting multiple files, users, or configuration items from a dynamic list.\",\n      \"difficulty\": \"hard\"\n    },\n    {\n      \"title\": \"Path Type Case-Insensitive Matching\",\n      \"slug\": \"path-case-insensitive\",\n      \"subsystem\": \"parameter_types\",\n      \"change_kind\": \"opt_in_behaviour_change\",\n      \"user_story\": \"As a CLI developer on Windows or macOS, I want my Path type to be case-insensitive so that users don't get 'file not found' errors due to minor casing mismatches.\",\n      \"behaviour_delta\": \"Adds a 'case_sensitive' parameter to the Path class, which defaults to True (existing behavior) but can be set to False to ignore case during path validation.\",\n      \"rules\": [\n        \"When case_sensitive=False, the path existence check is performed by comparing normalized paths.\",\n        \"If the path does not exist, it still follows the existing 'exists' and 'file_okay'/'dir_okay' rules.\",\n        \"This only affects the validation step, not the returned path string.\"\n      ],\n      \"interactions\": [\n        \"Works with existing 'exists', 'file_okay', and 'dir_okay' flags.\",\n        \"Compatible with 'path_type' conversion.\"\n      ],\n      \"api_surface\": [\n        \"class Path(ParamType): def __init__(self, case_sensitive: bool = True, **kwargs)\"\n      ],\n      \"new_identifiers\": [\n        \"Path.case_sensitive\"\n      ],\n      \"touched_modules\": [\n        \"types.py\"\n      ],\n      \"why_realistic\": \"Users often type paths with incorrect casing, and on case-insensitive filesystems, this is a frequent source of friction.\",\n      \"difficulty\": \"easy\"\n    },\n    {\n      \"title\": \"CliRunner Output Filtering\",\n      \"slug\": \"runner-output-filter\",\n      \"subsystem\": \"testing_utilities\",\n      \"change_kind\": \"opt_in_behaviour_change\",\n      \"user_story\": \"As a CLI developer, I want to filter out specific noise (like timestamps or random IDs) from the output of my tests so that I can write stable assertions.\",\n      \"behaviour_delta\": \"Adds an 'output_filter' parameter to CliRunner.invoke that accepts a callable to transform the captured stdout/stderr before it is stored in the Result object.\",\n      \"rules\": [\n        \"The filter function receives the raw string output.\",\n        \"The filter is applied after capture but before the Result object is instantiated.\",\n        \"If None (default), no filtering occurs.\"\n      ],\n      \"interactions\": [\n        \"Interacts with 'catch_exceptions' and 'color' flags.\",\n        \"The filtered output is what is returned in Result.stdout and Result.stderr.\"\n      ],\n      \"api_surface\": [\n        \"def CliRunner.invoke(self, cli: Command, args: str | cabc.Sequence[str] | None = None, output_filter: t.Callable[[str], str] | None = None, **extra)\"\n      ],\n      \"new_identifiers\": [\n        \"CliRunner.invoke.output_filter\"\n      ],\n      \"touched_modules\": [\n        \"testing.py\"\n      ],\n      \"why_realistic\": \"Integration tests often produce non-deterministic output (e.g., 'Started at 12:00') that breaks equality assertions.\",\n      \"difficulty\": \"medium\"\n    },\n    {\n      \"title\": \"Contextual Default Providers\",\n      \"slug\": \"context-default-provider\",\n      \"subsystem\": \"commands_groups_context\",\n      \"change_kind\": \"new_interaction\",\n      \"user_story\": \"As a CLI developer, I want to provide a dynamic default value for an option based on the current command context so that I can avoid hardcoding defaults.\",\n      \"behaviour_delta\": \"Allows passing a callable to the 'default' parameter of an Option, which will be invoked with the current 'Context' as an argument if the value is not provided via CLI or envvar.\",\n      \"rules\": [\n        \"The callable must accept exactly one argument: the Context object.\",\n        \"The callable is executed during parameter parsing only if no value is provided by the user.\",\n        \"If the callable raises an error, it is treated as a parameter parsing error.\"\n      ],\n      \"interactions\": [\n        \"Integrates with 'pass_context' and 'Context.obj'.\",\n        \"Works with 'default_map' (default_map takes precedence).\"\n      ],\n      \"api_surface\": [\n        \"Option(..., default: t.Any | t.Callable[[Context], t.Any] = None)\"\n      ],\n      \"new_identifiers\": [\n        \"Option.default_provider\"\n      ],\n      \"touched_modules\": [\n        \"core.py\",\n        \"decorators.py\"\n      ],\n      \"why_realistic\": \"Often, a default value depends on another object in the context (e.g., a config object loaded by a parent group).\",\n      \"difficulty\": \"medium\"\n    }\n  ]\n}",
+ "parsed": {
+  "candidates": [
+   {
+    "title": "Interactive Multi-Select Prompt",
+    "slug": "multi-select-prompt",
+    "subsystem": "prompts_termui",
+    "change_kind": "new_capability",
+    "user_story": "As a CLI developer, I want to prompt the user to select multiple items from a list so that I can perform batch operations on user-selected entities.",
+    "behaviour_delta": "Adds a new 'multiselect' function that displays a list of choices and allows the user to toggle selections, returning a list of chosen values.",
+    "rules": [
+     "The function returns a list of selected values.",
+     "If 'default' is provided, it must be an iterable of values present in 'choices'.",
+     "The prompt supports arrow key navigation and spacebar to toggle selection.",
+     "The prompt returns when the user presses Enter.",
+     "If 'abort' is True, the function raises Abort on Ctrl+C."
+    ],
+    "interactions": [
+     "Uses 'ParamType' validation logic if a type is provided.",
+     "Integrates with 'style' for UI coloring.",
+     "Respects 'err' parameter for output stream selection."
+    ],
+    "api_surface": [
+     "def multiselect(text: str, choices: t.Sequence[V], default: t.Sequence[V] | None = None, prompt_suffix: str = ': ', show_default: bool = True, err: bool = False) -> list[V]"
+    ],
+    "new_identifiers": [
+     "multiselect"
+    ],
+    "touched_modules": [
+     "termui.py"
+    ],
+    "why_realistic": "Many CLI tools require selecting multiple files, users, or configuration items from a dynamic list.",
+    "difficulty": "hard"
+   },
+   {
+    "title": "Path Type Case-Insensitive Matching",
+    "slug": "path-case-insensitive",
+    "subsystem": "parameter_types",
+    "change_kind": "opt_in_behaviour_change",
+    "user_story": "As a CLI developer on Windows or macOS, I want my Path type to be case-insensitive so that users don't get 'file not found' errors due to minor casing mismatches.",
+    "behaviour_delta": "Adds a 'case_sensitive' parameter to the Path class, which defaults to True (existing behavior) but can be set to False to ignore case during path validation.",
+    "rules": [
+     "When case_sensitive=False, the path existence check is performed by comparing normalized paths.",
+     "If the path does not exist, it still follows the existing 'exists' and 'file_okay'/'dir_okay' rules.",
+     "This only affects the validation step, not the returned path string."
+    ],
+    "interactions": [
+     "Works with existing 'exists', 'file_okay', and 'dir_okay' flags.",
+     "Compatible with 'path_type' conversion."
+    ],
+    "api_surface": [
+     "class Path(ParamType): def __init__(self, case_sensitive: bool = True, **kwargs)"
+    ],
+    "new_identifiers": [
+     "Path.case_sensitive"
+    ],
+    "touched_modules": [
+     "types.py"
+    ],
+    "why_realistic": "Users often type paths with incorrect casing, and on case-insensitive filesystems, this is a frequent source of friction.",
+    "difficulty": "easy"
+   },
+   {
+    "title": "CliRunner Output Filtering",
+    "slug": "runner-output-filter",
+    "subsystem": "testing_utilities",
+    "change_kind": "opt_in_behaviour_change",
+    "user_story": "As a CLI developer, I want to filter out specific noise (like timestamps or random IDs) from the output of my tests so that I can write stable assertions.",
+    "behaviour_delta": "Adds an 'output_filter' parameter to CliRunner.invoke that accepts a callable to transform the captured stdout/stderr before it is stored in the Result object.",
+    "rules": [
+     "The filter function receives the raw string output.",
+     "The filter is applied after capture but before the Result object is instantiated.",
+     "If None (default), no filtering occurs."
+    ],
+    "interactions": [
+     "Interacts with 'catch_exceptions' and 'color' flags.",
+     "The filtered output is what is returned in Result.stdout and Result.stderr."
+    ],
+    "api_surface": [
+     "def CliRunner.invoke(self, cli: Command, args: str | cabc.Sequence[str] | None = None, output_filter: t.Callable[[str], str] | None = None, **extra)"
+    ],
+    "new_identifiers": [
+     "CliRunner.invoke.output_filter"
+    ],
+    "touched_modules": [
+     "testing.py"
+    ],
+    "why_realistic": "Integration tests often produce non-deterministic output (e.g., 'Started at 12:00') that breaks equality assertions.",
+    "difficulty": "medium"
+   },
+   {
+    "title": "Contextual Default Providers",
+    "slug": "context-default-provider",
+    "subsystem": "commands_groups_context",
+    "change_kind": "new_interaction",
+    "user_story": "As a CLI developer, I want to provide a dynamic default value for an option based on the current command context so that I can avoid hardcoding defaults.",
+    "behaviour_delta": "Allows passing a callable to the 'default' parameter of an Option, which will be invoked with the current 'Context' as an argument if the value is not provided via CLI or envvar.",
+    "rules": [
+     "The callable must accept exactly one argument: the Context object.",
+     "The callable is executed during parameter parsing only if no value is provided by the user.",
+     "If the callable raises an error, it is treated as a parameter parsing error."
+    ],
+    "interactions": [
+     "Integrates with 'pass_context' and 'Context.obj'.",
+     "Works with 'default_map' (default_map takes precedence)."
+    ],
+    "api_surface": [
+     "Option(..., default: t.Any | t.Callable[[Context], t.Any] = None)"
+    ],
+    "new_identifiers": [
+     "Option.default_provider"
+    ],
+    "touched_modules": [
+     "core.py",
+     "decorators.py"
+    ],
+    "why_realistic": "Often, a default value depends on another object in the context (e.g., a config object loaded by a parent group).",
+    "difficulty": "medium"
+   }
+  ]
+ }
+}

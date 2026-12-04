@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "tasks-seed11/click-context-default-provider-cf19179"
+    },
+    "trial_name": "click-context-default-provider-c__WZrPmcA",
+    "trials_dir": "evidence/harbor/click-context-default-provider-cf19179/oracle-1/2026-12-04__23-17-14",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "8f30852f-82e5-4ae2-9a7f-e0d76845c53c"
+}

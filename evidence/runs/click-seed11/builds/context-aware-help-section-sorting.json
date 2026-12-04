@@ -1,0 +1,88 @@
+{
+ "slug": "context-aware-help-section-sorting",
+ "candidate": {
+  "title": "Context-Aware Help Section Sorting",
+  "slug": "context-aware-help-section-sorting",
+  "subsystem": "help_formatting",
+  "change_kind": "new_interaction",
+  "user_story": "As a CLI developer using click, I want to define custom sorting weights or order interactively via context settings for help sections so that complex command suites can group primary options before advanced ones.",
+  "behaviour_delta": "HelpFormatter and Command.format_options / format_arguments can reorder or prioritize help sections based on custom ordering functions or weights stored in Context.meta or context_settings.",
+  "rules": [
+   "If no custom sort order is configured in Context, the default relative ordering of help sections (Options, Arguments, Commands) is preserved exactly.",
+   "Custom section ordering keys/weights are specified via a new context setting or formatter registration.",
+   "Hidden sections or options maintain their internal relative stability.",
+   "Does not alter help text formatting or wrapping mechanics, only the sequence in which sections are emitted."
+  ],
+  "interactions": [
+   "Interacts with Context: reads sorting rules from context settings or meta dictionary.",
+   "Interacts with Command: delegates section rendering order during format_help.",
+   "Interacts with HelpFormatter: organizes section output writing order."
+  ],
+  "api_surface": [
+   "class Context: def __init__(self, ..., help_section_order: list[str] | None = None) -> None",
+   "class Command: def format_help(self, ctx: Context, formatter: HelpFormatter) -> None"
+  ],
+  "new_identifiers": [
+   "help_section_order"
+  ],
+  "touched_modules": [
+   "core.py",
+   "formatting.py"
+  ],
+  "why_realistic": "Large CLI applications often need to prioritize common options over debugging or auxiliary options in help output for better UX, but Click previously locked the section output sequence.",
+  "difficulty": "medium"
+ },
+ "status": "discarded",
+ "events": [
+  {
+   "stage": "instruction",
+   "criteria": 5,
+   "examples": 2
+  },
+  {
+   "stage": "implement",
+   "ok": false,
+   "iterations": 5
+  },
+  {
+   "stage": "discarded",
+   "reason": "reference implementation did not pass click's existing suite within the iteration limit"
+  }
+ ],
+ "manual_fixes": 0,
+ "implement": {
+  "ok": false,
+  "iterations": 5,
+  "history": [
+   {
+    "iteration": 0,
+    "status": "check_failed",
+    "feedback": "1 existing click tests now fail (backward compatibility broken). First failures:\nF                                                                        [100%]\n=================================== FAILURES ===================================\n______________________________ test_argument_help ______________________________\ntests/test_arguments.py:309: in test_argument_help\n    assert result.output.index(\"Positional arguments:\") < result.output.index(\nE   AssertionError: assert 123 < 27\nE    +  where 123 = <built-in method index of str object at 0x7fa424c6eb10>('Positional arguments:')\nE    +    where <built-in method index of str object at 0x7fa424c6eb10> = 'Usage: cli [OPTIONS] NAME\\n\\nOptions:\\n  --count INTEGER  number of greetings\\n  --help           Show this message and exit.\\n\\nPositional arguments:\\n  NAME  The name to print\\n'.index\nE    +      where 'Usage: cli [OPTIONS] NAME\\n\\nOptions:\\n  --count INTEGER  number of greetings\\n  --help           Show this message and exit.\\n\\nPositional arguments:\\n  NAME  The name to print\\n' = <Result okay>.output\nE    +  and   27 = <built-in method index of str object at 0x7fa424c6ecd0>('Options:')\nE    +    where <built-in method index of str object at 0x7fa424c6ecd0> = 'Usage: cli [OPTIONS] NAME\\n\\nOptions:\\n  --count INTEGER  number of greetings\\n  --help           Show this message and exit.\\n\\nPositional arguments:\\n  NAME  The name to print\\n'.index\nE    +      where 'Usage: cli [OPTIONS] NAME\\n\\nOptions:\\n  --count INTEGER  number of greetings\\n  --help           Show this message and exit.\\n\\nPositional arguments:\\n  NAME  The name to print\\n' = <Result okay>.output\n1 failed\n"
+   },
+   {
+    "iteration": 1,
+    "status": "check_failed",
+    "feedback": "1 existing click tests now fail (backward compatibility broken). First failures:\nF                                                                        [100%]\n=================================== FAILURES ===================================\n______________________________ test_argument_help ______________________________\ntests/test_arguments.py:309: in test_argument_help\n    assert result.output.index(\"Positional arguments:\") < result.output.index(\nE   AssertionError: assert 123 < 27\nE    +  where 123 = <built-in method index of str object at 0x7f074278ab10>('Positional arguments:')\nE    +    where <built-in method index of str object at 0x7f074278ab10> = 'Usage: cli [OPTIONS] NAME\\n\\nOptions:\\n  --count INTEGER  number of greetings\\n  --help           Show this message and exit.\\n\\nPositional arguments:\\n  NAME  The name to print\\n'.index\nE    +      where 'Usage: cli [OPTIONS] NAME\\n\\nOptions:\\n  --count INTEGER  number of greetings\\n  --help           Show this message and exit.\\n\\nPositional arguments:\\n  NAME  The name to print\\n' = <Result okay>.output\nE    +  and   27 = <built-in method index of str object at 0x7f074278acd0>('Options:')\nE    +    where <built-in method index of str object at 0x7f074278acd0> = 'Usage: cli [OPTIONS] NAME\\n\\nOptions:\\n  --count INTEGER  number of greetings\\n  --help           Show this message and exit.\\n\\nPositional arguments:\\n  NAME  The name to print\\n'.index\nE    +      where 'Usage: cli [OPTIONS] NAME\\n\\nOptions:\\n  --count INTEGER  number of greetings\\n  --help           Show this message and exit.\\n\\nPositional arguments:\\n  NAME  The name to print\\n' = <Result okay>.output\n1 failed\n"
+   },
+   {
+    "iteration": 2,
+    "status": "check_failed",
+    "feedback": "1 existing click tests now fail (backward compatibility broken). First failures:\nF                                                                        [100%]\n=================================== FAILURES ===================================\n______________________________ test_argument_help ______________________________\ntests/test_arguments.py:309: in test_argument_help\n    assert result.output.index(\"Positional arguments:\") < result.output.index(\nE   AssertionError: assert 123 < 27\nE    +  where 123 = <built-in method index of str object at 0x7f0581052b10>('Positional arguments:')\nE    +    where <built-in method index of str object at 0x7f0581052b10> = 'Usage: cli [OPTIONS] NAME\\n\\nOptions:\\n  --count INTEGER  number of greetings\\n  --help           Show this message and exit.\\n\\nPositional arguments:\\n  NAME  The name to print\\n'.index\nE    +      where 'Usage: cli [OPTIONS] NAME\\n\\nOptions:\\n  --count INTEGER  number of greetings\\n  --help           Show this message and exit.\\n\\nPositional arguments:\\n  NAME  The name to print\\n' = <Result okay>.output\nE    +  and   27 = <built-in method index of str object at 0x7f0581052cd0>('Options:')\nE    +    where <built-in method index of str object at 0x7f0581052cd0> = 'Usage: cli [OPTIONS] NAME\\n\\nOptions:\\n  --count INTEGER  number of greetings\\n  --help           Show this message and exit.\\n\\nPositional arguments:\\n  NAME  The name to print\\n'.index\nE    +      where 'Usage: cli [OPTIONS] NAME\\n\\nOptions:\\n  --count INTEGER  number of greetings\\n  --help           Show this message and exit.\\n\\nPositional arguments:\\n  NAME  The name to print\\n' = <Result okay>.output\n1 failed\n"
+   },
+   {
+    "iteration": 3,
+    "status": "check_failed",
+    "feedback": "1 existing click tests now fail (backward compatibility broken). First failures:\nF                                                                        [100%]\n=================================== FAILURES ===================================\n______________________________ test_argument_help ______________________________\ntests/test_arguments.py:309: in test_argument_help\n    assert result.output.index(\"Positional arguments:\") < result.output.index(\nE   AssertionError: assert 123 < 27\nE    +  where 123 = <built-in method index of str object at 0x7fee8b30ab10>('Positional arguments:')\nE    +    where <built-in method index of str object at 0x7fee8b30ab10> = 'Usage: cli [OPTIONS] NAME\\n\\nOptions:\\n  --count INTEGER  number of greetings\\n  --help           Show this message and exit.\\n\\nPositional arguments:\\n  NAME  The name to print\\n'.index\nE    +      where 'Usage: cli [OPTIONS] NAME\\n\\nOptions:\\n  --count INTEGER  number of greetings\\n  --help           Show this message and exit.\\n\\nPositional arguments:\\n  NAME  The name to print\\n' = <Result okay>.output\nE    +  and   27 = <built-in method index of str object at 0x7fee8b30acd0>('Options:')\nE    +    where <built-in method index of str object at 0x7fee8b30acd0> = 'Usage: cli [OPTIONS] NAME\\n\\nOptions:\\n  --count INTEGER  number of greetings\\n  --help           Show this message and exit.\\n\\nPositional arguments:\\n  NAME  The name to print\\n'.index\nE    +      where 'Usage: cli [OPTIONS] NAME\\n\\nOptions:\\n  --count INTEGER  number of greetings\\n  --help           Show this message and exit.\\n\\nPositional arguments:\\n  NAME  The name to print\\n' = <Result okay>.output\n1 failed\n"
+   },
+   {
+    "iteration": 4,
+    "status": "check_failed",
+    "feedback": "1 existing click tests now fail (backward compatibility broken). First failures:\nF                                                                        [100%]\n=================================== FAILURES ===================================\n______________________________ test_argument_help ______________________________\ntests/test_arguments.py:309: in test_argument_help\n    assert result.output.index(\"Positional arguments:\") < result.output.index(\nE   AssertionError: assert 123 < 27\nE    +  where 123 = <built-in method index of str object at 0x7fdddb55ab10>('Positional arguments:')\nE    +    where <built-in method index of str object at 0x7fdddb55ab10> = 'Usage: cli [OPTIONS] NAME\\n\\nOptions:\\n  --count INTEGER  number of greetings\\n  --help           Show this message and exit.\\n\\nPositional arguments:\\n  NAME  The name to print\\n'.index\nE    +      where 'Usage: cli [OPTIONS] NAME\\n\\nOptions:\\n  --count INTEGER  number of greetings\\n  --help           Show this message and exit.\\n\\nPositional arguments:\\n  NAME  The name to print\\n' = <Result okay>.output\nE    +  and   27 = <built-in method index of str object at 0x7fdddb55acd0>('Options:')\nE    +    where <built-in method index of str object at 0x7fdddb55acd0> = 'Usage: cli [OPTIONS] NAME\\n\\nOptions:\\n  --count INTEGER  number of greetings\\n  --help           Show this message and exit.\\n\\nPositional arguments:\\n  NAME  The name to print\\n'.index\nE    +      where 'Usage: cli [OPTIONS] NAME\\n\\nOptions:\\n  --count INTEGER  number of greetings\\n  --help           Show this message and exit.\\n\\nPositional arguments:\\n  NAME  The name to print\\n' = <Result okay>.output\n1 failed\n"
+   }
+  ],
+  "last_feedback": "1 existing click tests now fail (backward compatibility broken). First failures:\nF                                                                        [100%]\n=================================== FAILURES ===================================\n______________________________ test_argument_help ______________________________\ntests/test_arguments.py:309: in test_argument_help\n    assert result.output.index(\"Positional arguments:\") < result.output.index(\nE   AssertionError: assert 123 < 27\nE    +  where 123 = <built-in method index of str object at 0x7fdddb55ab10>('Positional arguments:')\nE    +    where <built-in method index of str object at 0x7fdddb55ab10> = 'Usage: cli [OPTIONS] NAME\\n\\nOptions:\\n  --count INTEGER  number of greetings\\n  --help           Show this message and exit.\\n\\nPositional arguments:\\n  NAME  The name to print\\n'.index\nE    +      where 'Usage: cli [OPTIONS] NAME\\n\\nOptions:\\n  --count INTEGER  number of greetings\\n  --help           Show this message and exit.\\n\\nPositional arguments:\\n  NAME  The name to print\\n' = <Result okay>.output\nE    +  and   27 = <built-in method index of str object at 0x7fdddb55acd0>('Options:')\nE    +    where <built-in method index of str object at 0x7fdddb55acd0> = 'Usage: cli [OPTIONS] NAME\\n\\nOptions:\\n  --count INTEGER  number of greetings\\n  --help           Show this message and exit.\\n\\nPositional arguments:\\n  NAME  The name to print\\n'.index\nE    +      where 'Usage: cli [OPTIONS] NAME\\n\\nOptions:\\n  --count INTEGER  number of greetings\\n  --help           Show this message and exit.\\n\\nPositional arguments:\\n  NAME  The name to print\\n' = <Result okay>.output\n1 failed\n"
+ },
+ "discard_reason": "reference implementation did not pass click's existing suite within the iteration limit",
+ "seconds": 103.6,
+ "model_calls": 10
+}

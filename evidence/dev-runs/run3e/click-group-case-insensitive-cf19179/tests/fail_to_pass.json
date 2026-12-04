@@ -1,0 +1,9 @@
+[
+ "tests/test_factory_group_case_insensitive.py::test_ambiguous_match_error",
+ "tests/test_factory_group_case_insensitive.py::test_case_insensitive_resolution",
+ "tests/test_factory_group_case_insensitive.py::test_case_sensitive_attribute",
+ "tests/test_factory_group_case_insensitive.py::test_chained_commands_case_insensitive",
+ "tests/test_factory_group_case_insensitive.py::test_exact_match_priority",
+ "tests/test_factory_group_case_insensitive.py::test_list_commands_preserves_casing",
+ "tests/test_factory_group_case_insensitive.py::test_nested_group_independence"
+]

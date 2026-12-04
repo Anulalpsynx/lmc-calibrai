@@ -1,0 +1,47 @@
+{
+ "key": "298c7f313592e99e2e6450172b86a9c539209669ac409d780b9e8a25e052df36",
+ "stage": "filter_probe_choice-prefix-matching",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 321,
+  "output_tokens": 169
+ },
+ "request": {
+  "stage": "filter_probe_choice-prefix-matching",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Write a short Python script that uses ONLY click's existing public API\n(click 8.5.1; nothing the proposal adds) to print the CURRENT behaviour most relevant to this proposal, so we can see\nwhether click already does it. Use click.testing.CliRunner for commands and print the output. No network, no TTY.\n\nProposed feature: Choice Prefix Matching\nBehaviour change: Adds an optional match_prefix=False parameter to Choice.__init__. When match_prefix=True, Choice.convert accepts unique prefixes of valid choices.\nRules: ['Default match_prefix is False, preserving exact matching behaviour.', 'When match_prefix=True and the input value does not exactly match a choice, Choice.convert searches for choices starting with value (respecting case_sensitive).', 'If exactly one choice starts with value, return that matching choice.', 'If multiple choices start with value, raise BadParameter indicating that value is ambiguous.', 'If no choice starts with value, raise standard invalid choice BadParameter.']"
+   }
+  ],
+  "schema": "Probe",
+  "schema_def": {
+   "properties": {
+    "code": {
+     "description": "a short Python script using ONLY click's existing API that prints the current behaviour most relevant to the proposal (e.g. help output, a resolved value, an error message)",
+     "title": "Code",
+     "type": "string"
+    },
+    "what_it_shows": {
+     "title": "What It Shows",
+     "type": "string"
+    }
+   },
+   "required": [
+    "code",
+    "what_it_shows"
+   ],
+   "title": "Probe",
+   "type": "object"
+  }
+ },
+ "response_text": "{\"code\": \"import click\\nfrom click.testing import CliRunner\\n\\n@click.command()\\n@click.option('--choice', type=click.Choice(['apple', 'apricot', 'banana']))\\ndef cli(choice):\\n    click.echo(f'Selected: {choice}')\\n\\nrunner = CliRunner()\\n# Test if prefix matching currently works\\nresult = runner.invoke(cli, ['--choice', 'ap'])\\nprint(f'Exit code: {result.exit_code}')\\nprint(f'Output: {result.output.strip()}')\\n\", \"what_it_shows\": \"Shows that click.Choice currently rejects unique prefixes like 'ap' with an invalid choice error when strict exact matching is enforced.\"}",
+ "parsed": {
+  "code": "import click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option('--choice', type=click.Choice(['apple', 'apricot', 'banana']))\ndef cli(choice):\n    click.echo(f'Selected: {choice}')\n\nrunner = CliRunner()\n# Test if prefix matching currently works\nresult = runner.invoke(cli, ['--choice', 'ap'])\nprint(f'Exit code: {result.exit_code}')\nprint(f'Output: {result.output.strip()}')\n",
+  "what_it_shows": "Shows that click.Choice currently rejects unique prefixes like 'ap' with an invalid choice error when strict exact matching is enforced."
+ }
+}

@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "evidence/harbor/click-choice-prefix-matching-cf19179/oracle-1",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "tasks/click-choice-prefix-matching-cf19179"
+        }
+    ]
+}

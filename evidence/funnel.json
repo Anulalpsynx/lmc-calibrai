@@ -1,0 +1,15 @@
+{
+ "candidates": 12,
+ "rejected_by_filter": {
+  "b": 4
+ },
+ "passed_filters": 8,
+ "selected_for_build": 8,
+ "build_attempted": 8,
+ "packaged": 5,
+ "G0_lint": 5,
+ "G1_nop": 5,
+ "G2_oracle": 5,
+ "G3_repeat": 5,
+ "shipped": 5
+}

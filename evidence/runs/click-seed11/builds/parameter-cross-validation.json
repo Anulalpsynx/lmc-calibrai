@@ -1,0 +1,589 @@
+{
+ "slug": "parameter-cross-validation",
+ "candidate": {
+  "title": "Parameter Cross-Validation Constraint",
+  "slug": "parameter-cross-validation",
+  "subsystem": "parameter_types",
+  "change_kind": "new_rule_or_constraint",
+  "user_story": "As a CLI developer using click, I want to define dependency rules and validation constraints between multiple parameters so that mutually exclusive or conditionally required parameters fail with precise error messages before the callback runs.",
+  "behaviour_delta": "Allows commands to specify validation rules across parameters (e.g. mutual exclusivity, conditional requirement) evaluated during parameter parsing, raising a BadParameter or UsageError with an exact message when violated.",
+  "rules": [
+   "A command can register parameter dependency rules via a decorator or parameter attribute 'depends_on' / 'mutually_exclusive_with'.",
+   "If parameter A is provided, any parameter listed in its mutually_exclusive_with constraint must not be provided, raising BadParameter.",
+   "If parameter A is provided, any parameter listed in its required_with constraint must also be provided, raising MissingParameter or BadParameter.",
+   "Rules are evaluated after all individual parameters have finished parsing and converting their values."
+  ],
+  "interactions": [
+   "Interacts with Parameter, Command, and Context parse_args.",
+   "Works cleanly with default values and environment variables by inspecting ParameterSource.",
+   "Integrates with standard Click exception formatting."
+  ],
+  "api_surface": [
+   "class Parameter: ... (add mutually_exclusive_with: cabc.Sequence[str] | None = None, required_with: cabc.Sequence[str] | None = None)"
+  ],
+  "new_identifiers": [
+   "mutually_exclusive_with",
+   "required_with"
+  ],
+  "touched_modules": [
+   "core.py"
+  ],
+  "why_realistic": "Real CLI tools frequently require complex parameter interdependence that currently requires manual boilerplate validation inside the command callback.",
+  "difficulty": "medium"
+ },
+ "status": "packaged",
+ "events": [
+  {
+   "stage": "instruction",
+   "criteria": 6,
+   "examples": 2
+  },
+  {
+   "stage": "implement",
+   "ok": true,
+   "iterations": 1
+  },
+  {
+   "stage": "testgen",
+   "tests": 6
+  },
+  {
+   "stage": "classify",
+   "round": 0,
+   "f2p": 6,
+   "fail_on_patch": 0,
+   "regressions": 0,
+   "already_passing": 0
+  },
+  {
+   "stage": "G5_alignment",
+   "unfair": 0,
+   "uncovered": [],
+   "unknown_names": []
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 0,
+   "mutants": 24,
+   "killed": 20,
+   "score": 0.833
+  },
+  {
+   "stage": "packaged",
+   "task_id": "click-parameter-cross-validation-cf19179",
+   "f2p": 6,
+   "mutation": 0.833
+  }
+ ],
+ "manual_fixes": 0,
+ "implement": {
+  "ok": true,
+  "iterations": 1,
+  "history": [
+   {
+    "iteration": 0,
+    "status": "ok",
+    "feedback": ""
+   }
+  ]
+ },
+ "criteria_map_writer": {
+  "AC1": [
+   "test_mutually_exclusive_failure"
+  ],
+  "AC2": [
+   "test_mutually_exclusive_success"
+  ],
+  "AC3": [
+   "test_required_with_failure"
+  ],
+  "AC4": [
+   "test_required_with_success"
+  ],
+  "AC5": [
+   "test_constraints_not_active_unprovided"
+  ],
+  "AC6": [
+   "test_parameter_sources_default_fallback"
+  ]
+ },
+ "G5": {
+  "unknown_api_names": [],
+  "unfair_dropped": [],
+  "criteria": [
+   "AC1",
+   "AC2",
+   "AC3",
+   "AC4",
+   "AC5",
+   "AC6"
+  ],
+  "uncovered_criteria": [],
+  "coverage": {
+   "AC1": [
+    "test_mutually_exclusive_failure"
+   ],
+   "AC2": [
+    "test_mutually_exclusive_success"
+   ],
+   "AC3": [
+    "test_required_with_failure"
+   ],
+   "AC4": [
+    "test_required_with_success"
+   ],
+   "AC5": [
+    "test_constraints_not_active_unprovided"
+   ],
+   "AC6": [
+    "test_parameter_sources_default_fallback"
+   ]
+  },
+  "rationale": "All tests directly map to the acceptance criteria and examples provided in the specification, correctly asserting behavior for both successful and failing constraint scenarios as well as respecting parameter source defaults.",
+  "passed": true
+ },
+ "G4": {
+  "rounds": [
+   {
+    "round": 0,
+    "mutants": 24,
+    "killed": 20,
+    "score": 0.833
+   }
+  ],
+  "mutants": [
+   {
+    "id": 0,
+    "file": "src/click/core.py",
+    "line": 1374,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_parameter_cross_validation.py::test_constraints_not_active_unprovided",
+     "tests/test_factory_parameter_cross_validation.py::test_mutually_exclusive_failure",
+     "tests/test_factory_parameter_cross_validation.py::test_mutually_exclusive_success",
+     "tests/test_factory_parameter_cross_validation.py::test_parameter_sources_default_fallback",
+     "tests/test_factory_parameter_cross_validation.py::test_required_with_failure",
+     "tests/test_factory_parameter_cross_validation.py::test_required_with_success"
+    ],
+    "p2p_failed": 1187
+   },
+   {
+    "id": 1,
+    "file": "src/click/core.py",
+    "line": 1391,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.6667,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_parameter_cross_validation.py::test_mutually_exclusive_failure",
+     "tests/test_factory_parameter_cross_validation.py::test_required_with_failure"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 2,
+    "file": "src/click/core.py",
+    "line": 1393,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.6667,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_parameter_cross_validation.py::test_mutually_exclusive_failure",
+     "tests/test_factory_parameter_cross_validation.py::test_required_with_failure"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 3,
+    "file": "src/click/core.py",
+    "line": 2395,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_parameter_cross_validation.py::test_mutually_exclusive_failure",
+     "tests/test_factory_parameter_cross_validation.py::test_mutually_exclusive_success",
+     "tests/test_factory_parameter_cross_validation.py::test_required_with_failure",
+     "tests/test_factory_parameter_cross_validation.py::test_required_with_success"
+    ],
+    "p2p_failed": 461
+   },
+   {
+    "id": 4,
+    "file": "src/click/core.py",
+    "line": 2398,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_parameter_cross_validation.py::test_constraints_not_active_unprovided",
+     "tests/test_factory_parameter_cross_validation.py::test_mutually_exclusive_failure",
+     "tests/test_factory_parameter_cross_validation.py::test_mutually_exclusive_success",
+     "tests/test_factory_parameter_cross_validation.py::test_parameter_sources_default_fallback",
+     "tests/test_factory_parameter_cross_validation.py::test_required_with_failure",
+     "tests/test_factory_parameter_cross_validation.py::test_required_with_success"
+    ],
+    "p2p_failed": 1404
+   },
+   {
+    "id": 5,
+    "file": "src/click/core.py",
+    "line": 2398,
+    "operator": "swap_comparison",
+    "description": "IsNot -> Is",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_parameter_cross_validation.py::test_constraints_not_active_unprovided",
+     "tests/test_factory_parameter_cross_validation.py::test_mutually_exclusive_failure",
+     "tests/test_factory_parameter_cross_validation.py::test_mutually_exclusive_success",
+     "tests/test_factory_parameter_cross_validation.py::test_parameter_sources_default_fallback",
+     "tests/test_factory_parameter_cross_validation.py::test_required_with_failure",
+     "tests/test_factory_parameter_cross_validation.py::test_required_with_success"
+    ],
+    "p2p_failed": 1404
+   },
+   {
+    "id": 6,
+    "file": "src/click/core.py",
+    "line": 2718,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.3333,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_parameter_cross_validation.py::test_constraints_not_active_unprovided",
+     "tests/test_factory_parameter_cross_validation.py::test_mutually_exclusive_failure",
+     "tests/test_factory_parameter_cross_validation.py::test_parameter_sources_default_fallback",
+     "tests/test_factory_parameter_cross_validation.py::test_required_with_failure"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 7,
+    "file": "src/click/core.py",
+    "line": 2718,
+    "operator": "shift_boundary",
+    "description": "boundary GtE -> Gt",
+    "reward": 0.6667,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_parameter_cross_validation.py::test_constraints_not_active_unprovided",
+     "tests/test_factory_parameter_cross_validation.py::test_parameter_sources_default_fallback"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 8,
+    "file": "src/click/core.py",
+    "line": 2718,
+    "operator": "swap_boolean",
+    "description": "Or -> And",
+    "reward": 0.6667,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_parameter_cross_validation.py::test_constraints_not_active_unprovided",
+     "tests/test_factory_parameter_cross_validation.py::test_parameter_sources_default_fallback"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 9,
+    "file": "src/click/core.py",
+    "line": 2718,
+    "operator": "swap_comparison",
+    "description": "GtE -> Lt",
+    "reward": 0.3333,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_parameter_cross_validation.py::test_constraints_not_active_unprovided",
+     "tests/test_factory_parameter_cross_validation.py::test_mutually_exclusive_failure",
+     "tests/test_factory_parameter_cross_validation.py::test_parameter_sources_default_fallback",
+     "tests/test_factory_parameter_cross_validation.py::test_required_with_failure"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 10,
+    "file": "src/click/core.py",
+    "line": 2718,
+    "operator": "swap_comparison",
+    "description": "Is -> IsNot",
+    "reward": 0.6667,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_parameter_cross_validation.py::test_mutually_exclusive_failure",
+     "tests/test_factory_parameter_cross_validation.py::test_required_with_failure"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 11,
+    "file": "src/click/core.py",
+    "line": 2721,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_parameter_cross_validation.py::test_mutually_exclusive_failure",
+     "tests/test_factory_parameter_cross_validation.py::test_mutually_exclusive_success",
+     "tests/test_factory_parameter_cross_validation.py::test_required_with_failure",
+     "tests/test_factory_parameter_cross_validation.py::test_required_with_success"
+    ],
+    "p2p_failed": 461
+   },
+   {
+    "id": 12,
+    "file": "src/click/core.py",
+    "line": 2726,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.6667,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_parameter_cross_validation.py::test_mutually_exclusive_failure",
+     "tests/test_factory_parameter_cross_validation.py::test_mutually_exclusive_success"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 13,
+    "file": "src/click/core.py",
+    "line": 2726,
+    "operator": "shift_boundary",
+    "description": "boundary Lt -> LtE",
+    "reward": 0.8333,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_parameter_cross_validation.py::test_mutually_exclusive_success"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 14,
+    "file": "src/click/core.py",
+    "line": 2726,
+    "operator": "swap_boolean",
+    "description": "And -> Or",
+    "reward": 0.8333,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_parameter_cross_validation.py::test_mutually_exclusive_success"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 15,
+    "file": "src/click/core.py",
+    "line": 2726,
+    "operator": "swap_comparison",
+    "description": "Lt -> GtE",
+    "reward": 0.6667,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_parameter_cross_validation.py::test_mutually_exclusive_failure",
+     "tests/test_factory_parameter_cross_validation.py::test_mutually_exclusive_success"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 16,
+    "file": "src/click/core.py",
+    "line": 2731,
+    "operator": "change_constant",
+    "description": "constant \"'\" -> ''",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 17,
+    "file": "src/click/core.py",
+    "line": 2734,
+    "operator": "change_constant",
+    "description": "constant 'Parameter {param} is mutually exclusive with {other}.' -> ''",
+    "reward": 0.8333,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_parameter_cross_validation.py::test_mutually_exclusive_failure"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 18,
+    "file": "src/click/core.py",
+    "line": 2743,
+    "operator": "shift_boundary",
+    "description": "boundary GtE -> Gt",
+    "reward": 0.8333,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_parameter_cross_validation.py::test_required_with_failure"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 19,
+    "file": "src/click/core.py",
+    "line": 2743,
+    "operator": "swap_boolean",
+    "description": "Or -> And",
+    "reward": 0.8333,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_parameter_cross_validation.py::test_required_with_failure"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 20,
+    "file": "src/click/core.py",
+    "line": 2743,
+    "operator": "swap_comparison",
+    "description": "Is -> IsNot",
+    "reward": 0.8333,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_parameter_cross_validation.py::test_required_with_success"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 21,
+    "file": "src/click/core.py",
+    "line": 2746,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 22,
+    "file": "src/click/core.py",
+    "line": 2748,
+    "operator": "change_constant",
+    "description": "constant \"'\" -> ''",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 23,
+    "file": "src/click/core.py",
+    "line": 2748,
+    "operator": "change_constant",
+    "description": "constant \"'\" -> ''",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   }
+  ],
+  "threshold": 0.8,
+  "score": 0.833,
+  "passed": true
+ },
+ "task_id": "click-parameter-cross-validation-cf19179",
+ "task_dir": "tasks-seed11/click-parameter-cross-validation-cf19179",
+ "f2p": [
+  "tests/test_factory_parameter_cross_validation.py::test_constraints_not_active_unprovided",
+  "tests/test_factory_parameter_cross_validation.py::test_mutually_exclusive_failure",
+  "tests/test_factory_parameter_cross_validation.py::test_mutually_exclusive_success",
+  "tests/test_factory_parameter_cross_validation.py::test_parameter_sources_default_fallback",
+  "tests/test_factory_parameter_cross_validation.py::test_required_with_failure",
+  "tests/test_factory_parameter_cross_validation.py::test_required_with_success"
+ ],
+ "feature_p2p": [],
+ "p2p_count": 2410,
+ "seconds": 476.4,
+ "model_calls": 39,
+ "models_by_stage": {
+  "filter_probe": "gemini-3.5-flash-lite",
+  "filter_exists": "gemini-3.5-flash-lite",
+  "instruct": "gemini-3.5-flash-lite",
+  "implement": "gemini-3.5-flash-lite",
+  "testgen": "gemini-3.5-flash-lite",
+  "align": "gemini-3.5-flash-lite"
+ },
+ "gates": {
+  "task": "click-parameter-cross-validation-cf19179",
+  "lint": [],
+  "runs": [
+   {
+    "reward": 0.0,
+    "job_dir": "evidence/harbor/click-parameter-cross-validation-cf19179/nop-1/2026-12-04__23-11-51",
+    "rc": 0,
+    "agent": "nop",
+    "repeat": 1,
+    "seconds": 38.9
+   },
+   {
+    "reward": 1.0,
+    "job_dir": "evidence/harbor/click-parameter-cross-validation-cf19179/oracle-1/2026-12-04__23-12-30",
+    "rc": 0,
+    "agent": "oracle",
+    "repeat": 1,
+    "seconds": 39.8
+   },
+   {
+    "reward": 0.0,
+    "job_dir": "evidence/harbor/click-parameter-cross-validation-cf19179/nop-2/2026-12-04__23-13-09",
+    "rc": 0,
+    "agent": "nop",
+    "repeat": 2,
+    "seconds": 38.7
+   },
+   {
+    "reward": 1.0,
+    "job_dir": "evidence/harbor/click-parameter-cross-validation-cf19179/oracle-2/2026-12-04__23-13-48",
+    "rc": 0,
+    "agent": "oracle",
+    "repeat": 2,
+    "seconds": 40.2
+   },
+   {
+    "reward": 0.0,
+    "job_dir": "evidence/harbor/click-parameter-cross-validation-cf19179/nop-3/2026-12-04__23-14-28",
+    "rc": 0,
+    "agent": "nop",
+    "repeat": 3,
+    "seconds": 39.5
+   },
+   {
+    "reward": 1.0,
+    "job_dir": "evidence/harbor/click-parameter-cross-validation-cf19179/oracle-3/2026-12-04__23-15-08",
+    "rc": 0,
+    "agent": "oracle",
+    "repeat": 3,
+    "seconds": 39.5
+   }
+  ],
+  "G0": true,
+  "G1": true,
+  "G2": true,
+  "G3": true,
+  "lint_all_rules": [],
+  "nop_rewards": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "oracle_rewards": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ }
+}

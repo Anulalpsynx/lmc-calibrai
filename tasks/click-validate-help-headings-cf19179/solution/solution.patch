@@ -1,0 +1,19 @@
+diff --git a/src/click/formatting.py b/src/click/formatting.py
+index c4aa2de..ea8bb3d 100644
+--- a/src/click/formatting.py
++++ b/src/click/formatting.py
+@@ -203,6 +203,14 @@ class HelpFormatter:
+ 
+     def write_heading(self, heading: str) -> None:
+         """Writes a heading into the buffer."""
++        if not heading or not heading.strip():
++            raise ValueError("Help section heading cannot be empty or whitespace-only.")
++        if "\n" in heading or "\r" in heading:
++            raise ValueError("Help section heading cannot contain newline characters.")
++        if heading != heading.strip():
++            raise ValueError(
++                "Help section heading cannot have leading or trailing whitespace."
++            )
+         self.write(f"{'':>{self.current_indent}}{heading}:\n")
+ 
+     def write_paragraph(self) -> None:

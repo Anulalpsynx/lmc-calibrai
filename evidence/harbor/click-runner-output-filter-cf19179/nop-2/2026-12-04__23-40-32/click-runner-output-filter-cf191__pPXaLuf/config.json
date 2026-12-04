@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "tasks-seed11/click-runner-output-filter-cf19179"
+    },
+    "trial_name": "click-runner-output-filter-cf191__pPXaLuf",
+    "trials_dir": "evidence/harbor/click-runner-output-filter-cf19179/nop-2/2026-12-04__23-40-32",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "f8ec0fef-eaac-455e-aa6f-d6350ce28d2e"
+}

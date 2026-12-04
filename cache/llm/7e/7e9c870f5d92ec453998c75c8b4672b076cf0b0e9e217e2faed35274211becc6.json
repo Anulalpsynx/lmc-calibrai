@@ -1,0 +1,89 @@
+{
+ "key": "7e9c870f5d92ec453998c75c8b4672b076cf0b0e9e217e2faed35274211becc6",
+ "stage": "arbitrate_help-page-footer-banner_0",
+ "tier": "strong",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 2128,
+  "output_tokens": 228
+ },
+ "request": {
+  "stage": "arbitrate_help-page-footer-banner_0",
+  "tier": "strong",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "A reference implementation and hidden tests were written independently from the same specification.\nThese tests fail against the reference implementation: ['test_frame_epilog_multiline_wrapped', 'test_frame_epilog_subclass_and_decorator', 'test_frame_epilog_true_bordered'].\nFor each failing test decide who is wrong: \"implementation\" (it deviates from the specification), \"test\" (the test\nchecks something the specification does not say, or contradicts it), or \"unclear\".\n\nSPECIFICATION:\n# Help Page Footer Banner via Epilog Formatting Flag\n\n## Context\n\nCommand-line interface developers often want to highlight copyright notices, company branding, or important warnings at the bottom of generated help pages. Without automatic framing, developers must manually construct ASCII borders or leave notices unformatted, which reduces visual clarity. This feature provides an opt-in command flag to automatically enclose help epilogs in a clean decorative box.\n\n## Required behaviour\n\n1. Command accepts an optional boolean attribute frame_epilog defaulting to False.\n2. When frame_epilog is False, Command.format_epilog leaves the epilog unbordered and preserves all existing help formatting behaviour.\n3. When frame_epilog is True and an epilog is present, Command.format_epilog wraps the epilog text inside an ASCII box border consisting of top and bottom horizontal bars and vertical side pipes.\n4. Indentation, paragraph structure, and wrapping of the epilog text are fully preserved within the interior of the decorative frame.\n5. An empty or absent epilog produces no decorative frame even when frame_epilog is set to True.\n\n## Public API\n\n- `click.Command(..., frame_epilog: bool = False)`\n  Initializes a command with an option to frame its help epilog with an ASCII border when enabled.\n\n## Examples\n\n### Unbordered Epilog Default\n\n```python\nimport click\n\n@click.command(epilog=\"Copyright 2026 ACME Corp.\")\ndef cli():\n    pass\n\nfrom click.testing import CliRunner\nresult = CliRunner().invoke(cli, [\"--help\"])\nprint(result.output)\n```\n\nExpected:\n\n```\nUsage: cli [OPTIONS]\n\nOptions:\n  --help  Show this message and exit.\n\nCopyright 2026 ACME Corp.\n```\n\n### Framed Epilog\n\n```python\nimport click\n\n@click.command(epilog=\"Copyright 2026 ACME Corp.\", frame_epilog=True)\ndef cli():\n    pass\n\nfrom click.testing import CliRunner\nresult = CliRunner().invoke(cli, [\"--help\"])\nprint(result.output)\n```\n\nExpected:\n\n```\nUsage: cli [OPTIONS]\n\nOptions:\n  --help  Show this message and exit.\n\n+----------------------------+\n| Copyright 2026 ACME Corp.  |\n+----------------------------+\n```\n\n## Acceptance criteria\n\n- AC1: Instantiating click.Command with frame_epilog=False renders help output with an unbordered epilog matching previous versions.\n- AC2: Instantiating click.Command with frame_epilog=True renders help output with an epilog enclosed in a top bar, bottom bar, and side pipes.\n- AC3: When frame_epilog=True and the epilog spans multiple wrapped lines, each line is padded and enclosed within the side pipes of the decorative box.\n- AC4: When frame_epilog=True and the command has no epilog defined, no box border or empty frame is rendered in the help output.\n- AC5: Subclasses and decorators such as @click.command(frame_epilog=True) correctly forward the attribute to the underlying Command instance.\n\n## Backward compatibility\n\nFully backward compatible. The new parameter frame_epilog defaults to False, ensuring all existing commands retain their current help output structure unless explicitly opted in.\nAll of click's existing tests must keep passing, and behaviour that this document does not mention must not change.\n\n## Constraints\n\n- The repository is click at commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, checked out in `/app`.\n- Make all changes inside `src/click/`. Changes anywhere else (including tests) are discarded before grading.\n- Do not add third-party dependencies.\n- Anything the Public API section names as `click.<name>` must be importable from the top-level `click` package.\n\n## Out of scope\n\n- Customizable border character themes or unicode box-drawing characters.\n- Interactive terminal resizing or dynamic border colorization.\n\n\nTEST MODULE:\n```python\nimport click\nimport pytest\n\n\ndef test_frame_epilog_false_default(runner):\n    @click.command(epilog=\"Copyright 2026 ACME Corp.\", frame_epilog=False)\n    def cli():\n        pass\n\n    result = runner.invoke(cli, [\"--help\"])\n    assert result.exit_code == 0\n    assert \"Copyright 2026 ACME Corp.\" in result.output\n    assert \"+\" not in result.output\n\n\ndef test_frame_epilog_true_bordered(runner):\n    @click.command(epilog=\"Copyright 2026 ACME Corp.\", frame_epilog=True)\n    def cli():\n        pass\n\n    result = runner.invoke(cli, [\"--help\"])\n    assert result.exit_code == 0\n    assert \"+\" in result.output\n    assert \"| Copyright 2026 ACME Corp.  |\" in result.output\n\n\ndef test_frame_epilog_multiline_wrapped(runner):\n    @click.command(epilog=\"Line one of epilog.\\nLine two of epilog.\", frame_epilog=True)\n    def cli():\n        pass\n\n    result = runner.invoke(cli, [\"--help\"])\n    assert result.exit_code == 0\n    assert \"| Line one of epilog.  |\" in result.output\n    assert \"| Line two of epilog.  |\" in result.output\n\n\ndef test_frame_epilog_empty_absent(runner):\n    @click.command(frame_epilog=True)\n    def cli_absent():\n        pass\n\n    @click.command(epilog=\"\", frame_epilog=True)\n    def cli_empty():\n        pass\n\n    result_absent = runner.invoke(cli_absent, [\"--help\"])\n    assert result_absent.exit_code == 0\n    assert \"+\" not in result_absent.output\n\n    result_empty = runner.invoke(cli_empty, [\"--help\"])\n    assert result_empty.exit_code == 0\n    assert \"+\" not in result_empty.output\n\n\ndef test_frame_epilog_subclass_and_decorator(runner):\n    @click.command(epilog=\"Decorated Epilog\", frame_epilog=True)\n    def cli_decorated():\n        pass\n\n    class CustomCommand(click.Command):\n        pass\n\n    custom_cmd = CustomCommand(name=\"custom\", epilog=\"Custom Epilog\", frame_epilog=True)\n\n    result_dec = runner.invoke(cli_decorated, [\"--help\"])\n    assert result_dec.exit_code == 0\n    assert \"| Decorated Epilog  |\" in result_dec.output\n\n    result_cust = runner.invoke(custom_cmd, [\"--help\"])\n    assert result_cust.exit_code == 0\n    assert \"| Custom Epilog  |\" in result_cust.output\n\n```\n\nFAILURE OUTPUT:\nFFF                                                                      [100%]\n=================================== FAILURES ===================================\n_____________________ test_frame_epilog_multiline_wrapped ______________________\ntests/test_factory_help_page_footer_banner.py:33: in test_frame_epilog_multiline_wrapped\n    assert result.exit_code == 0\nE   assert 1 == 0\nE    +  where 1 = <Result NameError(\"name 'wrap_text' is not defined\")>.exit_code\n___________________ test_frame_epilog_subclass_and_decorator ___________________\ntests/test_factory_help_page_footer_banner.py:67: in test_frame_epilog_subclass_and_decorator\n    assert result_dec.exit_code == 0\nE   assert 1 == 0\nE    +  where 1 = <Result NameError(\"name 'wrap_text' is not defined\")>.exit_code\n_______________________ test_frame_epilog_true_bordered ________________________\ntests/test_factory_help_page_footer_banner.py:22: in test_frame_epilog_true_bordered\n    assert result.exit_code == 0\nE   assert 1 == 0\nE    +  where 1 = <Result NameError(\"name 'wrap_text' is not defined\")>.exit_code\n3 failed\n\n"
+   }
+  ],
+  "schema": "Arbitration",
+  "schema_def": {
+   "$defs": {
+    "Verdict": {
+     "properties": {
+      "test": {
+       "title": "Test",
+       "type": "string"
+      },
+      "fault": {
+       "enum": [
+        "implementation",
+        "test",
+        "unclear"
+       ],
+       "title": "Fault",
+       "type": "string"
+      },
+      "rationale": {
+       "title": "Rationale",
+       "type": "string"
+      }
+     },
+     "required": [
+      "test",
+      "fault",
+      "rationale"
+     ],
+     "title": "Verdict",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "verdicts": {
+     "items": {
+      "$ref": "#/$defs/Verdict"
+     },
+     "title": "Verdicts",
+     "type": "array"
+    }
+   },
+   "required": [
+    "verdicts"
+   ],
+   "title": "Arbitration",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"verdicts\": [\n    {\n      \"test\": \"test_frame_epilog_true_bordered\",\n      \"fault\": \"implementation\",\n      \"rationale\": \"The implementation raises a NameError due to an undefined 'wrap_text' function when attempting to format the bordered epilog, indicating a bug in the implementation.\"\n    },\n    {\n      \"test\": \"test_frame_epilog_multiline_wrapped\",\n      \"fault\": \"implementation\",\n      \"rationale\": \"The implementation raises a NameError due to an undefined 'wrap_text' function when attempting to format the multiline epilog, indicating a bug in the implementation.\"\n    },\n    {\n      \"test\": \"test_frame_epilog_subclass_and_decorator\",\n      \"fault\": \"implementation\",\n      \"rationale\": \"The implementation raises a NameError due to an undefined 'wrap_text' function when attempting to format the decorated epilog, indicating a bug in the implementation.\"\n    }\n  ]\n}",
+ "parsed": {
+  "verdicts": [
+   {
+    "test": "test_frame_epilog_true_bordered",
+    "fault": "implementation",
+    "rationale": "The implementation raises a NameError due to an undefined 'wrap_text' function when attempting to format the bordered epilog, indicating a bug in the implementation."
+   },
+   {
+    "test": "test_frame_epilog_multiline_wrapped",
+    "fault": "implementation",
+    "rationale": "The implementation raises a NameError due to an undefined 'wrap_text' function when attempting to format the multiline epilog, indicating a bug in the implementation."
+   },
+   {
+    "test": "test_frame_epilog_subclass_and_decorator",
+    "fault": "implementation",
+    "rationale": "The implementation raises a NameError due to an undefined 'wrap_text' function when attempting to format the decorated epilog, indicating a bug in the implementation."
+   }
+  ]
+ }
+}

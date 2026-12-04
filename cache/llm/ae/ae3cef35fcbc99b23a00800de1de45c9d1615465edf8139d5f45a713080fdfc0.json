@@ -1,0 +1,47 @@
+{
+ "key": "ae3cef35fcbc99b23a00800de1de45c9d1615465edf8139d5f45a713080fdfc0",
+ "stage": "filter_probe_group-case-insensitive",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 381,
+  "output_tokens": 256
+ },
+ "request": {
+  "stage": "filter_probe_group-case-insensitive",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Write a short Python script that uses ONLY click's existing public API\n(click 8.5.1; nothing the proposal adds) to print the CURRENT behaviour most relevant to this proposal, so we can see\nwhether click already does it. Use click.testing.CliRunner for commands and print the output. No network, no TTY.\n\nProposed feature: Case-insensitive Subcommand Resolution for Command Groups\nBehaviour change: When case_sensitive=False is set on a Group, subcommand lookup falls back to case-insensitive string matching when an exact case match is not found.\nRules: ['Group.__init__ and the @click.group decorator accept a new boolean parameter case_sensitive, defaulting to True.', 'When case_sensitive=True (default), Group.get_command resolves subcommands using exact case matching only.', 'When case_sensitive=False, Group.get_command first checks for an exact case match. If none exists, it searches registered subcommands for one whose name equals cmd_name case-insensitively.', 'If multiple registered subcommands match case-insensitively without an exact match, Group.get_command raises a UsageError informing the user of ambiguous subcommand invocation.', 'Group.list_commands output is unaffected and continues to return registered command names in their original casing.']"
+   }
+  ],
+  "schema": "Probe",
+  "schema_def": {
+   "properties": {
+    "code": {
+     "description": "a short Python script using ONLY click's existing API that prints the current behaviour most relevant to the proposal (e.g. help output, a resolved value, an error message)",
+     "title": "Code",
+     "type": "string"
+    },
+    "what_it_shows": {
+     "title": "What It Shows",
+     "type": "string"
+    }
+   },
+   "required": [
+    "code",
+    "what_it_shows"
+   ],
+   "title": "Probe",
+   "type": "object"
+  }
+ },
+ "response_text": "{\"code\":\"import click\\nfrom click.testing import CliRunner\\n\\n@click.group()\\n@click.pass_context\\ndef cli(ctx):\\n    pass\\n\\n@cli.command('Foo')\\ndef foo():\\n    print('ran foo')\\n\\nrunner = CliRunner()\\n\\n# Show that exact case works\\nresult_exact = runner.invoke(cli, ['Foo'])\\nprint('Exact case result:', result_exact.output.strip())\\n\\n# Show that case-insensitive lookup currently fails (current behavior)\\nresult_ci = runner.invoke(cli, ['foo'])\\nprint('Case-insensitive result code:', result_ci.exit_code)\\nprint('Case-insensitive error output:', result_ci.output.strip())\\n\", \"what_it_shows\": \"This script demonstrates that Click's current behavior (version 8.5.1) is case-sensitive by default: invoking the subcommand with exact case ('Foo') succeeds, whereas invoking it with lower-case ('foo') fails with a 'No such command' error, showing the lack of native case-insensitive subcommand resolution.\"}",
+ "parsed": {
+  "code": "import click\nfrom click.testing import CliRunner\n\n@click.group()\n@click.pass_context\ndef cli(ctx):\n    pass\n\n@cli.command('Foo')\ndef foo():\n    print('ran foo')\n\nrunner = CliRunner()\n\n# Show that exact case works\nresult_exact = runner.invoke(cli, ['Foo'])\nprint('Exact case result:', result_exact.output.strip())\n\n# Show that case-insensitive lookup currently fails (current behavior)\nresult_ci = runner.invoke(cli, ['foo'])\nprint('Case-insensitive result code:', result_ci.exit_code)\nprint('Case-insensitive error output:', result_ci.output.strip())\n",
+  "what_it_shows": "This script demonstrates that Click's current behavior (version 8.5.1) is case-sensitive by default: invoking the subcommand with exact case ('Foo') succeeds, whereas invoking it with lower-case ('foo') fails with a 'No such command' error, showing the lack of native case-insensitive subcommand resolution."
+ }
+}

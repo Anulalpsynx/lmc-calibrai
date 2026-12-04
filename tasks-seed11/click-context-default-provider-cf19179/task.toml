@@ -1,0 +1,57 @@
+schema_version = "1.4"
+source = "click-task-factory 0.1.0 (click-task-factory)"
+artifacts = ["/app/src"]
+
+[task]
+name = "thattippu/click-context-default-provider-cf19179"
+description = "As a CLI developer, I want to provide a dynamic default value for an option based on the current command context so that I can avoid hardcoding defaults."
+keywords = ["click", "python", "feature-development", "commands_groups_context", "new_interaction"]
+authors = [{ name = "Muhsin Villan" }, { name = "Anulal M G" }, { name = "Dhanya Soman" }]
+
+[metadata]
+acceptance_criteria = 5
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+base_tag = "8.5.1"
+change_kind = "new_interaction"
+difficulty = "medium"
+fail_to_pass_count = 7
+generator = "click-task-factory"
+generator_version = "0.1.0"
+license = "BSD-3-Clause"
+manual_fixes = 0
+mutation_score = 0.292
+pass_to_pass_count = 2418
+profile = "free"
+readiness_score = 0.764
+readiness_weight = 0.1522
+repo_url = "https://github.com/pallets/click"
+seed = 11
+subsystem = "commands_groups_context"
+task_family = "commands_groups_context"
+touched_modules = ["core.py", "decorators.py"]
+variation_cell = "commands_groups_context/new_interaction"
+
+[metadata.models_by_stage]
+align = "gemini-3.5-flash-lite"
+arbitrate = "gemini-3.5-flash-lite"
+filter_exists = "gemini-3.5-flash-lite"
+filter_probe = "gemini-3.5-flash-lite"
+implement = "gemini-3.5-flash-lite"
+instruct = "gemini-3.5-flash-lite"
+testgen = "gemini-3.5-flash-lite"
+
+[verifier]
+timeout_sec = 1200.0
+environment_mode = "separate"
+
+[verifier.environment]
+network_mode = "no-network"
+build_timeout_sec = 1800.0
+
+[agent]
+timeout_sec = 3600.0
+user = "agent"
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800.0

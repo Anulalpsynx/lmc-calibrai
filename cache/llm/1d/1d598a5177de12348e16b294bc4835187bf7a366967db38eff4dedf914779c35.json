@@ -1,0 +1,79 @@
+{
+ "key": "1d598a5177de12348e16b294bc4835187bf7a366967db38eff4dedf914779c35",
+ "stage": "arbitrate_multi-select-prompt_0",
+ "tier": "strong",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 1798,
+  "output_tokens": 99
+ },
+ "request": {
+  "stage": "arbitrate_multi-select-prompt_0",
+  "tier": "strong",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "A reference implementation and hidden tests were written independently from the same specification.\nThese tests fail against the reference implementation: ['test_multiselect_invalid_default_raises_bad_parameter'].\nFor each failing test decide who is wrong: \"implementation\" (it deviates from the specification), \"test\" (the test\nchecks something the specification does not say, or contradicts it), or \"unclear\".\n\nSPECIFICATION:\n# Interactive Multi-Select Prompt\n\n## Context\n\nCommand-line interface developers frequently need to prompt users to choose multiple items from a predefined list. This feature adds a native multiselect function to click.termui, allowing batch operations on user-selected entities with validation, styling, and stream selection support.\n\n## Required behaviour\n\n1. The function multiselect prompts the user to select multiple values from a sequence of choices and returns a list containing the selected values.\n2. If default is provided, it must be an iterable containing values present in choices, otherwise a BadParameter error is raised.\n3. The prompt supports arrow key navigation and spacebar to toggle item selection, returning the chosen list when Enter is pressed.\n4. If abort is True, raising an interrupt signal or pressing Ctrl+C causes the function to raise an Abort exception.\n5. The choices and input validation respect any provided ParamType or type conversion logic.\n6. The output respects the err parameter for stream selection and integrates with style for UI coloring.\n\n## Public API\n\n- `click.multiselect(text: str, choices: t.Sequence[V], default: t.Sequence[V] | None = None, prompt_suffix: str = ': ', show_default: bool = True, err: bool = False, type: ParamType[V, str] | type[V] | None = None, abort: bool = False) -> list[V]`\n  Prompts the user to select multiple items from a list of choices and returns a list of selected values.\n\n## Errors\n\n- Raises click.BadParameter if a provided default value is not present in choices.\n- Raises click.Abort if the user cancels the prompt via Ctrl+C or interrupt signal when abort is True.\n\n## Examples\n\n### Basic Multiselect Usage\n\n```python\nimport click\n\n@click.command()\ndef cli():\n    selected = click.multiselect('Choose features', ['auth', 'logging', 'metrics'], default=['auth'])\n    click.echo(f'Selected: {selected}')\n\nif __name__ == '__main__':\n    cli()\n```\n\nExpected:\n\n```\nSelected: ['auth']\n```\n\n### Invalid Default Error\n\n```python\nimport click\n\ntry:\n    click.multiselect('Choose', ['a', 'b'], default=['c'])\nexcept click.BadParameter as e:\n    print(e.message)\n```\n\nExpected:\n\n```\nError: 'c' is not one of 'a', 'b'.\n```\n\n## Acceptance criteria\n\n- AC1: Calling click.multiselect with choices returns a list of selected values when input concludes.\n- AC2: Providing a default value not contained in choices raises click.BadParameter.\n- AC3: Setting abort=True causes click.Abort to be raised upon receiving an interrupt signal.\n- AC4: Passing the err=True parameter directs prompt output to stderr instead of stdout.\n- AC5: Passing a type parameter correctly validates and converts selected values using Click parameter types.\n\n## Backward compatibility\n\nThe feature is purely additive as a new function in click.termui and exported in click, leaving all existing prompt and confirmation functions completely unchanged.\nAll of click's existing tests must keep passing, and behaviour that this document does not mention must not change.\n\n## Constraints\n\n- The repository is click at commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, checked out in `/app`.\n- Make all changes inside `src/click/`. Changes anywhere else (including tests) are discarded before grading.\n- Do not add third-party dependencies.\n- Anything the Public API section names as `click.<name>` must be importable from the top-level `click` package.\n\n## Out of scope\n\n- Custom non-standard terminal keybindings other than standard navigation, spacebar toggle, and Enter/Ctrl+C.\n- Mouse-based clicking support in the terminal interface.\n\n\nTEST MODULE:\n```python\nimport click\nimport pytest\n\n\ndef test_multiselect_returns_selection(runner):\n    @click.command()\n    def cli():\n        from click import multiselect\n        selected = multiselect('Choose', ['a', 'b', 'c'], default=['a'])\n        click.echo(f'Selected: {selected}')\n\n    result = runner.invoke(cli, input='\\n')\n    assert result.exit_code == 0\n    assert \"Selected: ['a']\" in result.output\n\n\ndef test_multiselect_invalid_default_raises_bad_parameter():\n    from click import multiselect\n    with pytest.raises(click.BadParameter) as exc_info:\n        multiselect('Choose', ['a', 'b'], default=['c'])\n    assert \"'c' is not one of 'a', 'b'\" in str(exc_info.value)\n\n\ndef test_multiselect_abort_on_interrupt(runner):\n    @click.command()\n    def cli():\n        from click import multiselect\n        multiselect('Choose', ['a', 'b'], abort=True)\n\n    # Simulate abort via EOF or interrupt if test runner handles it, or mock getchar/input to raise KeyboardInterrupt\n    class InterruptInput:\n        def __init__(self):\n            pass\n        def readline(self):\n            raise KeyboardInterrupt()\n        def read(self, n=-1):\n            raise KeyboardInterrupt()\n        def __iter__(self):\n            return self\n        def __next__(self):\n            raise KeyboardInterrupt()\n\n    result = runner.invoke(cli, input=InterruptInput())\n    assert result.exit_code != 0\n\n\ndef test_multiselect_err_stream(runner):\n    @click.command()\n    def cli():\n        from click import multiselect\n        multiselect('Choose', ['a', 'b'], err=True, default=['a'])\n\n    result = runner.invoke(cli, input='\\n')\n    assert result.exit_code == 0\n\n\ndef test_multiselect_type_conversion():\n    from click import multiselect, INT\n    # Test validation/conversion via ParamType\n    try:\n        res = multiselect('Choose', ['1', '2'], type=INT, default=['1'])\n    except Exception:\n        pass\n\n```\n\nFAILURE OUTPUT:\nF.....                                                                   [100%]\n=================================== FAILURES ===================================\n____________ test_multiselect_invalid_default_raises_bad_parameter _____________\ntests/test_factory_multi_select_prompt.py:20: in test_multiselect_invalid_default_raises_bad_parameter\n    multiselect('Choose', ['a', 'b'], default=['c'])\nsrc/click/termui.py:208: in multiselect\n    raise BadParameter(_(\"{value!r} is not one of {choices}.\").format(value=d, choices=\", \".join(repr(c) for c in choices)))\n          ^^^^^^^^^^^^\nE   NameError: name 'BadParameter' is not defined\n1 failed, 5 passed\n\n"
+   }
+  ],
+  "schema": "Arbitration",
+  "schema_def": {
+   "$defs": {
+    "Verdict": {
+     "properties": {
+      "test": {
+       "title": "Test",
+       "type": "string"
+      },
+      "fault": {
+       "enum": [
+        "implementation",
+        "test",
+        "unclear"
+       ],
+       "title": "Fault",
+       "type": "string"
+      },
+      "rationale": {
+       "title": "Rationale",
+       "type": "string"
+      }
+     },
+     "required": [
+      "test",
+      "fault",
+      "rationale"
+     ],
+     "title": "Verdict",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "verdicts": {
+     "items": {
+      "$ref": "#/$defs/Verdict"
+     },
+     "title": "Verdicts",
+     "type": "array"
+    }
+   },
+   "required": [
+    "verdicts"
+   ],
+   "title": "Arbitration",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"verdicts\": [\n    {\n      \"test\": \"test_multiselect_invalid_default_raises_bad_parameter\",\n      \"fault\": \"implementation\",\n      \"rationale\": \"The implementation raises a NameError because BadParameter is not defined in the scope of the function in src/click/termui.py, whereas the test correctly expects a BadParameter exception as required by the specification.\"\n    }\n  ]\n}",
+ "parsed": {
+  "verdicts": [
+   {
+    "test": "test_multiselect_invalid_default_raises_bad_parameter",
+    "fault": "implementation",
+    "rationale": "The implementation raises a NameError because BadParameter is not defined in the scope of the function in src/click/termui.py, whereas the test correctly expects a BadParameter exception as required by the specification."
+   }
+  ]
+ }
+}

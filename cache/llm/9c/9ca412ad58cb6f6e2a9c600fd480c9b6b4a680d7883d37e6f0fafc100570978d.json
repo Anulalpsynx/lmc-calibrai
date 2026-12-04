@@ -1,0 +1,88 @@
+{
+ "key": "9ca412ad58cb6f6e2a9c600fd480c9b6b4a680d7883d37e6f0fafc100570978d",
+ "stage": "align_group-case-insensitive_0",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 3249,
+  "output_tokens": 275
+ },
+ "request": {
+  "stage": "align_group-case-insensitive_0",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "You review hidden tests for a coding task. The agent sees only the specification; the tests decide pass/fail.\n\nSPECIFICATION:\n# Case-insensitive Subcommand Resolution for Command Groups\n\n## Context\n\nCLI users frequently type subcommands with incorrect casing, resulting in command-not-found errors. Adding optional case-insensitive subcommand matching to command groups improves user experience by forgiving casing variations. Developers can opt into this behavior per command group while preserving exact case matching by default.\n\n## Required behaviour\n\n1. Group.__init__ accepts a case_sensitive boolean parameter defaulting to True, which is stored as the case_sensitive attribute on the Group instance.\n2. The @click.group decorator accepts a case_sensitive boolean parameter defaulting to True, forwarding it to the Group constructor.\n3. When case_sensitive is True (default), Group.get_command resolves subcommands using exact case matching only.\n4. When case_sensitive is False, Group.get_command first attempts an exact case match for the subcommand name.\n5. When case_sensitive is False and no exact case match exists, Group.get_command searches registered subcommands for any name matching cmd_name case-insensitively.\n6. If exactly one registered subcommand matches case-insensitively, Group.get_command returns that Command instance.\n7. If multiple registered subcommands match case-insensitively and no exact case match exists, Group.get_command raises a click.UsageError.\n8. Group.list_commands returns registered subcommand names in their original registered casing regardless of case_sensitive setting.\n9. Case sensitivity settings operate independently per Group instance in nested group hierarchies and subcommand chains.\n\n## Public API\n\n- `click.Group(..., case_sensitive: bool = True)`\n  Group constructor accepts optional boolean parameter case_sensitive (default True).\n- `click.group(..., case_sensitive: bool = True)`\n  group decorator accepts optional boolean parameter case_sensitive (default True).\n- `click.Group.case_sensitive: bool`\n  Public instance attribute indicating whether subcommand matching is case-sensitive.\n\n## Errors\n\n- click.UsageError: Raised by Group.get_command when case_sensitive=False and multiple registered subcommands match cmd_name case-insensitively without an exact match. The exception message text is exact: \"Subcommand '<cmd_name>' is ambiguous. Possible matches: <matches>\", where matches are the registered subcommand names sorted alphabetically and joined by ', '. When run via CliRunner or CLI entry point, this displays as \"Error: Subcommand '<cmd_name>' is ambiguous. Possible matches: <matches>\" with exit code 2.\n\n## Examples\n\n### Basic Case-Insensitive Subcommand Invocation\n\n```python\nimport click\nfrom click.testing import CliRunner\n\n@click.group(case_sensitive=False)\ndef cli():\n    pass\n\n@cli.command()\ndef status():\n    click.echo(\"System status ok\")\n\nrunner = CliRunner()\nresult = runner.invoke(cli, [\"STATUS\"])\nprint(result.output.strip())\nprint(f\"Exit code: {result.exit_code}\")\n```\n\nExpected:\n\n```\nSystem status ok\nExit code: 0\n```\n\n### Exact Match Priority and Ambiguous Match Error\n\n```python\nimport click\nfrom click.testing import CliRunner\n\ngrp = click.Group(case_sensitive=False)\n\n@click.command()\ndef build_lower():\n    click.echo(\"lower build\")\n\n@click.command()\ndef build_upper():\n    click.echo(\"upper build\")\n\ngrp.add_command(build_lower, name=\"build\")\ngrp.add_command(build_upper, name=\"BUILD\")\n\nrunner = CliRunner()\n\n# Exact match invokes exact subcommand\nres1 = runner.invoke(grp, [\"build\"])\nprint(f\"Exact: {res1.output.strip()}\")\n\n# Mixed case match causes ambiguous error because 'Build' matches both 'BUILD' and 'build'\nres2 = runner.invoke(grp, [\"Build\"])\nprint(f\"Ambiguous output: {res2.output.strip()}\")\nprint(f\"Ambiguous exit: {res2.exit_code}\")\n```\n\nExpected:\n\n```\nExact: lower build\nAmbiguous output: Error: Subcommand 'Build' is ambiguous. Possible matches: BUILD, build\nAmbiguous exit: 2\n```\n\n### Nested Groups with Independent Case Sensitivity\n\n```python\nimport click\nfrom click.testing import CliRunner\n\n@click.group(case_sensitive=False)\ndef parent():\n    pass\n\n@parent.group(case_sensitive=True)\ndef child():\n    pass\n\n@child.command()\ndef test():\n    click.echo(\"Test passed\")\n\nrunner = CliRunner()\n# Parent group matches 'CHILD' case-insensitively, but child group requires exact 'test'\nres1 = runner.invoke(parent, [\"CHILD\", \"test\"])\nres2 = runner.invoke(parent, [\"CHILD\", \"TEST\"])\n\nprint(f\"res1: {res1.output.strip()}\")\nprint(f\"res2: {res2.output.strip()}\")\n```\n\nExpected:\n\n```\nres1: Test passed\nres2: Error: No such command 'TEST'.\n```\n\n## Acceptance criteria\n\n- AC1: Group(case_sensitive=False) sets group.case_sensitive to False; Group() or group() without case_sensitive parameter sets group.case_sensitive to True.\n- AC2: When case_sensitive=True, Group.get_command(ctx, 'STATUS') returns None if registered subcommand is named 'status'.\n- AC3: When case_sensitive=False, Group.get_command(ctx, 'STATUS') returns the Command instance registered as 'status'.\n- AC4: When case_sensitive=False, if both 'status' and 'STATUS' subcommands exist and Group.get_command(ctx, 'status') is called, the exact match ('status') is returned without error.\n- AC5: When case_sensitive=False, if subcommands 'status' and 'STATUS' exist and Group.get_command(ctx, 'Status') is called, click.UsageError is raised with message \"Subcommand 'Status' is ambiguous. Possible matches: STATUS, status\".\n- AC6: Group.list_commands(ctx) returns subcommand names preserving original casing regardless of case_sensitive setting.\n- AC7: Subcommand chaining (chain=True) resolves all chained subcommands case-insensitively when case_sensitive=False.\n- AC8: In a nested group hierarchy, setting case_sensitive on a parent group does not alter the case_sensitive attribute of child groups.\n\n## Backward compatibility\n\nFully backward compatible. Default behavior of Group remains case_sensitive=True. Existing CLI applications and subcommand resolution logic are unchanged unless case_sensitive=False is explicitly passed.\nAll of click's existing tests must keep passing, and behaviour that this document does not mention must not change.\n\n## Constraints\n\n- The repository is click at commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, checked out in `/app`.\n- Make all changes inside `src/click/`. Changes anywhere else (including tests) are discarded before grading.\n- Do not add third-party dependencies.\n- Anything the Public API section names as `click.<name>` must be importable from the top-level `click` package.\n\n## Out of scope\n\n- Case-insensitive option or argument parsing.\n- Case-insensitive command completion in shell completion scripts.\n- Automatic alias generation or fuzzy distance string matching.\n\n\nTESTS:\n```python\nimport click\nimport pytest\nfrom click.testing import CliRunner\n\n\ndef test_case_sensitive_attribute():\n    \"\"\"AC1: Verify that case_sensitive attribute is correctly set and defaults to True.\"\"\"\n    from click import Group, group\n    \n    # Test Group constructor default\n    g1 = Group()\n    assert g1.case_sensitive is True\n    \n    # Test Group constructor explicit\n    g2 = Group(case_sensitive=False)\n    assert g2.case_sensitive is False\n    \n    # Test @click.group decorator explicit\n    @group(case_sensitive=False)\n    def cli():\n        pass\n    assert cli.case_sensitive is False\n\n\ndef test_case_sensitive_default_behavior(runner):\n    \"\"\"AC2: Verify that by default, subcommand resolution is case-sensitive.\"\"\"\n    import click\n    \n    @click.group()\n    def cli():\n        pass\n\n    @cli.command(name='status')\n    def status():\n        click.echo('ok')\n\n    # 'STATUS' should not match 'status' when case_sensitive=True\n    result = runner.invoke(cli, ['STATUS'])\n    assert result.exit_code != 0\n    assert \"No such command 'STATUS'\" in result.output\n\n\ndef test_case_insensitive_resolution(runner):\n    \"\"\"AC3: Verify that case_sensitive=False allows case-insensitive matching.\"\"\"\n    import click\n    \n    @click.group(case_sensitive=False)\n    def cli():\n        pass\n\n    @cli.command(name='status')\n    def status():\n        click.echo('ok')\n\n    # 'STATUS' should match 'status' when case_sensitive=False\n    result = runner.invoke(cli, ['STATUS'])\n    assert result.exit_code == 0\n    assert \"ok\" in result.output\n\n\ndef test_exact_match_priority(runner):\n    \"\"\"AC4: Verify that exact matches take priority over case-insensitive matches.\"\"\"\n    import click\n    \n    @click.group(case_sensitive=False)\n    def cli():\n        pass\n\n    @cli.command(name='status')\n    def s_low():\n        click.echo('lower')\n\n    @cli.command(name='STATUS')\n    def s_up():\n        click.echo('upper')\n\n    # Exact match 'status' should call s_low\n    res1 = runner.invoke(cli, ['status'])\n    assert \"lower\" in res1.output\n\n    # Exact match 'STATUS' should call s_up\n    res2 = runner.invoke(cli, ['STATUS'])\n    assert \"upper\" in res2.output\n\n\ndef test_ambiguous_match_error(runner):\n    \"\"\"AC5: Verify that ambiguous matches raise UsageError with the correct message and sorting.\"\"\"\n    import click\n    \n    @click.group(case_sensitive=False)\n    def cli():\n        pass\n\n    @cli.command(name='status')\n    def s1():\n        pass\n\n    @cli.command(name='STATUS')\n    def s2():\n        pass\n\n    # 'Status' matches both 'status' and 'STATUS'. \n    # Sorted alphabetically: 'STATUS' (S=83), 'status' (s=115)\n    result = runner.invoke(cli, ['Status'])\n    assert result.exit_code == 2\n    assert \"Error: Subcommand 'Status' is ambiguous. Possible matches: STATUS, status\" in result.output\n\n\ndef test_list_commands_preserves_casing():\n    \"\"\"AC6: Verify that list_commands preserves original casing regardless of case_sensitive setting.\"\"\"\n    import click\n    \n    @click.group(case_sensitive=False)\n    def cli():\n        pass\n\n    @cli.command(name='status')\n    def s1():\n        pass\n\n    @cli.command(name='BUILD')\n    def s2():\n        pass\n\n    ctx = click.Context(cli)\n    cmds = cli.list_commands(ctx)\n    assert 'status' in cmds\n    assert 'BUILD' in cmds\n    assert len(cmds) == 2\n\n\ndef test_chained_commands_case_insensitive(runner):\n    \"\"\"AC7: Verify that chained commands are resolved case-insensitively when case_sensitive=False.\"\"\"\n    import click\n    \n    @click.group(chain=True, case_sensitive=False)\n    def cli():\n        pass\n\n    @cli.command(name='one')\n    def one():\n        click.echo('1')\n\n    @cli.command(name='two')\n    def two():\n        click.echo('2')\n\n    # Mixed case invocation of chained commands\n    result = runner.invoke(cli, ['ONE', 'Two'])\n    assert result.exit_code == 0\n    assert \"1\\n2\" in result.output\n\n\ndef test_nested_group_independence(runner):\n    \"\"\"AC8: Verify that case_sensitive settings are independent in nested hierarchies.\"\"\"\n    import click\n    \n    @click.group(case_sensitive=False)\n    def parent():\n        pass\n\n    @parent.group(case_sensitive=True)\n    def child():\n        pass\n\n    @child.command(name='test')\n    def test():\n        click.echo('ok')\n\n    # Parent matches 'CHILD' case-insensitively\n    # Child matches 'test' case-sensitively\n    res1 = runner.invoke(parent, ['CHILD', 'test'])\n    assert res1.exit_code == 0\n    assert \"ok\" in res1.output\n\n    # Child should reject 'TEST' because case_sensitive=True\n    res2 = runner.invoke(parent, ['CHILD', 'TEST'])\n    assert res2.exit_code != 0\n    assert \"No such command 'TEST'\" in res2.output\n\n```\n\n1. criteria_coverage: for every acceptance criterion id (AC1, AC2, ...) list the test functions that check it.\n2. unfair_tests: list test functions that would fail a reasonable implementation which follows the specification\n   exactly, because they check behaviour, wording or formatting the specification does not state (or contradicts).\n   Tests of click's pre-existing behaviour are fair. Be strict but do not flag tests that follow the spec."
+   }
+  ],
+  "schema": "Alignment",
+  "schema_def": {
+   "properties": {
+    "criteria_coverage": {
+     "additionalProperties": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "description": "AC id -> test functions that check it (empty list if none)",
+     "title": "Criteria Coverage",
+     "type": "object"
+    },
+    "unfair_tests": {
+     "description": "test functions that check behaviour the instruction does not specify",
+     "items": {
+      "type": "string"
+     },
+     "title": "Unfair Tests",
+     "type": "array"
+    },
+    "rationale": {
+     "title": "Rationale",
+     "type": "string"
+    }
+   },
+   "required": [
+    "criteria_coverage",
+    "unfair_tests",
+    "rationale"
+   ],
+   "title": "Alignment",
+   "type": "object"
+  }
+ },
+ "response_text": "```json\n{\n  \"criteria_coverage\": {\n    \"AC1\": [\n      \"test_case_sensitive_attribute\"\n    ],\n    \"AC2\": [\n      \"test_case_sensitive_default_behavior\"\n    ],\n    \"AC3\": [\n      \"test_case_insensitive_resolution\"\n    ],\n    \"AC4\": [\n      \"test_exact_match_priority\"\n    ],\n    \"AC5\": [\n      \"test_ambiguous_match_error\"\n    ],\n    \"AC6\": [\n      \"test_list_commands_preserves_casing\"\n    ],\n    \"AC7\": [\n      \"test_chained_commands_case_insensitive\"\n    ],\n    \"AC8\": [\n      \"test_nested_group_independence\"\n    ]\n  },\n  \"unfair_tests\": [],\n  \"rationale\": \"All provided tests directly correspond to and verify the 8 acceptance criteria outlined in the specification without introducing out-of-scope or unstated requirements. The test assertions correctly check public attributes, error messages, exit codes, and integration scenarios (such as chained and nested groups) as described in the public API and examples sections.\"\n}\n```",
+ "parsed": {
+  "criteria_coverage": {
+   "AC1": [
+    "test_case_sensitive_attribute"
+   ],
+   "AC2": [
+    "test_case_sensitive_default_behavior"
+   ],
+   "AC3": [
+    "test_case_insensitive_resolution"
+   ],
+   "AC4": [
+    "test_exact_match_priority"
+   ],
+   "AC5": [
+    "test_ambiguous_match_error"
+   ],
+   "AC6": [
+    "test_list_commands_preserves_casing"
+   ],
+   "AC7": [
+    "test_chained_commands_case_insensitive"
+   ],
+   "AC8": [
+    "test_nested_group_independence"
+   ]
+  },
+  "unfair_tests": [],
+  "rationale": "All provided tests directly correspond to and verify the 8 acceptance criteria outlined in the specification without introducing out-of-scope or unstated requirements. The test assertions correctly check public attributes, error messages, exit codes, and integration scenarios (such as chained and nested groups) as described in the public API and examples sections."
+ }
+}

@@ -1,0 +1,17 @@
+{
+    "jobs_dir": "evidence/harbor/click-ansi-stripped-confirmation-prompts-cf19179/nop-2",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "tasks-seed11/click-ansi-stripped-confirmation-prompts-cf19179"
+        }
+    ]
+}

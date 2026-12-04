@@ -1,0 +1,8 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.work/
+jobs/
+.pytest_cache/
+evidence/harbor/**/agent/

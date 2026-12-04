@@ -1,0 +1,17 @@
+{
+    "jobs_dir": "evidence/harbor/click-validate-help-headings-cf19179/nop-2",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "tasks/click-validate-help-headings-cf19179"
+        }
+    ]
+}
