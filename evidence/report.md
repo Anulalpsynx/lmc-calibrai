@@ -45,12 +45,11 @@ Models per stage:
 
 | task | subsystem | change kind | touched modules | API surface |
 |---|---|---|---|---|
-| Choice Prefix Matching | parameter_types | opt_in_behaviour_change | types.py | class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
-    def __init__(self, choices: cabc.Iterable[_ValueT_co], case_sensitive: bool = True, match_prefix: bool = False) -> None |
-| Parameter Envvar Name Resolution | envvar_default_resolution | new_capability | core.py, __init__.py | def get_envvar_name(param: Parameter, ctx: Context | None = None) -> list[str] |
-| Case-insensitive Subcommand Resolution for Command Groups | commands_groups_context | opt_in_behaviour_change | core.py, decorators.py | Group.__init__(name: str | None = None, commands: cabc.Mapping[str, Command] | cabc.Sequence[Command] | None = None, case_sensitive: bool = True, **attrs: t.Any) -> None; group(name: str | None = None |
-| Pass Root Context Decorator | commands_groups_context | new_capability | decorators.py, __init__.py | pass_root_context(f: t.Callable[te.Concatenate[Context, P], R]) -> t.Callable[P, R] |
-| Validate Single-Line Non-Empty Section Headings in HelpFormatter | help_formatting | new_rule_or_constraint | formatting.py | HelpFormatter.write_heading(heading: str) -> None; HelpFormatter.section(name: str) -> cabc.Generator[None] |
+| Choice Prefix Matching | parameter_types | opt_in_behaviour_change | types.py | `class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]): def __init__(self, choices: cabc.Iterable[_ValueT_co], case_sensitive: bool = True, match_prefix: bool = False) -> None` |
+| Parameter Envvar Name Resolution | envvar_default_resolution | new_capability | core.py, __init__.py | `def get_envvar_name(param: Parameter, ctx: Context \| None = None) -> list[str]` |
+| Case-insensitive Subcommand Resolution for Command Groups | commands_groups_context | opt_in_behaviour_change | core.py, decorators.py | `Group.__init__(name: str \| None = None, commands: cabc.Mapping[str, Command] \| cabc.Sequence[Command] \| None = None, case_sensitive: bool = True, **attrs: t.Any) -> None; group(name: str \| None = None` |
+| Pass Root Context Decorator | commands_groups_context | new_capability | decorators.py, __init__.py | `pass_root_context(f: t.Callable[te.Concatenate[Context, P], R]) -> t.Callable[P, R]` |
+| Validate Single-Line Non-Empty Section Headings in HelpFormatter | help_formatting | new_rule_or_constraint | formatting.py | `HelpFormatter.write_heading(heading: str) -> None; HelpFormatter.section(name: str) -> cabc.Generator[None]` |
 
 ## Readiness assessment
 

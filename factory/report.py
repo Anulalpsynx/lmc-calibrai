@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -165,7 +166,8 @@ def write_report(cfg: FactoryConfig) -> tuple[Path, Path]:
     for r in rows:
         if r["status"] == "packaged":
             sub, kind = r["cell"].split("/")
-            md.append(f"| {r['title']} | {sub} | {kind} | {', '.join(r['modules'] or [])} | {'; '.join(r['api'] or [])[:200]} |")
+            api = " ".join("; ".join(r["api"] or []).split())[:200].replace("|", "\\|")
+            md.append(f"| {r['title']} | {sub} | {kind} | {', '.join(r['modules'] or [])} | `{api}` |")
     md.append("\n## Readiness assessment\n")
     md.append("| subsystem | coverage % | mapped tests | public names | doc ratio | classes | churn 12m | readiness | ideation weight | narrative |")
     md.append("|---|---|---|---|---|---|---|---|---|---|")
@@ -237,7 +239,7 @@ def _html(md_text: str, d, rows) -> str:
     in_table = False
     for line in md_text.splitlines():
         if line.startswith("|"):
-            cols = [html.escape(c.strip()) for c in line.strip("|").split("|")]
+            cols = [html.escape(c.strip().replace("\\|", "|").strip("`")) for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
             if set("".join(cols)) <= set("-: "):
                 continue
             if not in_table:

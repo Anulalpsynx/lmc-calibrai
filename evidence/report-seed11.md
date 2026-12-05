@@ -49,13 +49,13 @@ Models per stage:
 
 | task | subsystem | change kind | touched modules | API surface |
 |---|---|---|---|---|
-| ANSI-Stripped Confirmation Prompts | prompts_termui | opt_in_behaviour_change | termui.py | def confirm(text: str, default: bool | None = False, abort: bool = False, prompt_suffix: str = ': ', show_default: bool = True, err: bool = False, strip_color: bool = False) -> bool |
-| Contextual Default Providers | commands_groups_context | new_interaction | core.py, decorators.py | Option(..., default: t.Any | t.Callable[[Context], t.Any] = None) |
-| Environment Variable Source Prefix Filter | envvar_default_resolution | opt_in_behaviour_change | core.py | class Context: ... (add strict_envvar_prefix: bool = False); class Command: ... (add strict_envvar_prefix: bool = False) |
-| Help Page Footer Banner via Epilog Formatting Flag | help_formatting | opt_in_behaviour_change | core.py, formatting.py | class Command: def __init__(self, ..., frame_epilog: bool = False) -> None |
-| Interactive Default Value Resolver Option | option_argument_parsing | new_capability | core.py, decorators.py | class Option: ... (add interactive: bool = False, prompt_message: str | None = None) |
-| Parameter Cross-Validation Constraint | parameter_types | new_rule_or_constraint | core.py | class Parameter: ... (add mutually_exclusive_with: cabc.Sequence[str] | None = None, required_with: cabc.Sequence[str] | None = None) |
-| CliRunner Output Filtering | testing_utilities | opt_in_behaviour_change | testing.py | def CliRunner.invoke(self, cli: Command, args: str | cabc.Sequence[str] | None = None, output_filter: t.Callable[[str], str] | None = None, **extra) |
+| ANSI-Stripped Confirmation Prompts | prompts_termui | opt_in_behaviour_change | termui.py | `def confirm(text: str, default: bool \| None = False, abort: bool = False, prompt_suffix: str = ': ', show_default: bool = True, err: bool = False, strip_color: bool = False) -> bool` |
+| Contextual Default Providers | commands_groups_context | new_interaction | core.py, decorators.py | `Option(..., default: t.Any \| t.Callable[[Context], t.Any] = None)` |
+| Environment Variable Source Prefix Filter | envvar_default_resolution | opt_in_behaviour_change | core.py | `class Context: ... (add strict_envvar_prefix: bool = False); class Command: ... (add strict_envvar_prefix: bool = False)` |
+| Help Page Footer Banner via Epilog Formatting Flag | help_formatting | opt_in_behaviour_change | core.py, formatting.py | `class Command: def __init__(self, ..., frame_epilog: bool = False) -> None` |
+| Interactive Default Value Resolver Option | option_argument_parsing | new_capability | core.py, decorators.py | `class Option: ... (add interactive: bool = False, prompt_message: str \| None = None)` |
+| Parameter Cross-Validation Constraint | parameter_types | new_rule_or_constraint | core.py | `class Parameter: ... (add mutually_exclusive_with: cabc.Sequence[str] \| None = None, required_with: cabc.Sequence[str] \| None = None)` |
+| CliRunner Output Filtering | testing_utilities | opt_in_behaviour_change | testing.py | `def CliRunner.invoke(self, cli: Command, args: str \| cabc.Sequence[str] \| None = None, output_filter: t.Callable[[str], str] \| None = None, **extra)` |
 
 ## Readiness assessment
 
