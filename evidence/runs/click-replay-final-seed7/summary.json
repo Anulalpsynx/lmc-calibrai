@@ -1,0 +1,27 @@
+{
+ "config": "click-replay-final",
+ "seed": 7,
+ "profile": "profiles/free.yaml",
+ "replay": true,
+ "candidates": 12,
+ "selected": 8,
+ "built": 5,
+ "shipped": 0,
+ "discarded": [
+  {
+   "slug": "option-envvar-split-delimiter",
+   "reason": "G5: 5 of 7 acceptance criteria have no passing test (['AC1', 'AC2', 'AC3', 'AC4', 'AC5'])"
+  },
+  {
+   "slug": "ip-address-param-type",
+   "reason": "reference implementation did not pass click's existing suite within the iteration limit"
+  },
+  {
+   "slug": "prompt-confirm-context-color",
+   "reason": "too few fail-to-pass tests after repair (2 < 4)"
+  }
+ ],
+ "failed_gates": [],
+ "model_calls_this_run": 0,
+ "seconds": 432.9
+}
