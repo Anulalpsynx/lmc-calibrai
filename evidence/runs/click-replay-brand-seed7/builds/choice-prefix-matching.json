@@ -1,0 +1,554 @@
+{
+ "slug": "choice-prefix-matching",
+ "candidate": {
+  "title": "Choice Prefix Matching",
+  "slug": "choice-prefix-matching",
+  "subsystem": "parameter_types",
+  "change_kind": "opt_in_behaviour_change",
+  "user_story": "As a CLI developer using click, I want to enable prefix matching on Choice parameter types so that CLI users can provide unambiguous prefixes of choice options.",
+  "behaviour_delta": "Adds an optional match_prefix=False parameter to Choice.__init__. When match_prefix=True, Choice.convert accepts unique prefixes of valid choices.",
+  "rules": [
+   "Default match_prefix is False, preserving exact matching behaviour.",
+   "When match_prefix=True and the input value does not exactly match a choice, Choice.convert searches for choices starting with value (respecting case_sensitive).",
+   "If exactly one choice starts with value, return that matching choice.",
+   "If multiple choices start with value, raise BadParameter indicating that value is ambiguous.",
+   "If no choice starts with value, raise standard invalid choice BadParameter."
+  ],
+  "interactions": [
+   "Interacts with Choice.convert, Choice.to_info_dict, and CLI option parsing."
+  ],
+  "api_surface": [
+   "class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):\n    def __init__(self, choices: cabc.Iterable[_ValueT_co], case_sensitive: bool = True, match_prefix: bool = False) -> None"
+  ],
+  "new_identifiers": [
+   "match_prefix"
+  ],
+  "touched_modules": [
+   "types.py"
+  ],
+  "why_realistic": "Command-line users often prefer typing short abbreviations (e.g. 'sub' for 'subcommand'). Opt-in prefix matching provides this convenience safely without altering existing exact-match defaults.",
+  "difficulty": "medium"
+ },
+ "status": "packaged",
+ "events": [
+  {
+   "stage": "instruction",
+   "criteria": 7,
+   "examples": 3
+  },
+  {
+   "stage": "implement",
+   "ok": true,
+   "iterations": 2
+  },
+  {
+   "stage": "testgen",
+   "tests": 7
+  },
+  {
+   "stage": "classify",
+   "round": 0,
+   "f2p": 6,
+   "fail_on_patch": 1,
+   "regressions": 0,
+   "already_passing": 0
+  },
+  {
+   "stage": "arbitrate",
+   "round": 0,
+   "implementation": [
+    "test_choice_ambiguous_prefix_match"
+   ],
+   "test": []
+  },
+  {
+   "stage": "repair_implementation",
+   "round": 0,
+   "ok": true
+  },
+  {
+   "stage": "classify",
+   "round": 1,
+   "f2p": 7,
+   "fail_on_patch": 0,
+   "regressions": 0,
+   "already_passing": 0
+  },
+  {
+   "stage": "G5_alignment",
+   "unfair": 0,
+   "uncovered": [],
+   "unknown_names": []
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 0,
+   "mutants": 24,
+   "killed": 23,
+   "score": 0.958
+  },
+  {
+   "stage": "packaged",
+   "task_id": "click-choice-prefix-matching-cf19179",
+   "f2p": 7,
+   "mutation": 0.958
+  }
+ ],
+ "manual_fixes": 0,
+ "implement": {
+  "ok": true,
+  "iterations": 2,
+  "history": [
+   {
+    "iteration": 0,
+    "status": "check_failed",
+    "feedback": "1 existing click tests now fail (backward compatibility broken). First failures:\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_______________________ test_parameter[Choice ParamType] _______________________\ntests/test_info_dict.py:214: in test_parameter\n    assert out == expect\nE   AssertionError: assert {'case_sensit...'choice', ...} == {'case_sensit...pe': 'Choice'}\nE     \nE     Omitting 4 identical items, use -vv to show\nE     Left contains 1 more item:\nE     {'match_prefix': False}\nE     Use -v to get more diff\n1 failed\n"
+   },
+   {
+    "iteration": 1,
+    "status": "ok",
+    "feedback": ""
+   }
+  ]
+ },
+ "criteria_map_writer": {
+  "AC1": [
+   "test_choice_match_prefix_param_and_info"
+  ],
+  "AC2": [
+   "test_choice_prefix_disabled_exact_only"
+  ],
+  "AC3": [
+   "test_choice_unique_prefix_match"
+  ],
+  "AC4": [
+   "test_choice_exact_match_with_prefix_enabled"
+  ],
+  "AC5": [
+   "test_choice_ambiguous_prefix_match"
+  ],
+  "AC6": [
+   "test_choice_no_match_prefix"
+  ],
+  "AC7": [
+   "test_choice_prefix_case_insensitive"
+  ]
+ },
+ "G5": {
+  "unknown_api_names": [],
+  "unfair_dropped": [],
+  "criteria": [
+   "AC1",
+   "AC2",
+   "AC3",
+   "AC4",
+   "AC5",
+   "AC6",
+   "AC7"
+  ],
+  "uncovered_criteria": [],
+  "coverage": {
+   "AC1": [
+    "test_choice_match_prefix_param_and_info"
+   ],
+   "AC2": [
+    "test_choice_prefix_disabled_exact_only"
+   ],
+   "AC3": [
+    "test_choice_unique_prefix_match"
+   ],
+   "AC4": [
+    "test_choice_exact_match_with_prefix_enabled"
+   ],
+   "AC5": [
+    "test_choice_ambiguous_prefix_match"
+   ],
+   "AC6": [
+    "test_choice_no_match_prefix"
+   ],
+   "AC7": [
+    "test_choice_prefix_case_insensitive"
+   ]
+  },
+  "rationale": "All provided tests directly correspond to the acceptance criteria and public specification requirements. There are no assertions on behavior, error messages, or formats that contradict the specification or add unspecified constraints.",
+  "passed": true
+ },
+ "G4": {
+  "rounds": [
+   {
+    "round": 0,
+    "mutants": 24,
+    "killed": 23,
+    "score": 0.958
+   }
+  ],
+  "mutants": [
+   {
+    "id": 0,
+    "file": "src/click/types.py",
+    "line": 386,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_prefix_matching.py::test_choice_ambiguous_prefix_match",
+     "tests/test_factory_choice_prefix_matching.py::test_choice_match_prefix_param_and_info",
+     "tests/test_factory_choice_prefix_matching.py::test_choice_no_match_prefix",
+     "tests/test_factory_choice_prefix_matching.py::test_choice_prefix_case_insensitive",
+     "tests/test_factory_choice_prefix_matching.py::test_choice_prefix_disabled_exact_only",
+     "tests/test_factory_choice_prefix_matching.py::test_choice_unique_prefix_match"
+    ],
+    "p2p_failed": 17
+   },
+   {
+    "id": 1,
+    "file": "src/click/types.py",
+    "line": 389,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_prefix_matching.py::test_choice_match_prefix_param_and_info"
+    ],
+    "p2p_failed": 1
+   },
+   {
+    "id": 2,
+    "file": "src/click/types.py",
+    "line": 394,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_prefix_matching.py::test_choice_match_prefix_param_and_info"
+    ],
+    "p2p_failed": 1
+   },
+   {
+    "id": 3,
+    "file": "src/click/types.py",
+    "line": 395,
+    "operator": "change_constant",
+    "description": "constant 'match_prefix' -> ''",
+    "reward": 0.8571,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_prefix_matching.py::test_choice_match_prefix_param_and_info"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 4,
+    "file": "src/click/types.py",
+    "line": 395,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.8571,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_prefix_matching.py::test_choice_match_prefix_param_and_info"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 5,
+    "file": "src/click/types.py",
+    "line": 396,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_prefix_matching.py::test_choice_match_prefix_param_and_info"
+    ],
+    "p2p_failed": 1
+   },
+   {
+    "id": 6,
+    "file": "src/click/types.py",
+    "line": 477,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_prefix_matching.py::test_choice_ambiguous_prefix_match",
+     "tests/test_factory_choice_prefix_matching.py::test_choice_exact_match_with_prefix_enabled",
+     "tests/test_factory_choice_prefix_matching.py::test_choice_no_match_prefix",
+     "tests/test_factory_choice_prefix_matching.py::test_choice_prefix_disabled_exact_only"
+    ],
+    "p2p_failed": 19
+   },
+   {
+    "id": 7,
+    "file": "src/click/types.py",
+    "line": 477,
+    "operator": "swap_comparison",
+    "description": "Eq -> NotEq",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_prefix_matching.py::test_choice_ambiguous_prefix_match",
+     "tests/test_factory_choice_prefix_matching.py::test_choice_exact_match_with_prefix_enabled",
+     "tests/test_factory_choice_prefix_matching.py::test_choice_no_match_prefix",
+     "tests/test_factory_choice_prefix_matching.py::test_choice_prefix_disabled_exact_only"
+    ],
+    "p2p_failed": 19
+   },
+   {
+    "id": 8,
+    "file": "src/click/types.py",
+    "line": 478,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_prefix_matching.py::test_choice_exact_match_with_prefix_enabled"
+    ],
+    "p2p_failed": 9
+   },
+   {
+    "id": 9,
+    "file": "src/click/types.py",
+    "line": 480,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.4286,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_prefix_matching.py::test_choice_ambiguous_prefix_match",
+     "tests/test_factory_choice_prefix_matching.py::test_choice_prefix_case_insensitive",
+     "tests/test_factory_choice_prefix_matching.py::test_choice_prefix_disabled_exact_only",
+     "tests/test_factory_choice_prefix_matching.py::test_choice_unique_prefix_match"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 10,
+    "file": "src/click/types.py",
+    "line": 486,
+    "operator": "change_constant",
+    "description": "constant 1 -> 2",
+    "reward": 0.5714,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_prefix_matching.py::test_choice_ambiguous_prefix_match",
+     "tests/test_factory_choice_prefix_matching.py::test_choice_prefix_case_insensitive",
+     "tests/test_factory_choice_prefix_matching.py::test_choice_unique_prefix_match"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 11,
+    "file": "src/click/types.py",
+    "line": 486,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.4286,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_prefix_matching.py::test_choice_ambiguous_prefix_match",
+     "tests/test_factory_choice_prefix_matching.py::test_choice_no_match_prefix",
+     "tests/test_factory_choice_prefix_matching.py::test_choice_prefix_case_insensitive",
+     "tests/test_factory_choice_prefix_matching.py::test_choice_unique_prefix_match"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 12,
+    "file": "src/click/types.py",
+    "line": 486,
+    "operator": "swap_comparison",
+    "description": "Eq -> NotEq",
+    "reward": 0.4286,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_prefix_matching.py::test_choice_ambiguous_prefix_match",
+     "tests/test_factory_choice_prefix_matching.py::test_choice_no_match_prefix",
+     "tests/test_factory_choice_prefix_matching.py::test_choice_prefix_case_insensitive",
+     "tests/test_factory_choice_prefix_matching.py::test_choice_unique_prefix_match"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 13,
+    "file": "src/click/types.py",
+    "line": 487,
+    "operator": "change_constant",
+    "description": "constant 0 -> 1",
+    "reward": 0.7143,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_prefix_matching.py::test_choice_prefix_case_insensitive",
+     "tests/test_factory_choice_prefix_matching.py::test_choice_unique_prefix_match"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 14,
+    "file": "src/click/types.py",
+    "line": 487,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 0.7143,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_prefix_matching.py::test_choice_prefix_case_insensitive",
+     "tests/test_factory_choice_prefix_matching.py::test_choice_unique_prefix_match"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 15,
+    "file": "src/click/types.py",
+    "line": 488,
+    "operator": "change_constant",
+    "description": "constant 1 -> 2",
+    "reward": 0.8571,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_prefix_matching.py::test_choice_ambiguous_prefix_match"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 16,
+    "file": "src/click/types.py",
+    "line": 488,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.7143,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_prefix_matching.py::test_choice_ambiguous_prefix_match",
+     "tests/test_factory_choice_prefix_matching.py::test_choice_no_match_prefix"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 17,
+    "file": "src/click/types.py",
+    "line": 488,
+    "operator": "shift_boundary",
+    "description": "boundary Gt -> GtE",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 18,
+    "file": "src/click/types.py",
+    "line": 488,
+    "operator": "swap_comparison",
+    "description": "Gt -> LtE",
+    "reward": 0.7143,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_prefix_matching.py::test_choice_ambiguous_prefix_match",
+     "tests/test_factory_choice_prefix_matching.py::test_choice_no_match_prefix"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 19,
+    "file": "src/click/types.py",
+    "line": 489,
+    "operator": "change_constant",
+    "description": "constant ', ' -> ''",
+    "reward": 0.8571,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_prefix_matching.py::test_choice_ambiguous_prefix_match"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 20,
+    "file": "src/click/types.py",
+    "line": 489,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.8571,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_prefix_matching.py::test_choice_ambiguous_prefix_match"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 21,
+    "file": "src/click/types.py",
+    "line": 490,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.8571,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_prefix_matching.py::test_choice_ambiguous_prefix_match"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 22,
+    "file": "src/click/types.py",
+    "line": 491,
+    "operator": "change_constant",
+    "description": "constant ' is ambiguous (' -> ''",
+    "reward": 0.8571,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_prefix_matching.py::test_choice_ambiguous_prefix_match"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 23,
+    "file": "src/click/types.py",
+    "line": 496,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_prefix_matching.py::test_choice_no_match_prefix",
+     "tests/test_factory_choice_prefix_matching.py::test_choice_prefix_disabled_exact_only"
+    ],
+    "p2p_failed": 16
+   }
+  ],
+  "threshold": 0.8,
+  "score": 0.958,
+  "passed": true
+ },
+ "task_id": "click-choice-prefix-matching-cf19179",
+ "task_dir": ".work/replay-brand/click-choice-prefix-matching-cf19179",
+ "f2p": [
+  "tests/test_factory_choice_prefix_matching.py::test_choice_ambiguous_prefix_match",
+  "tests/test_factory_choice_prefix_matching.py::test_choice_exact_match_with_prefix_enabled",
+  "tests/test_factory_choice_prefix_matching.py::test_choice_match_prefix_param_and_info",
+  "tests/test_factory_choice_prefix_matching.py::test_choice_no_match_prefix",
+  "tests/test_factory_choice_prefix_matching.py::test_choice_prefix_case_insensitive",
+  "tests/test_factory_choice_prefix_matching.py::test_choice_prefix_disabled_exact_only",
+  "tests/test_factory_choice_prefix_matching.py::test_choice_unique_prefix_match"
+ ],
+ "feature_p2p": [],
+ "p2p_count": 2410,
+ "seconds": 235.9,
+ "model_calls": 0,
+ "models_by_stage": {
+  "filter_probe": "gemini-3.5-flash-lite",
+  "filter_exists": "gemini-3.5-flash-lite",
+  "instruct": "gemini-3.5-flash-lite",
+  "implement": "gemini-3.5-flash-lite",
+  "testgen": "gemini-3.5-flash-lite",
+  "arbitrate": "gemini-3.5-flash-lite",
+  "repair": "gemini-3.5-flash-lite",
+  "align": "gemini-3.5-flash-lite"
+ },
+ "gates": null
+}

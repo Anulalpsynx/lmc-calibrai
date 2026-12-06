@@ -1,0 +1,46 @@
+name: click-replay-brand
+adapter: click
+repo_url: https://github.com/pallets/click
+base_tag: 8.5.1
+num_tasks: 6
+num_candidates: 12
+build_budget: 9
+difficulty_mix:
+  medium: 0.5
+  hard: 0.5
+focus_areas:
+- parameter_types
+- option_argument_parsing
+- commands_groups_context
+- help_formatting
+- prompts_termui
+- testing_utilities
+- shell_completion
+- envvar_default_resolution
+change_kinds:
+- new_capability
+- opt_in_behaviour_change
+- new_rule_or_constraint
+- new_interaction
+profile: profiles/free.yaml
+seed: 7
+usage_cap_calls: 300
+min_f2p: 4
+impl_iterations: 5
+repair_rounds: 2
+mutation_threshold: 0.8
+max_uncovered_ratio: 0.25
+max_mutants: 24
+mutation_rounds: 2
+gate_repeats: 3
+similarity_threshold: 0.45
+interactive: false
+parallel: 3
+work_dir: .work
+tasks_dir: .work/replay-brand
+evidence_dir: evidence
+team: Thattippu Team
+authors:
+- Muhsin Villan
+- Anulal M G
+- Dhanya Soman

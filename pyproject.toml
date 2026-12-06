@@ -1,5 +1,5 @@
 [project]
-name = "click-task-factory"
+name = "lmc-calibrai-taskforge"
 version = "0.1.0"
 description = "Automated Harbor task factory: turns a repository at a pinned commit into validated feature-development tasks"
 readme = "README.md"
@@ -21,6 +21,7 @@ dev = ["pytest>=8.0"]
 
 [project.scripts]
 factory = "factory.cli:app"
+taskforge = "factory.cli:app"
 
 [build-system]
 requires = ["hatchling"]

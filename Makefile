@@ -1,4 +1,4 @@
-# click-task-factory. Requires: Docker running, git, uv (https://docs.astral.sh/uv/).
+# LMC CalibrAI · TaskForge (lmc-calibrai-taskforge). Requires: Docker running, git, uv (https://docs.astral.sh/uv/).
 CONFIG ?= configs/click.yaml
 UV ?= uv
 

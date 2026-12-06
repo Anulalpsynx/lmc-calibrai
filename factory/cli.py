@@ -12,7 +12,7 @@ from rich.console import Console
 
 from .config import CHANGE_KINDS, SUBSYSTEMS, FactoryConfig
 
-app = typer.Typer(add_completion=False, help="Automated Harbor task factory (Innodata AI Hackathon, Track 1).")
+app = typer.Typer(add_completion=False, help="LMC CalibrAI TaskForge: verified coding tasks for training and testing AI agents (Innodata AI Hackathon, Track 1).")
 console = Console()
 
 

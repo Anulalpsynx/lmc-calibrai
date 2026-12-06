@@ -1,10 +1,20 @@
-# click-task-factory
+# LMC CalibrAI · TaskForge
 
-An automated **coding task factory** for the Innodata AI Hackathon (Track 1). It reads
-[pallets/click](https://github.com/pallets/click) at a pinned release commit and produces realistic,
-validated **feature-development** tasks as [Harbor 0.25](https://harborframework.com) task packages.
-No task is hand-written: ideas, specifications, reference solutions and hidden tests all come from the
-pipeline, and every shipped task passes the judges' validation matrix.
+**Verified coding tasks for training and testing AI agents.**
+
+**LMC CalibrAI** is our platform for calibrating and benchmarking AI against real work. **TaskForge** is its
+first module, and this repository: an automated **coding task factory** for the Innodata AI Hackathon
+(Track 1). It reads a real code repository at a pinned commit, here
+[pallets/click](https://github.com/pallets/click) (a Python command-line library; "click" is the library's
+name, not UI clicks), and produces realistic, validated **feature-development** tasks as
+[Harbor 0.25](https://harborframework.com) task packages. Each task is a feature request, a reference
+solution and hidden tests, sealed in Docker: an AI agent scores 0 if it changes nothing and 1 if it builds
+the feature correctly without breaking anything. No task is hand-written, and every shipped task passes the
+judges' validation matrix.
+
+TaskForge is not tied to UI work or to Python: a task is any code change a test can check. The core is
+repository-agnostic behind an adapter interface; today it is proven on Python (click), with zod
+(TypeScript) and jsoncpp (C++) adapters stubbed. See *Roadmap* in [`TECHNICAL.md`](TECHNICAL.md).
 
 Team **Thattippu Team**: Muhsin Villan (leader), Anulal M G, Dhanya Soman.
 
@@ -22,7 +32,7 @@ Requirements: Docker running, git, Python 3.12+, [uv](https://docs.astral.sh/uv/
 WSL2 (Ubuntu) with Docker Desktop's WSL integration enabled and run everything inside the WSL shell.
 
 ```bash
-git clone <this repo> && cd click-task-factory
+git clone <this repo> && cd lmc-calibrai-taskforge
 make setup                      # uv sync: installs harbor==0.25.0 and the factory
 make validate                   # judges' exact nop/oracle commands on every task in tasks/ (no keys needed)
 make test                       # factory unit tests

@@ -1,4 +1,4 @@
-# Technical explanation
+# Technical explanation: LMC CalibrAI · TaskForge
 
 ## 1. Goal and scope
 
@@ -174,10 +174,17 @@ quota on our key, so the factory runs on Flash-class free models only.
   per model is in the report.
 - Only the click adapter is implemented; zod and jsoncpp are documented stubs.
 
-## 10. Roadmap
+## 10. Roadmap: LMC CalibrAI (vision; only TaskForge on Python is built and proven today)
 
-- Working zod and jsoncpp adapters (vitest JSON reporter; ctest JUnit; language-specific mutators).
-- G6 at scale: solve rates of several agents per task to calibrate difficulty.
-- Enterprise mode (vision): an intake for industry and an end-to-end business process (e.g. lead-to-cash),
-  a business-process and architecture maturity assessment extending today's readiness scoring, runs on
-  private codebases to produce domain-tagged evaluation sets, and continuous regeneration as code evolves.
+1. **TaskForge, more languages and stacks**: working zod (TypeScript) and jsoncpp (C++) adapters (vitest
+   JSON reporter; ctest JUnit; language-specific mutators), then full-stack repositories (front end, API,
+   database) where a task can span layers. Nothing in the core is Python-specific: an adapter supplies the
+   image, test runner and module map.
+2. **Difficulty calibration (G6 at scale)**: solve rates of several agents per task, so each task carries a
+   measured difficulty.
+3. **Enterprise mode**: an intake for industry and an end-to-end business process (e.g. lead-to-cash), runs
+   on private codebases (local model profile, nothing leaves the customer), domain-tagged evaluation sets,
+   continuous regeneration as code evolves.
+4. **Wider CalibrAI modules**: maturity assessment and benchmarking of business, functional and technical
+   processes, code repositories and tools, across industries and domains, reusing today's pieces:
+   readiness scoring (assessment), gated validation (proof) and the evidence report (benchmark output).

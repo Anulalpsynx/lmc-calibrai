@@ -1,4 +1,4 @@
-"""Fill the official Innodata idea-submission template with the click-task-factory deck.
+"""Fill the official Innodata idea-submission template with the LMC CalibrAI · TaskForge deck.
 
 Usage: python scripts/build_deck.py <template.pptx> <out.pptx>
 Numbers come from evidence/ (definitive run, seed 7). Requires python-pptx.
@@ -37,6 +37,7 @@ LGREEN = RGBColor(0xE7, 0xF5, 0xEE)
 RED = RGBColor(0xC6, 0x3B, 0x3B)
 LRED = RGBColor(0xFB, 0xEB, 0xEB)
 GREY = RGBColor(0xF3, 0xF4, 0xF6)
+TEAL = RGBColor(0x0D, 0x94, 0x88)
 LINE = RGBColor(0xC9, 0xCD, 0xD4)
 TERM = RGBColor(0x1B, 0x1E, 0x26)
 TERMTXT = RGBColor(0xD6, 0xDB, 0xE4)
@@ -160,6 +161,13 @@ def stat(slide, x, y, w, big, small, col, bg, h=0.7):
 s_tasks = new_content_slide()
 s_val = new_content_slide()
 s_road = new_content_slide()
+s_prob = new_content_slide()
+s_what = new_content_slide()
+s_why = new_content_slide()
+s_ex = new_content_slide()
+s_seed = new_content_slide()
+s_biz = new_content_slide()
+BRAND = "LMC CalibrAI · TaskForge"
 
 # ---------------- Slide 1: title ----------------
 s = S[0]
@@ -175,7 +183,7 @@ for sh in s.shapes:
         elif lbl.startswith("Team Leader"):
             r0.text, add = "Team Leader Name : ", "Muhsin Villan"
         else:
-            r0.text, add = "Problem Statement : ", "Track 1, Coding Task Factory: click-task-factory on pallets/click 8.5.1"
+            r0.text, add = "Problem Statement : ", "Track 1, Coding Task Factory: LMC CalibrAI · TaskForge"
         r = p.add_run()
         r.text = add
         r.font.size = Pt(13)
@@ -184,14 +192,14 @@ for sh in s.shapes:
         r.font.bold = True
 s.shapes[1].left = s.shapes[4].left = s.shapes[2].left = Inches(0.34)
 s.shapes[1].top, s.shapes[4].top, s.shapes[2].top = Inches(3.42), Inches(3.92), Inches(4.42)
-notes(s, "Thattippu Team. Track 1, Coding Task Factory. Our factory reads pallets/click at a pinned release and "
-         "keeps producing validated Harbor feature tasks with no hand-written parts.")
+notes(s, "Thattippu Team. Track 1, Coding Task Factory. LMC CalibrAI is our platform for calibrating AI against real "
+         "work; TaskForge, its first module, turns a real code repository into verified coding tasks for AI agents.")
 
 # ---------------- Slide 2: brief ----------------
 s = S[1]
 clear_text_boxes(s)
 title(s, "Brief about the idea",
-      "click-task-factory: from a pinned release of pallets/click to validated Harbor 0.25 feature tasks, fully automated")
+      "LMC CalibrAI · TaskForge: verified coding tasks for training and testing AI agents")
 tb(s, 0.34, 1.6, 5.6, 3.7, [
     [("The problem. ", {"bold": True, "color": INK}),
      ("Benchmarks for AI coding agents need many realistic feature tasks, each with a clear spec, a working reference "
@@ -203,8 +211,9 @@ tb(s, 0.34, 1.6, 5.6, 3.7, [
     [("How it stays honest. ", {"bold": True, "color": INK}),
      ("Every shipped task passes the judges' exact Harbor commands: nop 0.0 and oracle 1.0, three times each, lint clean. "
       "Mutation testing and an instruction-to-test alignment check run before packaging. Discards are kept as evidence.", {})],
-    [("Cost. ", {"bold": True, "color": INK}),
-     ("Runs on the free Gemini tier by default; Claude Code or a local model plug in through profiles.", {})],
+    [("Where it goes. ", {"bold": True, "color": INK}),
+     ("TaskForge is the first module of LMC CalibrAI, our platform for calibrating and benchmarking AI against real "
+      "work. Proven on Python today; more languages, full-stack repositories and assessment modules are next.", {})],
 ], size=10)
 for i, (big, small, col, bg) in enumerate([
     (f"{funnel['shipped']} tasks", f"shipped from {funnel['candidates']} sampled ideas, 0 manual fixes", BLUE, LBLUE),
@@ -268,7 +277,7 @@ for i, (k, v) in enumerate(feats):
     tb(s, x + 0.42, y - 0.04, 4.15, 0.62, [[(k, {"bold": True, "size": 9.5, "color": INK})], [(v, {"size": 8.5})]])
 
 # ---------------- NEW: shipped tasks ----------------
-title(s_tasks, "The five tasks the factory shipped (definitive run, seed 7)",
+title(s_tasks, "Five tasks TaskForge shipped (definitive run, seed 7)",
       f"Base: click 8.5.1 = {SHA[:12]}. Each task: instruction.md, task.toml, environment/, solution/, hidden tests/")
 tasks = [
     ("choice-prefix-matching", "parameter_types", "opt-in behaviour", "Choice(match_prefix=True) accepts an unambiguous prefix", "7", "0.958"),
@@ -472,7 +481,7 @@ s = S[9]
 clear_text_boxes(s)
 title(s, "Hackathon requirements and how we meet them")
 req = [("Runnable source code", "public GitHub repo; README with Windows (WSL2) steps; make setup, make generate, make validate"),
-       ("Sample outputs", f"tasks/: 5 Harbor packages tied to click commit {SHA[:12]}"),
+       ("Sample outputs", f"tasks/ (5) and tasks-seed11/ (7): 12 Harbor packages tied to click commit {SHA[:12]}"),
        ("Validation evidence", "evidence/: Harbor job outputs, gate results, mutation results, funnel, discards, usage logs, report.html"),
        ("Technical explanation", "TECHNICAL.md: design, assumptions, reused parts, every tool and model, variation strategy, limits"),
        ("Walkthrough demo", "video of an end-to-end run following docs/demo-script.md")]
@@ -482,7 +491,7 @@ for i, (k, v) in enumerate(req):
         anchor=MSO_ANCHOR.MIDDLE, bold_first=False)
     tb(s, 0.72, y - 0.04, 4.55, 0.64, [[(k, {"bold": True, "size": 9.5, "color": INK})], [(v, {"size": 8.5})]])
 tb(s, 5.55, 1.36, 4.1, 0.3, [("Timeline", {"bold": True, "size": 10, "color": INK})])
-plan = [("4–5 Dec", "Factory built; definitive run; replay check; second seed"),
+plan = [("4–5 Dec", "TaskForge built; definitive run; replay check; second seed"),
         ("6 Dec", "Submit by 10 PM IST: public repo, tasks, evidence, video, this deck"),
         ("7–14 Dec", "Judging window"),
         ("15–19 Dec", "Mentor feedback; more repos via adapters"),
@@ -494,26 +503,153 @@ for i, (d, t) in enumerate(plan):
         anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.CENTER)
     tb(s, 6.7, y, 2.95, 0.55, [(t, {"size": 8.5})], anchor=MSO_ANCHOR.MIDDLE)
 
-# ---------------- NEW: roadmap ----------------
-title(s_road, "Roadmap: Enterprise mode", "Vision only, not built")
-steps = ["lead", "quote", "order", "fulfilment", "invoice", "cash"]
-for i, st in enumerate(steps):
-    x = 0.34 + i * 1.56
-    box(s_road, x, 1.65, 1.36, 0.5, LBLUE, line=BLUE, text=[st], size=9.5, color=INK, align=PP_ALIGN.CENTER,
-        anchor=MSO_ANCHOR.MIDDLE)
-    if i < len(steps) - 1:
-        arrow(s_road, x + 1.36, 1.9, x + 1.56, 1.9, BLUE)
-tb(s_road, 0.34, 2.2, 9.3, 0.3, [("Example end-to-end business process: lead-to-cash", {"size": 8.5, "color": MUTED})])
-road = [("Intake", "Ask for the industry and an end-to-end business process, for example lead-to-cash."),
-        ("Maturity assessment", "A business-process and architecture maturity assessment decides where to generate tasks, "
-                                "extending today's codebase readiness assessment."),
-        ("Private codebases", "Run the factory on enterprise repositories to produce domain-tagged evaluation sets for AI "
-                              "coding agents, with nothing leaving the customer's environment (local model profile)."),
-        ("Continuous regeneration", "Regenerate as the code evolves so the sets stay fresh and resistant to contamination.")]
-for i, (k, v) in enumerate(road):
-    col, row = divmod(i, 2)
-    x, y = 0.34 + col * 4.7, 2.65 + row * 1.3
-    box(s_road, x, y, 4.55, 1.15, GREY, text=[k, v], size=9, color=INK)
+# ---------------- NEW: the problem in plain words ----------------
+title(s_prob, "The problem, in plain words",
+      "AI coding agents learn and are judged on coding tasks. Good tasks are scarce, slow to make, and easy to get wrong.")
+box(s_prob, 0.34, 1.6, 2.9, 2.3, LBLUE, line=BLUE, text=[
+    "What is a coding task?", "A feature request written in plain English", "+ a working reference solution",
+    "+ hidden tests that check the feature", "+ a sealed environment to run it in"], size=9.5, color=INK)
+arrow(s_prob, 3.24, 2.75, 3.6, 2.75, BLUE)
+box(s_prob, 3.6, 1.6, 2.7, 2.3, LGREEN, line=GREEN, text=[
+    "How it is used", "An AI agent gets only the request and the code.", "It writes the change.",
+    "Hidden tests score it: 1 if the feature works and nothing else broke, 0 if not.",
+    "AI labs use large sets of these to train and compare agents."], size=9.5, color=INK)
+arrow(s_prob, 6.3, 2.75, 6.66, 2.75, RED)
+box(s_prob, 6.66, 1.6, 3.0, 2.3, LRED, line=RED, text=[
+    "What goes wrong today", "Written by hand: slow, needs scarce expert time.",
+    "Tests that miss the feature: a wrong answer scores 1.",
+    "Feature already in the code: a free point.", "Hard to repeat or audit later."], size=9.5, color=INK)
+tb(s_prob, 0.34, 4.15, 9.3, 1.2, [
+    [("Our answer: ", {"bold": True, "color": INK}),
+     ("make tasks automatically from real repositories, and prove each one before it ships: it must score 0 when nothing is "
+      "changed and 1 with the reference solution, three times in a row, without breaking the project's existing tests.", {})],
+], size=10.5)
+
+# ---------------- NEW: what TaskForge is / is not ----------------
+title(s_what, "What TaskForge is, and what it is not", "It makes coding tasks; it is not limited to user-interface work")
+box(s_what, 0.34, 1.55, 4.55, 0.4, GREEN, text=["TaskForge is"], size=10.5, color=WHITE, anchor=MSO_ANCHOR.MIDDLE)
+box(s_what, 5.1, 1.55, 4.55, 0.4, RED, text=["TaskForge is not"], size=10.5, color=WHITE, anchor=MSO_ANCHOR.MIDDLE)
+is_ = ["A factory that turns a real code repository into verified feature tasks for AI coding agents.",
+       "Any kind of code change a test can check: new options, rules, APIs, error handling, behaviour changes.",
+       "Language-agnostic by design: one adapter per repository supplies the build, test runner and code map.",
+       "Proven today on Python (pallets/click), with 12 tasks that pass the judges' checks.",
+       "Self-auditing: every task, rejection and model call is recorded as evidence."]
+isnt = ["Not about UI or mouse 'clicks': click is the name of the Python library we build tasks on.",
+        "Not a coding agent: it creates the exams that coding agents are trained and tested on.",
+        "Not hand-written: no task file was edited by a person (0 manual fixes).",
+        "Not Python-only in principle: TypeScript (zod) and C++ (jsoncpp) adapters are stubbed, not built yet.",
+        "Not a black box: the same seed and cache rebuild the same tasks byte for byte."]
+for col, items, bg in ((0, is_, LGREEN), (1, isnt, LRED)):
+    x = 0.34 + col * 4.76
+    box(s_what, x, 2.0, 4.55, 3.3, bg)
+    tb(s_what, x + 0.12, 2.1, 4.3, 3.15, [(t, {"bullet": True, "space_after": 7}) for t in items], size=9.5)
+
+# ---------------- NEW: why pallets/click ----------------
+title(s_why, "Why we built on pallets/click", "The hackathon allows three repositories; we chose the one that gave the most reliable proof")
+opts = [("pallets/click (chosen)", "Python library for building command-line tools, used by many Python projects. "
+         "2,410 tests run in about 5 seconds, so every task can be checked many times.", GREEN, LGREEN),
+        ("colinhacks/zod", "TypeScript schema validation. Strong candidate; heavier build (about 100 s cold image, 36 s suite). "
+         "Adapter stubbed: next on the roadmap.", BLUE, LBLUE),
+        ("open-source-parsers/jsoncpp", "C++ JSON library. Needs a compiler toolchain and CMake per test run. "
+         "Adapter stubbed.", BLUE, LBLUE)]
+for i, (k, v, col, bg) in enumerate(opts):
+    y = 1.6 + i * 0.82
+    box(s_why, 0.34, y, 2.6, 0.7, col, text=[k], size=10, color=WHITE, anchor=MSO_ANCHOR.MIDDLE)
+    box(s_why, 3.0, y, 6.65, 0.7, bg, text=[v], size=9, color=INK, bold_first=False, anchor=MSO_ANCHOR.MIDDLE)
+tb(s_why, 0.34, 4.15, 9.3, 1.2, [
+    ("Why click works well for proof: fast, stable test suite (2,410 tests passing 3 runs out of 3), clear public API, "
+     "many extension points (types, decorators, help formatting), and a pinned release (8.5.1) that never changes.",
+     {"bullet": True}),
+    ("The name is the library's, not the feature type: tasks add real behaviour such as prefix matching for choices, "
+     "case-insensitive commands or new decorators.", {"bullet": True}),
+], size=9.5)
+
+# ---------------- NEW: one task, step by step ----------------
+title(s_ex, "One task, step by step (real example from the definitive run)",
+      "Choice prefix matching: let users type an unambiguous prefix instead of the full value")
+steps = [("1  Idea", "Sampled for 'parameter types × opt-in behaviour change'.", BLUE, LBLUE),
+         ("2  Filter", "Not a bug fix, not already in click (Docker probe), not added upstream later.", RED, LRED),
+         ("3  Spec", "7 numbered acceptance criteria, exact API, error message, examples.", BLUE, LBLUE),
+         ("4  Solution", "AI edits src/click/types.py (37 added lines) until click's full suite passes.", GREEN, LGREEN),
+         ("5  Hidden tests", "Written separately from the solution: 7 tests that fail before and pass after.", ORANGE, LORANGE),
+         ("6  Prove", "Lint ok; nop 0.0 and oracle 1.0, ×3; mutation score 0.958 on 24 mutants.", GREEN, LGREEN)]
+for i, (k, v, col, bg) in enumerate(steps):
+    cx, row = i % 3, i // 3
+    x, y = 0.34 + cx * 3.13, 1.6 + row * 1.25
+    box(s_ex, x, y, 2.98, 1.1, bg, line=col, text=[k, v], size=9.5, color=INK)
+    if cx < 2:
+        arrow(s_ex, x + 2.98, y + 0.55, x + 3.13, y + 0.55, col)
+tb(s_ex, 0.34, 4.2, 9.3, 1.1, [
+    [("Also rejected in the same run: ", {"bold": True, "color": INK}),
+     ("'show [required] in option help'. The Docker probe ran click 8.5.1 and the help already printed [required], so the "
+      "idea was dropped before any work was spent on it.", {})],
+], size=9.5)
+
+# ---------------- NEW: second seed ----------------
+title(s_seed, "Seven more tasks from a second run (seed 11)", "Same settings, a different seed: new ideas, same checks")
+seed = [("ansi-stripped-confirmation-prompts", "prompts / terminal", "7", "0.50 (2 mutants)"),
+        ("context-default-provider", "commands / groups", "7", "0.29"),
+        ("envvar-source-prefix-filter", "env vars / defaults", "7", "0.81"),
+        ("help-page-footer-banner", "help formatting", "11", "0.79"),
+        ("interactive-default-option", "option parsing", "13", "0.79"),
+        ("parameter-cross-validation", "parameter types", "6", "0.83"),
+        ("runner-output-filter", "testing utilities", "14", "0.78")]
+widths = [3.6, 2.3, 0.8, 1.6]
+x = 0.34
+for h, w in zip(["task", "area", "F2P tests", "mutation score"], widths):
+    box(s_seed, x, 1.55, w - 0.04, 0.3, INK, text=[h], size=8.5, color=WHITE, anchor=MSO_ANCHOR.MIDDLE)
+    x += w
+for r, row in enumerate(seed):
+    x = 0.34
+    for c, (val, w) in enumerate(zip(row, widths)):
+        box(s_seed, x, 1.9 + r * 0.36, w - 0.04, 0.32, LBLUE if r % 2 == 0 else GREY, text=[val], size=8.5,
+            bold_first=False, color=INK, anchor=MSO_ANCHOR.MIDDLE, font=MONO if c == 0 else BF)
+        x += w
+tb(s_seed, 0.34, 4.5, 9.3, 0.9, [
+    "All seven: lint clean, nop [0.0, 0.0, 0.0], oracle [1.0, 1.0, 1.0], also re-run on a fresh clone. 12 tasks in total.",
+    ("Mutation scores are lower here and reported as-is: stronger test generation is a roadmap item.",
+     {"size": 8.5, "color": MUTED}),
+], size=9.5)
+
+# ---------------- NEW: CalibrAI roadmap ----------------
+title(s_road, "Roadmap: from TaskForge to LMC CalibrAI", "Only the first box is built and proven today; the rest is our plan")
+stages = [("Today: TaskForge", "Built", ["Python repositories", "12 verified tasks", "free models, $0", "replayable evidence"], GREEN, LGREEN),
+          ("Next: more stacks", "Planned", ["TypeScript (zod), C++ (jsoncpp)", "full-stack repos: UI, API, database",
+                                            "difficulty per task from agent solve rates"], BLUE, LBLUE),
+          ("Then: Enterprise mode", "Planned", ["runs on private code, nothing leaves", "industry and business-process intake "
+                                                "(e.g. lead-to-cash)", "domain-tagged task sets, regenerated as code changes"], BLUE, LBLUE),
+          ("CalibrAI modules", "Vision", ["maturity assessment", "benchmarking of business, functional and technical processes",
+                                          "code repos and tools, across industries and domains"], ORANGE, LORANGE)]
+for i, (k, tag, items, col, bg) in enumerate(stages):
+    x = 0.34 + i * 2.36
+    box(s_road, x, 1.6, 2.2, 0.42, col, text=[k], size=9.5, color=WHITE, anchor=MSO_ANCHOR.MIDDLE)
+    box(s_road, x, 2.08, 2.2, 2.25, bg)
+    tb(s_road, x + 0.08, 2.14, 2.05, 0.25, [(tag, {"bold": True, "size": 8.5, "color": col})])
+    tb(s_road, x + 0.08, 2.42, 2.05, 1.9, [(t, {"bullet": True, "space_after": 5}) for t in items], size=8.5)
+    if i < 3:
+        arrow(s_road, x + 2.2, 1.81, x + 2.36, 1.81, col)
+tb(s_road, 0.34, 4.5, 9.3, 0.85, [
+    ("Why the pieces carry over: today's readiness scoring is the start of a maturity assessment, the gated validation "
+     "is how any benchmark proves itself, and the evidence report is the benchmark output.", {"size": 9.5}),
+])
+
+# ---------------- NEW: business angle ----------------
+title(s_biz, "LMC CalibrAI as an LMC IT services product", "Who would buy it and why (our proposal, not yet tested with customers)")
+buyers = [("AI labs", "Need a steady supply of fresh, verified coding tasks to train and evaluate agents; public benchmarks "
+           "can leak into training data and go stale.", BLUE, LBLUE),
+          ("AI data vendors", "Deliver task sets at scale with proof attached: each task ships with its validation evidence, "
+           "so quality review is a check, not a rewrite.", TEAL, RGBColor(0xE0, 0xF5, 0xF2)),
+          ("Enterprises", "Measure how ready AI coding agents are for their own code and processes, on private repositories, "
+           "before rolling agents out.", ORANGE, LORANGE)]
+for i, (k, v, col, bg) in enumerate(buyers):
+    x = 0.34 + i * 3.13
+    box(s_biz, x, 1.6, 2.98, 0.42, col, text=[k], size=10.5, color=WHITE, anchor=MSO_ANCHOR.MIDDLE)
+    box(s_biz, x, 2.08, 2.98, 1.35, bg, text=[v], size=9, color=INK, bold_first=False)
+tb(s_biz, 0.34, 3.6, 9.3, 0.3, [("What we would offer", {"bold": True, "size": 10, "color": INK})])
+offer = ["Managed service: task sets delivered per repository and domain, with evidence.",
+         "Platform licence: run CalibrAI on your own infrastructure and models (local profile).",
+         "Assessment engagements: readiness and maturity reports that lead into task generation."]
+tb(s_biz, 0.34, 3.92, 9.3, 1.4, [(t, {"bullet": True, "space_after": 5}) for t in offer], size=9.5)
 
 # ---------------- reorder ----------------
 def el_for(slide):
@@ -522,7 +658,8 @@ def el_for(slide):
             return el
 
 
-for sl, anchor in ((s_tasks, S[3]), (s_val, S[4]), (s_road, S[9])):
+for sl, anchor in ((s_prob, S[1]), (s_what, s_prob), (s_why, S[2]), (s_ex, S[4]), (s_tasks, s_ex), (s_seed, s_tasks),
+                   (s_val, s_seed), (s_road, S[8]), (s_biz, s_road)):
     e = el_for(sl)
     prs.slides._sldIdLst.remove(e)
     el_for(anchor).addnext(e)

@@ -1,5 +1,5 @@
 schema_version = "1.4"
-source = "click-task-factory 0.1.0 (click-task-factory)"
+source = "lmc-calibrai-taskforge 0.1.0 (lmc-calibrai-taskforge)"
 artifacts = ["/app/src"]
 
 [task]
@@ -15,7 +15,7 @@ base_tag = "8.5.1"
 change_kind = "new_capability"
 difficulty = "easy"
 fail_to_pass_count = 5
-generator = "click-task-factory"
+generator = "lmc-calibrai-taskforge"
 generator_version = "0.1.0"
 license = "BSD-3-Clause"
 manual_fixes = 0
