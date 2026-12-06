@@ -526,7 +526,7 @@
   "passed": true
  },
  "task_id": "click-choice-prefix-matching-cf19179",
- "task_dir": ".work/replay-brand/click-choice-prefix-matching-cf19179",
+ "task_dir": ".work/replay-cal/click-choice-prefix-matching-cf19179",
  "f2p": [
   "tests/test_factory_choice_prefix_matching.py::test_choice_ambiguous_prefix_match",
   "tests/test_factory_choice_prefix_matching.py::test_choice_exact_match_with_prefix_enabled",
@@ -538,7 +538,7 @@
  ],
  "feature_p2p": [],
  "p2p_count": 2410,
- "seconds": 235.9,
+ "seconds": 210.1,
  "model_calls": 0,
  "models_by_stage": {
   "filter_probe": "gemini-3.5-flash-lite",

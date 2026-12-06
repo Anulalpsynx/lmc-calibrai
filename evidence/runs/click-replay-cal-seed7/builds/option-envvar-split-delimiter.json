@@ -230,6 +230,6 @@
   "passed": false
  },
  "discard_reason": "G5: 5 of 7 acceptance criteria have no passing test (['AC1', 'AC2', 'AC3', 'AC4', 'AC5'])",
- "seconds": 112.7,
+ "seconds": 102.3,
  "model_calls": 0
 }

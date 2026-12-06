@@ -446,7 +446,7 @@
   "passed": true
  },
  "task_id": "click-group-case-insensitive-cf19179",
- "task_dir": ".work/replay-brand/click-group-case-insensitive-cf19179",
+ "task_dir": ".work/replay-cal/click-group-case-insensitive-cf19179",
  "f2p": [
   "tests/test_factory_group_case_insensitive.py::test_ambiguous_match_error",
   "tests/test_factory_group_case_insensitive.py::test_case_insensitive_resolution",
@@ -460,7 +460,7 @@
   "tests/test_factory_group_case_insensitive.py::test_case_sensitive_default_behavior"
  ],
  "p2p_count": 2411,
- "seconds": 171.1,
+ "seconds": 154.5,
  "model_calls": 0,
  "models_by_stage": {
   "filter_probe": "gemini-3.5-flash-lite",

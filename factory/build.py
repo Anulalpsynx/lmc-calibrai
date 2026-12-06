@@ -302,7 +302,7 @@ def build_task(ctx: Ctx, cand: Candidate, idx: int) -> dict:
         "difficulty": cand.difficulty,
         "readiness_score": rw.get("readiness", 0.0),
         "readiness_weight": rw.get("ideation_weight", 0.0),
-        "generator": "lmc-calibrai-taskforge",
+        "generator": "lmc-calibrai",
         "generator_version": __import__("factory").__version__,
         "seed": cfg.seed,
         "profile": ctx.llm.profile.name,

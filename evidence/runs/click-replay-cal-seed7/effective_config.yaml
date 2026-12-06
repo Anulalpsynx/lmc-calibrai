@@ -1,4 +1,4 @@
-name: click-replay-brand
+name: click-replay-cal
 adapter: click
 repo_url: https://github.com/pallets/click
 base_tag: 8.5.1
@@ -37,7 +37,7 @@ similarity_threshold: 0.45
 interactive: false
 parallel: 3
 work_dir: .work
-tasks_dir: .work/replay-brand
+tasks_dir: .work/replay-cal
 evidence_dir: evidence
 team: Thattippu Team
 authors:

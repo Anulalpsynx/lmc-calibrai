@@ -406,7 +406,7 @@
   "passed": true
  },
  "task_id": "click-validate-help-headings-cf19179",
- "task_dir": ".work/replay-brand/click-validate-help-headings-cf19179",
+ "task_dir": ".work/replay-cal/click-validate-help-headings-cf19179",
  "f2p": [
   "tests/test_factory_validate_help_headings.py::test_section_empty_or_whitespace",
   "tests/test_factory_validate_help_headings.py::test_section_leading_trailing_whitespace",
@@ -419,7 +419,7 @@
   "tests/test_factory_validate_help_headings.py::test_valid_headings_and_sections"
  ],
  "p2p_count": 2411,
- "seconds": 203.0,
+ "seconds": 177.9,
  "model_calls": 0,
  "models_by_stage": {
   "filter_probe": "gemini-3.5-flash-lite",

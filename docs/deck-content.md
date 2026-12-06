@@ -12,11 +12,11 @@ Paste each section into the matching slide of the official template. Numbers com
   repository and keeps producing realistic, validated feature-development tasks for AI coding agents.
 - **Team leader:** Muhsin Villan
 - **Members:** Anulal M G, Dhanya Soman
-- **Project:** LMC CalibrAI · TaskForge (repository: pallets/click, release 8.5.1)
+- **Project:** LMC CalibrAI (repository: pallets/click, release 8.5.1)
 
 ## Slide 2: Brief about the idea
 
-TaskForge turns pallets/click at a pinned release commit into Harbor 0.25 task packages without
+LMC CalibrAI turns pallets/click at a pinned release commit into Harbor 0.25 task packages without
 hand-writing anything. It assesses which parts of click can carry good tasks, samples ideas across a grid
 of subsystems and change kinds, rejects bug fixes, features that exist upstream, and anything click already
 does (it runs a probe of click's current behaviour in Docker to check), then writes a precise

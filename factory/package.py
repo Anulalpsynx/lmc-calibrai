@@ -37,7 +37,7 @@ def task_toml(adapter: RepoAdapter, tid: str, meta: dict, authors: list[str], de
     model_lines = [f"{k} = {_toml_str(v)}" for k, v in sorted(models.items())]
     authors_toml = ", ".join(f"{{ name = {_toml_str(a)} }}" for a in authors)
     return f"""schema_version = "1.4"
-source = {_toml_str(f"lmc-calibrai-taskforge {__version__} ({meta.get('generator', 'factory')})")}
+source = {_toml_str(f"lmc-calibrai {__version__} ({meta.get('generator', 'factory')})")}
 artifacts = ["{adapter.workdir}/{adapter.source_dir}"]
 
 [task]

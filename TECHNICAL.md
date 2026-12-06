@@ -1,4 +1,4 @@
-# Technical explanation: LMC CalibrAI · TaskForge
+# Technical explanation: LMC CalibrAI
 
 ## 1. Goal and scope
 
@@ -174,9 +174,9 @@ quota on our key, so the factory runs on Flash-class free models only.
   per model is in the report.
 - Only the click adapter is implemented; zod and jsoncpp are documented stubs.
 
-## 10. Roadmap: LMC CalibrAI (vision; only TaskForge on Python is built and proven today)
+## 10. LMC CalibrAI roadmap (only the Python task factory is built and proven today)
 
-1. **TaskForge, more languages and stacks**: working zod (TypeScript) and jsoncpp (C++) adapters (vitest
+1. **More languages and stacks**: working zod (TypeScript) and jsoncpp (C++) adapters (vitest
    JSON reporter; ctest JUnit; language-specific mutators), then full-stack repositories (front end, API,
    database) where a task can span layers. Nothing in the core is Python-specific: an adapter supplies the
    image, test runner and module map.

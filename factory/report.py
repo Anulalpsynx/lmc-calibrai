@@ -127,7 +127,7 @@ def write_report(cfg: FactoryConfig) -> tuple[Path, Path]:
     ev = Path(cfg.evidence_dir)
     rows = _task_rows(d)
     md = []
-    md.append("# Evidence report: LMC CalibrAI · TaskForge\n")
+    md.append("# Evidence report: LMC CalibrAI\n")
     info = d["info"]
     md.append(f"- Repository: {info.get('repo_url')} at tag `{info.get('base_tag')}` = `{info.get('base_commit')}`")
     md.append(f"- Upstream `main` checked for overlap: `{info.get('upstream_main')}` ({info.get('upstream_commits_after_base')} commits after base)")
@@ -267,4 +267,4 @@ def _html(md_text: str, d, rows) -> str:
     css = ("body{font-family:system-ui,sans-serif;max-width:1200px;margin:2rem auto;color:#1f2933}"
            "table{border-collapse:collapse;margin:1rem 0;font-size:13px}td,th{border:1px solid #cbd2d9;padding:4px 8px;vertical-align:top}"
            "th{background:#f0f4f8}h2{border-bottom:2px solid #e4e7eb;padding-bottom:4px}.heat td{text-align:center;min-width:60px}")
-    return f"<!DOCTYPE html><html><head><meta charset='utf-8'><title>LMC CalibrAI TaskForge: evidence report</title><style>{css}</style></head><body>{''.join(body)}</body></html>"
+    return f"<!DOCTYPE html><html><head><meta charset='utf-8'><title>LMC CalibrAI: evidence report</title><style>{css}</style></head><body>{''.join(body)}</body></html>"

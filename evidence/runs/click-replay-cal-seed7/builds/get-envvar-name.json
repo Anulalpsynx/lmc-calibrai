@@ -389,7 +389,7 @@
   "passed": true
  },
  "task_id": "click-get-envvar-name-cf19179",
- "task_dir": ".work/replay-brand/click-get-envvar-name-cf19179",
+ "task_dir": ".work/replay-cal/click-get-envvar-name-cf19179",
  "f2p": [
   "tests/test_factory_get_envvar_name.py::test_envvar_auto_prefix",
   "tests/test_factory_get_envvar_name.py::test_envvar_ctx_prefix_none",
@@ -399,7 +399,7 @@
  ],
  "feature_p2p": [],
  "p2p_count": 2410,
- "seconds": 169.0,
+ "seconds": 153.0,
  "model_calls": 0,
  "models_by_stage": {
   "filter_probe": "gemini-3.5-flash-lite",
