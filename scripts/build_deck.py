@@ -464,32 +464,7 @@ tb(s, 0.34, 2.8, 9.3, 2.5, [
     ("All tooling is open source: Harbor, Docker, pytest, ruff, uv.", {"bullet": True}),
 ], size=10)
 
-# ---------------- Slide 10: requirements ----------------
-s = S[9]
-clear_text_boxes(s)
-title(s, "Hackathon requirements and how we meet them")
-req = [("Runnable source code", "public GitHub repo; README with Windows (WSL2) steps; make setup, make generate, make validate"),
-       ("Sample outputs", f"12 Harbor task packages tied to click commit {SHA[:12]}"),
-       ("Validation evidence", "evidence/: Harbor job outputs, gate results, mutation results, usage logs, report.html"),
-       ("Technical explanation", "TECHNICAL.md: design, assumptions, reused parts, every tool and model, variation strategy, limits"),
-       ("Walkthrough demo", "video of an end-to-end run following docs/demo-script.md")]
-for i, (k, v) in enumerate(req):
-    y = 1.4 + i * 0.66
-    box(s, 0.34, y, 0.28, 0.28, GREEN, shape=MSO_SHAPE.OVAL, text=["✓"], size=8, color=WHITE, align=PP_ALIGN.CENTER,
-        anchor=MSO_ANCHOR.MIDDLE, bold_first=False)
-    tb(s, 0.72, y - 0.04, 4.55, 0.64, [[(k, {"bold": True, "size": 9.5, "color": INK})], [(v, {"size": 8.5})]])
-tb(s, 5.55, 1.36, 4.1, 0.3, [("Timeline", {"bold": True, "size": 10, "color": INK})])
-plan = [("4–5 Dec", "LMC CalibrAI built; 12 tasks validated"),
-        ("6 Dec", "Submit by 10 PM IST: public repo, tasks, evidence, video, this deck"),
-        ("7–14 Dec", "Judging window"),
-        ("15–19 Dec", "Mentor feedback; more repos via adapters"),
-        ("20 Dec", "Live finalist presentation and demo")]
-for i, (d, t) in enumerate(plan):
-    y = 1.7 + i * 0.62
-    hi = i in (1, 4)
-    box(s, 5.55, y, 1.05, 0.5, LORANGE if hi else LBLUE, text=[d], size=8.5, color=ORANGE if hi else BLUE,
-        anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.CENTER)
-    tb(s, 6.7, y, 2.95, 0.55, [(t, {"size": 8.5})], anchor=MSO_ANCHOR.MIDDLE)
+# Slide 10 of the template (requirements and timeline) is removed below: not needed in the submission deck.
 
 # ---------------- NEW: the problem in plain words ----------------
 title(s_prob, "The problem, in plain words",
@@ -564,5 +539,9 @@ for sl, anchor in ((s_prob, S[1]), (s_ex, S[4]), (s_tasks, s_ex), (s_val, s_task
     e = el_for(sl)
     prs.slides._sldIdLst.remove(e)
     el_for(anchor).addnext(e)
+# drop the template's requirements slide
+e = el_for(S[9])
+prs.part.drop_rel(e.get(qn("r:id")))
+prs.slides._sldIdLst.remove(e)
 prs.save(OUT)
 print("ok", len(prs.slides))
