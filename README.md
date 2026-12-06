@@ -2,6 +2,10 @@
 
 **Verified coding tasks for training and testing AI agents.**
 
+**Demo video:** [media/lmc_calibrai_demo.mp4](media/lmc_calibrai_demo.mp4) (about 3 minutes) ·
+**Solution deck:** [media/LMC_Track1_LMC_CalibrAI.pdf](media/LMC_Track1_LMC_CalibrAI.pdf) ·
+**Team:** LMC Team (Muhsin Villan, Anulal M G, Dhanya Soman)
+
 **LMC CalibrAI** is an automated **coding task factory** for the Innodata AI Hackathon
 (Track 1). It reads a real code repository at a pinned commit, here
 [pallets/click](https://github.com/pallets/click) (a Python command-line library; "click" is the library's
