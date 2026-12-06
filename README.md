@@ -2,7 +2,7 @@
 
 **Verified coding tasks for training and testing AI agents.**
 
-**Demo video:** [media/lmc_calibrai_demo.mp4](media/lmc_calibrai_demo.mp4) (about 3 minutes) ·
+**Demo video:** [watch online](https://anulalpsynx.github.io/lmc-calibrai/) or [media/lmc_calibrai_demo.mp4](media/lmc_calibrai_demo.mp4) (about 3 minutes) ·
 **Solution deck:** [media/LMC_Track1_LMC_CalibrAI.pdf](media/LMC_Track1_LMC_CalibrAI.pdf) ·
 **Team:** LMC Team (Muhsin Villan, Anulal M G, Dhanya Soman)
 
