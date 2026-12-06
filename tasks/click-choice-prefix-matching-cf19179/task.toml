@@ -3,7 +3,7 @@ source = "lmc-calibrai 0.1.0 (lmc-calibrai)"
 artifacts = ["/app/src"]
 
 [task]
-name = "thattippu/click-choice-prefix-matching-cf19179"
+name = "lmc/click-choice-prefix-matching-cf19179"
 description = "As a CLI developer using click, I want to enable prefix matching on Choice parameter types so that CLI users can provide unambiguous prefixes of choice options."
 keywords = ["click", "python", "feature-development", "parameter_types", "opt_in_behaviour_change"]
 authors = [{ name = "Muhsin Villan" }, { name = "Anulal M G" }, { name = "Dhanya Soman" }]

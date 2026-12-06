@@ -41,7 +41,7 @@ source = {_toml_str(f"lmc-calibrai {__version__} ({meta.get('generator', 'factor
 artifacts = ["{adapter.workdir}/{adapter.source_dir}"]
 
 [task]
-name = {_toml_str(f"thattippu/{tid}")}
+name = {_toml_str(f"lmc/{tid}")}
 description = {_toml_str(description)}
 keywords = {json.dumps([adapter.name, adapter.language, "feature-development", meta.get("subsystem", ""), meta.get("change_kind", "")])}
 authors = [{authors_toml}]

@@ -3,7 +3,7 @@ source = "lmc-calibrai 0.1.0 (lmc-calibrai)"
 artifacts = ["/app/src"]
 
 [task]
-name = "thattippu/click-help-page-footer-banner-cf19179"
+name = "lmc/click-help-page-footer-banner-cf19179"
 description = "As a CLI developer using click, I want to enable automatic border framing around epilogs in help outputs via an opt-in command flag so that copyright notices or branding stand out cleanly."
 keywords = ["click", "python", "feature-development", "help_formatting", "opt_in_behaviour_change"]
 authors = [{ name = "Muhsin Villan" }, { name = "Anulal M G" }, { name = "Dhanya Soman" }]

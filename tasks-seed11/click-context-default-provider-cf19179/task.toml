@@ -3,7 +3,7 @@ source = "lmc-calibrai 0.1.0 (lmc-calibrai)"
 artifacts = ["/app/src"]
 
 [task]
-name = "thattippu/click-context-default-provider-cf19179"
+name = "lmc/click-context-default-provider-cf19179"
 description = "As a CLI developer, I want to provide a dynamic default value for an option based on the current command context so that I can avoid hardcoding defaults."
 keywords = ["click", "python", "feature-development", "commands_groups_context", "new_interaction"]
 authors = [{ name = "Muhsin Villan" }, { name = "Anulal M G" }, { name = "Dhanya Soman" }]

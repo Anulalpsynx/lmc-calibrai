@@ -3,7 +3,7 @@ source = "lmc-calibrai 0.1.0 (lmc-calibrai)"
 artifacts = ["/app/src"]
 
 [task]
-name = "thattippu/click-envvar-source-prefix-filter-cf19179"
+name = "lmc/click-envvar-source-prefix-filter-cf19179"
 description = "As a CLI developer using click, I want an opt-in flag on Context or Command to restrict automatic envvar prefix matching to specific allowed namespaces, so that auto_envvar_prefix does not accidentally scoop up unrelated environment variables."
 keywords = ["click", "python", "feature-development", "envvar_default_resolution", "opt_in_behaviour_change"]
 authors = [{ name = "Muhsin Villan" }, { name = "Anulal M G" }, { name = "Dhanya Soman" }]

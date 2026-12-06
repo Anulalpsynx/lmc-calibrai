@@ -1,7 +1,7 @@
 # Demo video narration: LMC CalibrAI (about 3 minutes 30 seconds)
 
 Brand on screen: **LMC CalibrAI** only (no TaskForge). Tagline: "Verified coding tasks for training and testing
-AI agents." End card: "LMC CalibrAI" with "Thattippu Team".
+AI agents." End card: "LMC CalibrAI" with "LMC Team".
 
 Pronunciation: "LMC" is said as the letters **L, M, C**. "CalibrAI" is said **"Caliber A I"**.
 Respellings for video.config.json: `"LMC": "L M C"` and `"CalibrAI": "Caliber A I"`. Check both by
@@ -12,7 +12,7 @@ No development-run counts, seeds or replay details.
 
 | # | scene (deck slide) | on screen | narration |
 |---|---|---|---|
-| 1 | Intro (title) | "LMC CalibrAI", tagline, team name | "L M C Caliber A I. Verified coding tasks for training and testing AI agents. From the Thattippu Team." |
+| 1 | Intro (title) | "LMC CalibrAI", tagline, team name | "L M C Caliber A I. Verified coding tasks for training and testing AI agents. From the L M C Team." |
 | 2 | The problem (3) | card: feature request + solution + hidden tests + sealed environment | "AI coding agents learn, and are judged, on coding tasks: a feature request, a working solution, and hidden tests that check it, sealed in their own environment." |
 | 3 | What goes wrong (3) | red card: slow, expert time, wrong scores | "Good tasks are slow to write by hand. And a weak task gives a wrong score: tests that miss the feature, or a feature the code already has." |
 | 4 | Our solution (2) | one line + four stat tiles | "L M C Caliber A I makes these tasks automatically from a real repository, and proves every one before it ships." |
@@ -26,4 +26,4 @@ No development-run counts, seeds or replay details.
 | 12 | Architecture and stack (11-12) | architecture diagram | "It is Python with Typer and Pydantic, Harbor tasks, and Docker with pinned images. Models are swappable: free Gemini, Claude, or a local model." |
 | 13 | Cost (13) | $0 tile | "Model cost: zero dollars, on the free Gemini tier. Every answer is cached, so results are fully reproducible." |
 | 14 | Roadmap (14) | four columns: Today, Next, Enterprise, Vision | "Next, L M C Caliber A I grows to more languages and full-stack repositories, then to maturity assessment and benchmarking across industries." |
-| 15 | Close (16) | "LMC CalibrAI", tagline, Thattippu Team | "L M C Caliber A I. Tasks you can trust. Thank you." |
+| 15 | Close (16) | "LMC CalibrAI", tagline, LMC Team | "L M C Caliber A I. Tasks you can trust. Thank you." |

@@ -175,7 +175,7 @@ for sh in s.shapes:
             r._r.getparent().remove(r._r)
         r0 = p.runs[0]
         if lbl.startswith("Team Name"):
-            r0.text, add = "Team Name : ", "Thattippu Team  (Muhsin Villan, Anulal M G, Dhanya Soman)"
+            r0.text, add = "Team Name : ", "LMC Team  (Muhsin Villan, Anulal M G, Dhanya Soman)"
         elif lbl.startswith("Team Leader"):
             r0.text, add = "Team Leader Name : ", "Muhsin Villan"
         else:
@@ -188,7 +188,7 @@ for sh in s.shapes:
         r.font.bold = True
 s.shapes[1].left = s.shapes[4].left = s.shapes[2].left = Inches(0.34)
 s.shapes[1].top, s.shapes[4].top, s.shapes[2].top = Inches(3.42), Inches(3.92), Inches(4.42)
-notes(s, "Thattippu Team. Track 1, Coding Task Factory. LMC CalibrAI is our platform for calibrating AI against real "
+notes(s, "LMC Team. Track 1, Coding Task Factory. LMC CalibrAI is our platform for calibrating AI against real "
          "work: it turns a real code repository into verified coding tasks for AI agents.")
 
 # ---------------- Slide 2: brief ----------------

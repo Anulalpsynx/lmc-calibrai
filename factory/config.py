@@ -80,7 +80,7 @@ class FactoryConfig(BaseModel):
     work_dir: str = ".work"
     tasks_dir: str = "tasks"
     evidence_dir: str = "evidence"
-    team: str = "Thattippu Team"
+    team: str = "LMC Team"
     authors: list[str] = Field(default_factory=lambda: ["Muhsin Villan", "Anulal M G", "Dhanya Soman"])
 
     @field_validator("focus_areas")

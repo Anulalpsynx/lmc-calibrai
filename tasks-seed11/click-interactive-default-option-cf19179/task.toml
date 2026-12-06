@@ -3,7 +3,7 @@ source = "lmc-calibrai 0.1.0 (lmc-calibrai)"
 artifacts = ["/app/src"]
 
 [task]
-name = "thattippu/click-interactive-default-option-cf19179"
+name = "lmc/click-interactive-default-option-cf19179"
 description = "As a CLI developer using click, I want an option parameter that prompts the user interactively when no value is supplied on the command line or via envvar, so that users get a smooth guided experience without writing custom callback prompts."
 keywords = ["click", "python", "feature-development", "option_argument_parsing", "new_capability"]
 authors = [{ name = "Muhsin Villan" }, { name = "Anulal M G" }, { name = "Dhanya Soman" }]

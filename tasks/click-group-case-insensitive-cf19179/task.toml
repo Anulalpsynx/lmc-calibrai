@@ -3,7 +3,7 @@ source = "lmc-calibrai 0.1.0 (lmc-calibrai)"
 artifacts = ["/app/src"]
 
 [task]
-name = "thattippu/click-group-case-insensitive-cf19179"
+name = "lmc/click-group-case-insensitive-cf19179"
 description = "As a CLI developer using click, I want to allow users to invoke subcommands regardless of letter case so that command typing errors due to casing are reduced."
 keywords = ["click", "python", "feature-development", "commands_groups_context", "opt_in_behaviour_change"]
 authors = [{ name = "Muhsin Villan" }, { name = "Anulal M G" }, { name = "Dhanya Soman" }]

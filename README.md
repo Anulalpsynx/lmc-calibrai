@@ -15,7 +15,7 @@ LMC CalibrAI is not tied to UI work or to Python: a task is any code change a te
 repository-agnostic behind an adapter interface; today it is proven on Python (click), with zod
 (TypeScript) and jsoncpp (C++) adapters stubbed. See *Roadmap* in [`TECHNICAL.md`](TECHNICAL.md).
 
-Team **Thattippu Team**: Muhsin Villan (leader), Anulal M G, Dhanya Soman.
+Team **LMC Team**: Muhsin Villan (leader), Anulal M G, Dhanya Soman.
 
 ```
 click 8.5.1 ──► bootstrap ─► readiness ─► ideation ─► filters ─► instruction ─► reference impl ─► hidden tests

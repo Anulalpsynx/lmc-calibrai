@@ -5,7 +5,7 @@ description = "Automated Harbor task factory: turns a repository at a pinned com
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
-authors = [{ name = "Thattippu Team" }]
+authors = [{ name = "LMC Team" }]
 dependencies = [
   "harbor==0.25.0",
   "typer>=0.12",

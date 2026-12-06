@@ -3,7 +3,7 @@ source = "lmc-calibrai 0.1.0 (lmc-calibrai)"
 artifacts = ["/app/src"]
 
 [task]
-name = "thattippu/click-get-envvar-name-cf19179"
+name = "lmc/click-get-envvar-name-cf19179"
 description = "As a CLI developer using click, I want a public get_envvar_name function so that I can inspect the environment variable name(s) bound to a parameter under a given context."
 keywords = ["click", "python", "feature-development", "envvar_default_resolution", "new_capability"]
 authors = [{ name = "Muhsin Villan" }, { name = "Anulal M G" }, { name = "Dhanya Soman" }]

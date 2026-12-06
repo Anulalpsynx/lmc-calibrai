@@ -109,7 +109,7 @@ Options:
 - **replay_after_cleanup**: Re-run after final code cleanups and after adding gemini-3.1-flash-lite to the free profile (run name click-replay-final): 0 model calls, 432.9 s, `diff -r tasks .work/replay-final` found no differences.
 - **second_seed**: Seed 11 with the same config: 12 ideas, 3 rejected as already in click, 9 built, 7 shipped, all nop [0.0]*3 / oracle [1.0]*3 / lint clean (evidence/report-seed11.md). Its tasks add different APIs from the seed-7 set (checked by name and API; the similarity filter runs within a seed, not across seeds).
 - **clean_clone**: Fresh `git clone` of this repository, then `make setup && make test && make validate`: 21 unit tests pass; all 5 tasks lint ok, nop 0.0, oracle 1.0 (2026-12-04, job dir jobs/validate-20261204-235245, not committed).
-- **after_rebrand**: 2026-12-06, after renaming to LMC CalibrAI (task.toml metadata changed): all 12 tasks re-run with scripts/validate_all.sh (lint ok, nop 0.0, oracle 1.0); replay (run click-replay-cal) 0 model calls, `diff -r tasks .work/replay-cal` identical.
+- **after_rebrand**: 2026-12-06, after renaming to LMC CalibrAI and the team to LMC Team (task.toml metadata and task names changed): all 12 tasks re-run with scripts/validate_all.sh (lint ok, nop 0.0, oracle 1.0); replay (run click-replay-lmc) 0 model calls, `diff -r tasks .work/replay-lmc` identical.
 
 ## Runs and yield per profile/model
 
@@ -117,6 +117,7 @@ Options:
 |---|---|---|---|---|---|---|---|
 | click-replay-cal-seed7 | profiles/free.yaml | 12 | 5 | 0 | 0 | {} | 442.7 |
 | click-replay-final-seed7 | profiles/free.yaml | 12 | 5 | 0 | 0 | {} | 432.9 |
+| click-replay-lmc-seed7 | profiles/free.yaml | 12 | 5 | 0 | 0 | {} | 612.8 |
 | click-replay-seed7 | profiles/free.yaml | 12 | 5 | 0 | 0 | {} | 416.0 |
 | click-seed11 | profiles/free.yaml | 12 | 7 | 7 | 117 | {'gemini-3.5-flash-lite': 116, 'gemini-3.1-flash-lite': 1} | 2657.6 |
 | click-seed7 | profiles/free.yaml | 12 | 5 | 5 | 131 | {'gemini-3.5-flash-lite': 129, 'gemini-3.5-flash': 2} | 111.1 |

@@ -3,7 +3,7 @@ source = "lmc-calibrai 0.1.0 (lmc-calibrai)"
 artifacts = ["/app/src"]
 
 [task]
-name = "thattippu/click-parameter-cross-validation-cf19179"
+name = "lmc/click-parameter-cross-validation-cf19179"
 description = "As a CLI developer using click, I want to define dependency rules and validation constraints between multiple parameters so that mutually exclusive or conditionally required parameters fail with precise error messages before the callback runs."
 keywords = ["click", "python", "feature-development", "parameter_types", "new_rule_or_constraint"]
 authors = [{ name = "Muhsin Villan" }, { name = "Anulal M G" }, { name = "Dhanya Soman" }]

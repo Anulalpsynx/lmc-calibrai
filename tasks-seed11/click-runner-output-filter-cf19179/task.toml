@@ -3,7 +3,7 @@ source = "lmc-calibrai 0.1.0 (lmc-calibrai)"
 artifacts = ["/app/src"]
 
 [task]
-name = "thattippu/click-runner-output-filter-cf19179"
+name = "lmc/click-runner-output-filter-cf19179"
 description = "As a CLI developer, I want to filter out specific noise (like timestamps or random IDs) from the output of my tests so that I can write stable assertions."
 keywords = ["click", "python", "feature-development", "testing_utilities", "opt_in_behaviour_change"]
 authors = [{ name = "Muhsin Villan" }, { name = "Anulal M G" }, { name = "Dhanya Soman" }]

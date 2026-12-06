@@ -7,7 +7,7 @@ Paste each section into the matching slide of the official template. Numbers com
 
 ## Slide 1: Title
 
-- **Team name:** Thattippu Team
+- **Team name:** LMC Team
 - **Problem statement:** Track 1, Coding Task Factory. Build an automated pipeline that reads a real
   repository and keeps producing realistic, validated feature-development tasks for AI coding agents.
 - **Team leader:** Muhsin Villan
