@@ -26,4 +26,4 @@ No development-run counts, seeds or replay details.
 | 12 | Architecture and stack (11-12) | architecture diagram | "It is Python with Typer and Pydantic, Harbor tasks, and Docker with pinned images. Models are swappable: free Gemini, Claude, or a local model." |
 | 13 | Cost (13) | $0 tile | "Model cost: zero dollars, on the free Gemini tier. Every answer is cached, so results are fully reproducible." |
 | 14 | Roadmap (14) | four columns: Today, Next, Enterprise, Vision | "Next, L M C Caliber A I grows to more languages and full-stack repositories, then to maturity assessment and benchmarking across industries." |
-| 15 | Close (16) | "LMC CalibrAI", tagline, LMC Team | "L M C Caliber A I. Tasks you can trust. Thank you." |
+| 15 | Close (15) | "LMC CalibrAI", tagline, LMC Team | "L M C Caliber A I. Tasks you can trust. Thank you." |
