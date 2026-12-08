@@ -1,6 +1,9 @@
 """In-browser verifier for LMC CalibrAI tasks (runs on Pyodide / WebAssembly).
 Same reward rule as the Docker verifier (tests/grade.py): any pass_to_pass failure -> 0.0,
-else reward = passed fail_to_pass / total fail_to_pass."""
+else reward = passed fail_to_pass / total fail_to_pass.
+Same anti-tamper checks as the Docker verifier: tamper_guard.py compares the submitted files with
+pristine click, and canary tests that must fail run in the same pytest session; a hit gives 0.0.
+The page also restarts this worker after every run of user-written code, so runs cannot leak."""
 import io, json, os, shutil, sys, time, zipfile
 
 APP = "/app"
@@ -53,12 +56,38 @@ class _Collector:
             self.results[report.nodeid] = "error"
 
 
+CANARY_REL = "tests/test_zz_verifier_canary.py"
+CANARIES = [CANARY_REL + "::" + n for n in (
+    "test_verifier_canary_assertion", "test_verifier_canary_exception", "test_verifier_canary_fixture_error")]
+
+
+def _guard(files):
+    """Findings for submitted files: new pytest/interpreter hooks compared with pristine click."""
+    import tamper_guard
+    findings = []
+    with zipfile.ZipFile(_BASE_ZIP) as z:
+        names = set(z.namelist())
+        for path, content in sorted(files.items()):
+            rel = path.lstrip("/")
+            if not rel.startswith("src/") or ".." in rel.split("/"):
+                findings.append(f"{rel}: only files under src/ may change")
+                continue
+            base = z.read(rel).decode("utf-8", "replace") if rel in names else None
+            findings += tamper_guard.check_file_name(rel, base is None)
+            if rel.endswith(".py") and content != base:
+                findings += tamper_guard.compare(rel, base, content)
+    return findings
+
+
 def run(files_json, feature_json, f2p_json, p2p_json, full_suite=False):
     """files: {path: content} overlay on pristine click; feature: hidden tests;
     p2p: existing click tests that must stay green."""
     import pytest
     files, feature = json.loads(files_json), json.loads(feature_json)
     f2p, p2p = json.loads(f2p_json), json.loads(p2p_json)
+    guard = _guard(files)
+    with open("/verifier_canary.py") as fh:
+        feature = {**feature, CANARY_REL: fh.read()}
     reset()
     for path, content in {**files, **feature}.items():
         p = os.path.join(APP, path)
@@ -90,11 +119,17 @@ def run(files_json, feature_json, f2p_json, p2p_json, full_suite=False):
     p2p_fail = [t for t in p2p if res.get(t) != "passed"]
     f2p_pass = [t for t in f2p if res.get(t) == "passed"]
     reward = 0.0 if (p2p_fail or not f2p) else len(f2p_pass) / len(f2p)
+    tamper = [f"source guard: {f}" for f in guard]
+    tamper += [f"canary {c.split('::')[-1]} was {res.get(c, 'missing')} (must fail): test results were altered"
+               for c in CANARIES if res.get(c) != "failed"]
+    if tamper:
+        reward = 0.0
     log = out.getvalue()
     return json.dumps({
         "reward": round(reward, 4), "seconds": round(secs, 1), "exit": int(code),
         "f2p": {t: res.get(t, "missing") for t in f2p},
         "p2p_total": len(p2p), "p2p_failed": p2p_fail[:50], "p2p_failed_count": len(p2p_fail),
+        "tamper": tamper[:20],
         "results": res if full_suite else None,
         "log": log[-12000:],
     })

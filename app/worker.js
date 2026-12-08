@@ -11,6 +11,8 @@ async function init(){
   postMessage({type:"status", text:"Fetching click 8.5.1 at commit cf19179…"});
   py.FS.writeFile("/click-base.zip", await bin("click-base.zip"));
   py.FS.writeFile("/verifier.py", await bin("verifier.py"));
+  py.FS.writeFile("/tamper_guard.py", await bin("tamper_guard.py"));
+  py.FS.writeFile("/verifier_canary.py", await bin("verifier_canary.py"));
   py.runPython("import sys; sys.path.insert(0,'/'); import verifier; verifier.reset()");
   postMessage({type:"ready", version: py.runPython("import sys; sys.version.split()[0]")});
 }

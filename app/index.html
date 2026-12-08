@@ -33,8 +33,17 @@
       <div><b>0</b><span>manual fixes</span></div>
       <div><b>$0</b><span>model cost (free tier)</span></div>
     </div>
+    <details class="glossary"><summary>Terms used on this page</summary>
+      <dl>
+        <dt>Hidden tests (fail → pass, F2P)</dt><dd>New tests for the requested feature. They fail on the untouched code and must pass once the feature is built. The agent never sees them.</dd>
+        <dt>Existing tests (pass → pass, P2P)</dt><dd>click's own test suite. Every one must still pass, otherwise the reward is 0.0 (no regressions allowed).</dd>
+        <dt>nop / oracle</dt><dd>Two reference agents: <i>nop</i> changes nothing (must score 0.0), <i>oracle</i> applies the reference solution (must score 1.0). Together they prove a task is solvable and not already solved.</dd>
+        <dt>Gates G0–G6</dt><dd>Automatic checks every task passes before it ships: readiness, filters, reference build, hidden-test classification, mutation check, test/spec alignment, and running every spec example against the reference.</dd>
+        <dt>Mutation score</dt><dd>Share of small deliberate bugs in the reference solution that the hidden tests catch.</dd>
+      </dl>
+    </details>
     <div class="pipeline" aria-label="Factory pipeline">
-      <span>Pinned repo</span><span>Readiness scoring</span><span>Seeded ideation</span><span>Filters (bug-fix, upstream, already-exists probe)</span><span>Spec</span><span>Reference impl in Docker</span><span>Hidden tests</span><span>Mutation check</span><span>Harbor lint</span><span>nop = 0.0</span><span>oracle = 1.0</span><span>×3 repeat</span>
+      <span>Pinned repo</span><span>Readiness scoring</span><span>Seeded ideation</span><span>Filters (bug-fix, upstream, already-exists probe)</span><span>Spec</span><span>Reference impl in Docker</span><span>Hidden tests</span><span>Mutation check</span><span>Spec examples executed</span><span>Anti-tamper verifier</span><span>Harbor lint</span><span>nop = 0.0</span><span>oracle = 1.0</span><span>×3 repeat</span>
     </div>
   </section>
 
@@ -50,7 +59,7 @@
           <h3>Live verifier</h3>
           <span id="pystatus" class="status">Starting Python…</span>
         </div>
-        <p class="muted">Runs the task's hidden tests plus the existing click tests that must stay green, then applies the official reward rule: any regression gives 0.0, otherwise reward = hidden tests passed / total.</p>
+        <p class="muted">Runs the task's hidden tests plus the existing click tests that must stay green, then applies the official reward rule: any regression gives 0.0, otherwise reward = hidden tests passed / total. Anti-tamper: code that hooks into pytest is rejected, canary tests that must fail catch forged results, and your own code always runs in a fresh Python sandbox.</p>
         <div class="buttons">
           <button id="btn-nop" disabled>▶ Untouched code (expect 0.0)</button>
           <button id="btn-oracle" disabled>▶ Reference solution (expect 1.0)</button>
@@ -58,7 +67,8 @@
         </div>
         <div id="editor" hidden>
           <div id="filetabs" class="filetabs"></div>
-          <textarea id="code" spellcheck="false"></textarea>
+          <label for="code" class="sr-only">Source file to edit</label>
+          <textarea id="code" spellcheck="false" aria-label="Python source file to edit"></textarea>
           <div class="buttons"><button id="btn-run-edit">▶ Run hidden tests on my code</button><button id="btn-load-ref" class="secondary">Load reference solution</button><button id="btn-load-base" class="secondary">Reset to untouched</button></div>
         </div>
         <div id="result"></div>
