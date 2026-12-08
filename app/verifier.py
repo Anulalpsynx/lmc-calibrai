@@ -1,0 +1,97 @@
+"""In-browser verifier for LMC CalibrAI tasks (runs on Pyodide / WebAssembly).
+Same reward rule as the Docker verifier (tests/grade.py): any pass_to_pass failure -> 0.0,
+else reward = passed fail_to_pass / total fail_to_pass."""
+import io, json, os, shutil, sys, time, zipfile
+
+APP = "/app"
+_BASE_ZIP = "/click-base.zip"
+
+
+def _metadata():
+    import site
+    d = os.path.join(site.getsitepackages()[0], "click-8.5.1.dist-info")
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, "METADATA"), "w") as fh:
+        fh.write("Metadata-Version: 2.1\nName: click\nVersion: 8.5.1\n")
+
+
+def reset():
+    _metadata()
+    for sub in ("src", "tests"):
+        shutil.rmtree(os.path.join(APP, sub), ignore_errors=True)
+    os.makedirs(APP, exist_ok=True)
+    with zipfile.ZipFile(_BASE_ZIP) as z:
+        z.extractall(APP)
+
+
+def _purge():
+    for name, mod in list(sys.modules.items()):
+        f = getattr(mod, "__file__", None) or ""
+        if f.startswith(APP) or name == "click" or name.startswith("click.") or name in ("conftest",) or name.startswith("tests"):
+            del sys.modules[name]
+
+
+class _Collector:
+    def __init__(self):
+        self.results = {}
+
+    def pytest_runtest_logreport(self, report):
+        nid = report.nodeid
+        if report.when == "call" or report.outcome != "passed":
+            if report.failed:
+                self.results[nid] = "failed"
+            elif report.skipped:
+                self.results.setdefault(nid, "skipped")
+            elif report.when == "call":
+                self.results[nid] = "passed"
+
+    def pytest_collectreport(self, report):
+        if report.failed:
+            self.results[report.nodeid] = "error"
+
+
+def run(files_json, feature_json, f2p_json, p2p_json, full_suite=False):
+    """files: {path: content} overlay on pristine click; feature: hidden tests;
+    p2p: existing click tests that must stay green."""
+    import pytest
+    files, feature = json.loads(files_json), json.loads(feature_json)
+    f2p, p2p = json.loads(f2p_json), json.loads(p2p_json)
+    reset()
+    for path, content in {**files, **feature}.items():
+        p = os.path.join(APP, path)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w") as fh:
+            fh.write(content)
+    os.chdir(APP)
+    if os.path.join(APP, "src") not in sys.path:
+        sys.path.insert(0, os.path.join(APP, "src"))
+    _purge()
+    import importlib
+    importlib.invalidate_caches()
+    targets = sorted(feature)
+    if full_suite:
+        targets = ["tests"]
+    else:
+        targets += sorted({t.split("::")[0] for t in p2p})
+    col = _Collector()
+    out = io.StringIO()
+    old_out, old_err = sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = out
+    t0 = time.time()
+    try:
+        code = pytest.main(["-p", "no:cacheprovider", "--continue-on-collection-errors", "-q", "-rN", "--tb=short", "-W", "ignore::pytest.PytestUnraisableExceptionWarning", *dict.fromkeys(targets)], plugins=[col])
+    finally:
+        sys.stdout, sys.stderr = old_out, old_err
+    secs = time.time() - t0
+    res = col.results
+    p2p_fail = [t for t in p2p if res.get(t) != "passed"]
+    f2p_pass = [t for t in f2p if res.get(t) == "passed"]
+    reward = 0.0 if (p2p_fail or not f2p) else len(f2p_pass) / len(f2p)
+    log = out.getvalue()
+    return json.dumps({
+        "reward": round(reward, 4), "seconds": round(secs, 1), "exit": int(code),
+        "f2p": {t: res.get(t, "missing") for t in f2p},
+        "p2p_total": len(p2p), "p2p_failed": p2p_fail[:50], "p2p_failed_count": len(p2p_fail),
+        "results": res if full_suite else None,
+        "log": log[-12000:],
+    })

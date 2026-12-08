@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LMC CalibrAI · Live prototype</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand"><span class="logo">LMC</span> CalibrAI <span class="tag">Live prototype · Track 1 Coding Task Factory</span></div>
+    <nav>
+      <a href="https://github.com/Anulalpsynx/lmc-calibrai" target="_blank" rel="noopener">GitHub</a>
+      <a href="../" target="_blank" rel="noopener">Demo video</a>
+      <a href="https://github.com/Anulalpsynx/lmc-calibrai/blob/main/media/LMC_Track1_LMC_CalibrAI.pdf" target="_blank" rel="noopener">Deck</a>
+      <a href="https://github.com/Anulalpsynx/lmc-calibrai/blob/main/evidence/report.md" target="_blank" rel="noopener">Evidence report</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Verified coding tasks for training and testing AI agents</h1>
+    <p>LMC CalibrAI reads a real repository at a pinned commit (<b>pallets/click 8.5.1</b>, commit <code>cf19179</code>) and, with no hand edits, produces
+    Harbor 0.25 feature-development tasks: a plain-English feature request, a reference solution and hidden tests.
+    An AI agent scores <b>0</b> if it changes nothing and <b>1</b> if it builds the feature without breaking anything.</p>
+    <p class="lead"><b>Try it here:</b> pick a task the factory generated, then run its hidden verifier live in your browser. Real Python 3.12 and pytest run on the real click source via WebAssembly, so nothing is simulated.</p>
+    <div class="stats">
+      <div><b>12</b><span>validated tasks (2 seeds)</span></div>
+      <div><b>0.0 / 1.0</b><span>nop / oracle, 3 runs each</span></div>
+      <div><b>2,410</b><span>existing click tests kept green</span></div>
+      <div><b>0</b><span>manual fixes</span></div>
+      <div><b>$0</b><span>model cost (free tier)</span></div>
+    </div>
+    <div class="pipeline" aria-label="Factory pipeline">
+      <span>Pinned repo</span><span>Readiness scoring</span><span>Seeded ideation</span><span>Filters (bug-fix, upstream, already-exists probe)</span><span>Spec</span><span>Reference impl in Docker</span><span>Hidden tests</span><span>Mutation check</span><span>Harbor lint</span><span>nop = 0.0</span><span>oracle = 1.0</span><span>×3 repeat</span>
+    </div>
+  </section>
+
+  <section class="explorer">
+    <aside>
+      <h2>Generated tasks</h2>
+      <div id="tasklist"></div>
+    </aside>
+    <div class="detail">
+      <div id="taskhead"></div>
+      <div class="verifier card">
+        <div class="vhead">
+          <h3>Live verifier</h3>
+          <span id="pystatus" class="status">Starting Python…</span>
+        </div>
+        <p class="muted">Runs the task's hidden tests plus the existing click tests that must stay green, then applies the official reward rule: any regression gives 0.0, otherwise reward = hidden tests passed / total.</p>
+        <div class="buttons">
+          <button id="btn-nop" disabled>▶ Untouched code (expect 0.0)</button>
+          <button id="btn-oracle" disabled>▶ Reference solution (expect 1.0)</button>
+          <button id="btn-edit" class="secondary" disabled>✎ Write your own fix</button>
+        </div>
+        <div id="editor" hidden>
+          <div id="filetabs" class="filetabs"></div>
+          <textarea id="code" spellcheck="false"></textarea>
+          <div class="buttons"><button id="btn-run-edit">▶ Run hidden tests on my code</button><button id="btn-load-ref" class="secondary">Load reference solution</button><button id="btn-load-base" class="secondary">Reset to untouched</button></div>
+        </div>
+        <div id="result"></div>
+      </div>
+      <div class="tabs" id="tabs">
+        <button data-tab="instruction" class="on">Feature request (what the agent sees)</button>
+        <button data-tab="solution">Reference solution</button>
+        <button data-tab="tests">Hidden tests</button>
+        <button data-tab="evidence">Validation evidence</button>
+      </div>
+      <div id="tabbody" class="card tabbody"></div>
+    </div>
+  </section>
+
+  <section class="card note">
+    <h3>How this prototype is deployed</h3>
+    <p>This page is static and hosted on GitHub Pages. The verifier runs entirely in your browser with Pyodide (CPython 3.12 for WebAssembly) and pytest 9.0.2, on click 8.5.1 source at commit <code>cf19179</code>. Each run starts from a clean copy of click, writes the candidate code and the hidden tests, and runs pytest.</p>
+    <p>The in-browser check runs every existing click test that can run in WebAssembly (<span id="p2pn">about 2,100</span> of 2,410). The rest need a real terminal or subprocesses. The full factory, which builds tasks with LLMs, sealed Docker images and Harbor's <code>harbor run</code> nop/oracle gates over all 2,410 tests, runs from the repository: <code>make setup &amp;&amp; make validate</code>.</p>
+    <p class="muted">Team LMC: Muhsin Villan (leader), Anulal M G, Dhanya Soman · Innodata AI Hackathon 2026</p>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
