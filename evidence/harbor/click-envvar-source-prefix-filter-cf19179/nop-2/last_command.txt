@@ -1,6 +1,6 @@
-/home/user/work/click-task-factory/.venv/bin/harbor run -p tasks-seed11/click-envvar-source-prefix-filter-cf19179 -a nop -k 1 -o evidence/harbor/click-envvar-source-prefix-filter-cf19179/nop-2 --no-delete -y
+/home/user/repo/.venv/bin/harbor run -p tasks-seed11/click-envvar-source-prefix-filter-cf19179 -a nop -k 1 -o evidence/harbor/click-envvar-source-prefix-filter-cf19179/nop-2 --no-delete -y
 rc=0
-  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:34 0:00:00
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:42 0:00:00
 adhoc • nop
 ┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
 ┃ Trials ┃ Exceptions ┃  Mean ┃
@@ -15,15 +15,14 @@ adhoc • nop
 └────────┴───────┘
 
 Job Info
-Total runtime: 34s
+Total runtime: 42s
 Results written to 
-evidence/harbor/click-envvar-source-prefix-filter-cf19179/nop-2/2026-12-04__23-2
-7-01/result.json
+evidence/harbor/click-envvar-source-prefix-filter-cf19179/nop-2/2026-12-08__19-4
+3-14/result.json
 Inspect results by running `harbor view 
 evidence/harbor/click-envvar-source-prefix-filter-cf19179/nop-2`
 Share results by running `harbor upload 
-evidence/harbor/click-envvar-source-prefix-filter-cf19179/nop-2/2026-12-04__23-2
-7-01`
+evidence/harbor/click-envvar-source-prefix-filter-cf19179/nop-2/2026-12-08__19-4
+3-14`
 
 
-fatal: bad revision 'HEAD'

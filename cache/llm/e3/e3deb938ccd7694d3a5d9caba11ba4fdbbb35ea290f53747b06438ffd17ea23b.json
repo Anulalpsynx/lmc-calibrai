@@ -1,0 +1,54 @@
+{
+ "key": "e3deb938ccd7694d3a5d9caba11ba4fdbbb35ea290f53747b06438ffd17ea23b",
+ "stage": "filter_probe_prompt-max-attempts",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 478,
+  "output_tokens": 210
+ },
+ "request": {
+  "stage": "filter_probe_prompt-max-attempts",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Write a short Python script that uses ONLY click's existing public API\n(click 8.5.1; nothing the proposal adds) to print the CURRENT behaviour most relevant to this proposal, so we can see\nwhether click already does it. Use click.testing.CliRunner for commands and print the output. No network, no TTY.\nExercise the user-visible behaviour the proposal describes WITHOUT using any new parameter or name (for example: if it\nadds a flag to show something in help, print the help without the flag; if it adds a lookup rule, try the lookup).\nAlso give marker_if_already_supported: a substring the output would contain only if click already behaves that way.\n\nProposed feature: Prompt Maximum Retry Limit\nBehaviour change: When 'max_attempts' is set to a positive integer on prompt(), the interactive loop will re-prompt the user up to 'max_attempts' times upon invalid input. If all attempts fail, prompt() raises a UsageError.\nRules: ['Default max_attempts is None, preserving existing infinite prompt retry behavior.', 'If max_attempts is an integer > 0, prompt() tracks failed validation/conversion attempts.', \"On failing the max_attempts-th attempt, prompt() stops prompting and raises click.UsageError('Exceeded maximum prompt attempts.').\", 'If max_attempts is provided as an integer <= 0, prompt() raises a ValueError immediately.']"
+   }
+  ],
+  "schema": "Probe",
+  "schema_def": {
+   "properties": {
+    "code": {
+     "description": "a short Python script using ONLY click's existing API that prints the current behaviour most relevant to the proposal (e.g. help output, a resolved value, an error message)",
+     "title": "Code",
+     "type": "string"
+    },
+    "what_it_shows": {
+     "title": "What It Shows",
+     "type": "string"
+    },
+    "marker_if_already_supported": {
+     "description": "a short exact substring the probe output WOULD contain if click already had the proposed behaviour, and would NOT contain otherwise (e.g. '[required]', 'hello ran'); empty if no such marker",
+     "title": "Marker If Already Supported",
+     "type": "string"
+    }
+   },
+   "required": [
+    "code",
+    "what_it_shows",
+    "marker_if_already_supported"
+   ],
+   "title": "Probe",
+   "type": "object"
+  }
+ },
+ "response_text": "{\"code\":\"import click\\nfrom click.testing import CliRunner\\n\\n@click.command()\\n\\ndef cli():\\n    try:\\n        # Click's prompt() loops infinitely on invalid input by default.\\n        # We simulate invalid inputs followed by EOF or a valid input to show no max_attempts exists.\\n        click.prompt('Enter number', type=int, default=1)\\n    except Exception as e:\\n        print(type(e).__name__)\\n\\nrunner = CliRunner()\\n# Supplying invalid input forever (or enough times to check if it stops)\\nresult = runner.invoke(cli, input='abc\\\\n' * 5 + '\\\\n')\\nprint(result.output)\\n\", \"what_it_shows\": \"That click's prompt() does not currently limit the number of retry attempts and keeps prompting indefinitely on invalid input.\", \"marker_if_already_supported\": \"Exceeded maximum prompt attempts\"}",
+ "parsed": {
+  "code": "import click\nfrom click.testing import CliRunner\n\n@click.command()\n\ndef cli():\n    try:\n        # Click's prompt() loops infinitely on invalid input by default.\n        # We simulate invalid inputs followed by EOF or a valid input to show no max_attempts exists.\n        click.prompt('Enter number', type=int, default=1)\n    except Exception as e:\n        print(type(e).__name__)\n\nrunner = CliRunner()\n# Supplying invalid input forever (or enough times to check if it stops)\nresult = runner.invoke(cli, input='abc\\n' * 5 + '\\n')\nprint(result.output)\n",
+  "what_it_shows": "That click's prompt() does not currently limit the number of retry attempts and keeps prompting indefinitely on invalid input.",
+  "marker_if_already_supported": "Exceeded maximum prompt attempts"
+ }
+}

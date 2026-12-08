@@ -1,0 +1,92 @@
+{
+ "key": "adcf6319d25ef8e548f9abbe458ce2291612f035b946309587e589906f494d48",
+ "stage": "filter_same",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 905,
+  "output_tokens": 170
+ },
+ "request": {
+  "stage": "filter_same",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "For each pair of task ideas, answer: is B essentially the same task as A, reworded or renamed (same behaviour, rules and interactions)? Different behaviour, rules or interactions means NOT the same.\n\nPAIR (8,10)\nA: Parameter Cross-Validation Constraints: Parameters can now specify validation constraints (such as mutual exclusivity, required-together relationships, or conditional dependencies) via a new constraint validation hook or parameter attribute evaluated after all parameter sources (CLI args, envvars, default_map) are fully resolved. RULES ['Constraints are evaluated during parsing after all parameters and their sources (including envvars and default maps) are populated.', 'When a constraint fails, Click raises a BadParameter or UsageError with an exact descriptive message.', 'Constraints can inspect ParameterSource to tailor error messages or exempt default/envvar sources if desired.']\nB: Dynamic Help Section Ordering and Filtering: Commands and Groups can provide a section ordering or filtering callable via context settings or command attributes that controls which help sections are rendered and in what sequence. RULES [\"Allows reordering or omitting standard sections ('Options', 'Arguments', 'Commands') during HelpFormatter rendering.\", 'Default formatting order and content remain completely unchanged if no custom filter/sorter is provided.', 'Integrates cleanly with HelpFormatter and Command.format_help.']\n\nPAIR (6,8)\nA: Cross-Parameter Mutually Exclusive Dependency Constraint: Commands can declare validation rules specifying that certain parameters are mutually exclusive or dependent on others, enforced automatically during argument parsing. RULES [\"Parameters can be declared as mutually exclusive, raising a `BadParameter` or `UsageError` with exact message format: 'Parameters --foo and --bar cannot be used together.' when both are provided.\", 'Parameters can be declared as mutually dependent, raising an error if one is provided without the other.', 'Validation runs only after all individual parameter types have successfully converted their values.', 'Built-in help output and usage generation remain unaffected by exclusivity rules.']\nB: Parameter Cross-Validation Constraints: Parameters can now specify validation constraints (such as mutual exclusivity, required-together relationships, or conditional dependencies) via a new constraint validation hook or parameter attribute evaluated after all parameter sources (CLI args, envvars, default_map) are fully resolved. RULES ['Constraints are evaluated during parsing after all parameters and their sources (including envvars and default maps) are populated.', 'When a constraint fails, Click raises a BadParameter or UsageError with an exact descriptive message.', 'Constraints can inspect ParameterSource to tailor error messages or exempt default/envvar sources if desired.']\n\nPAIR (9,10)\nA: Subcommand Invocation Interceptor Hook: Groups accept an optional interceptor callback that can wrap or inspect subcommand execution, receiving the context, the subcommand, and the invocation callback. RULES ['Enabled via a new parameter `subcommand_interceptor` on Group.__init__ and the @group decorator.', 'When set, calling a subcommand executes the interceptor instead of directly invoking the command callback, allowing the interceptor to invoke ctx.invoke(command) or perform pre/post actions.', 'Default behaviour when `subcommand_interceptor` is None remains completely unchanged.']\nB: Dynamic Help Section Ordering and Filtering: Commands and Groups can provide a section ordering or filtering callable via context settings or command attributes that controls which help sections are rendered and in what sequence. RULES [\"Allows reordering or omitting standard sections ('Options', 'Arguments', 'Commands') during HelpFormatter rendering.\", 'Default formatting order and content remain completely unchanged if no custom filter/sorter is provided.', 'Integrates cleanly with HelpFormatter and Command.format_help.']"
+   }
+  ],
+  "schema": "SameJudge",
+  "schema_def": {
+   "$defs": {
+    "SamePair": {
+     "properties": {
+      "a": {
+       "title": "A",
+       "type": "integer"
+      },
+      "b": {
+       "title": "B",
+       "type": "integer"
+      },
+      "same_task_reworded": {
+       "title": "Same Task Reworded",
+       "type": "boolean"
+      },
+      "rationale": {
+       "title": "Rationale",
+       "type": "string"
+      }
+     },
+     "required": [
+      "a",
+      "b",
+      "same_task_reworded",
+      "rationale"
+     ],
+     "title": "SamePair",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "pairs": {
+     "items": {
+      "$ref": "#/$defs/SamePair"
+     },
+     "title": "Pairs",
+     "type": "array"
+    }
+   },
+   "required": [
+    "pairs"
+   ],
+   "title": "SameJudge",
+   "type": "object"
+  }
+ },
+ "response_text": "{\"pairs\": [{\"a\": 8, \"b\": 10, \"same_task_reworded\": false, \"rationale\": \"Task A deals with parameter cross-validation constraints and evaluation hooks, whereas Task B deals with dynamic help section ordering and filtering.\"}, {\"a\": 6, \"b\": 8, \"same_task_reworded\": true, \"rationale\": \"Both tasks describe parameter cross-validation constraints for mutually exclusive and dependent parameters, with Task 8 being a slightly more generalized or reworded version of Task 6.\"}, {\"a\": 9, \"b\": 10, \"same_task_reworded\": false, \"rationale\": \"Task A describes a subcommand invocation interceptor hook, while Task B covers dynamic help section ordering and filtering.\"}]}",
+ "parsed": {
+  "pairs": [
+   {
+    "a": 8,
+    "b": 10,
+    "same_task_reworded": false,
+    "rationale": "Task A deals with parameter cross-validation constraints and evaluation hooks, whereas Task B deals with dynamic help section ordering and filtering."
+   },
+   {
+    "a": 6,
+    "b": 8,
+    "same_task_reworded": true,
+    "rationale": "Both tasks describe parameter cross-validation constraints for mutually exclusive and dependent parameters, with Task 8 being a slightly more generalized or reworded version of Task 6."
+   },
+   {
+    "a": 9,
+    "b": 10,
+    "same_task_reworded": false,
+    "rationale": "Task A describes a subcommand invocation interceptor hook, while Task B covers dynamic help section ordering and filtering."
+   }
+  ]
+ }
+}

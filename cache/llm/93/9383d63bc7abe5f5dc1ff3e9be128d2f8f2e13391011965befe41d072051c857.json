@@ -1,0 +1,54 @@
+{
+ "key": "9383d63bc7abe5f5dc1ff3e9be128d2f8f2e13391011965befe41d072051c857",
+ "stage": "filter_probe_choice-type-aliases",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 482,
+  "output_tokens": 168
+ },
+ "request": {
+  "stage": "filter_probe_choice-type-aliases",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Write a short Python script that uses ONLY click's existing public API\n(click 8.5.1; nothing the proposal adds) to print the CURRENT behaviour most relevant to this proposal, so we can see\nwhether click already does it. Use click.testing.CliRunner for commands and print the output. No network, no TTY.\nExercise the user-visible behaviour the proposal describes WITHOUT using any new parameter or name (for example: if it\nadds a flag to show something in help, print the help without the flag; if it adds a lookup rule, try the lookup).\nAlso give marker_if_already_supported: a substring the output would contain only if click already behaves that way.\n\nProposed feature: Choice Parameter Type Aliases\nBehaviour change: When 'aliases' is provided to Choice, input strings matching an alias key are resolved to the target canonical choice value during convert().\nRules: ['Default aliases is None, preserving existing Choice matching behavior.', \"aliases accepts a mapping of alias string to target canonical choice string (e.g. {'yml': 'yaml', 'j': 'json'}).\", 'Target values in aliases must be valid choices present in the choices iterable; passing an unknown target choice raises ValueError during Choice.__init__.', 'Input matching an alias key (respecting case_sensitive) converts to the corresponding canonical choice string.', 'Choice.get_invalid_choice_message and help text formatting continue to display canonical choices.']"
+   }
+  ],
+  "schema": "Probe",
+  "schema_def": {
+   "properties": {
+    "code": {
+     "description": "a short Python script using ONLY click's existing API that prints the current behaviour most relevant to the proposal (e.g. help output, a resolved value, an error message)",
+     "title": "Code",
+     "type": "string"
+    },
+    "what_it_shows": {
+     "title": "What It Shows",
+     "type": "string"
+    },
+    "marker_if_already_supported": {
+     "description": "a short exact substring the probe output WOULD contain if click already had the proposed behaviour, and would NOT contain otherwise (e.g. '[required]', 'hello ran'); empty if no such marker",
+     "title": "Marker If Already Supported",
+     "type": "string"
+    }
+   },
+   "required": [
+    "code",
+    "what_it_shows",
+    "marker_if_already_supported"
+   ],
+   "title": "Probe",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"code\": \"import click\\nfrom click.testing import CliRunner\\n\\n@click.command()\\n@click.option('--format', type=click.Choice(['json', 'yaml']))\\ndef cli(format):\\n    click.echo(f\\\"format: {format}\\\")\\n\\nrunner = CliRunner()\\nresult = runner.invoke(cli, ['--format', 'yml'])\\nprint(result.output)\\n\",\n  \"what_it_shows\": \"Shows that click currently rejects an alias like 'yml' when using click.Choice with canonical choices ['json', 'yaml'], raising an InvalidValue error because it is not in the choices list.\",\n  \"marker_if_already_supported\": \"format: yaml\"\n}",
+ "parsed": {
+  "code": "import click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option('--format', type=click.Choice(['json', 'yaml']))\ndef cli(format):\n    click.echo(f\"format: {format}\")\n\nrunner = CliRunner()\nresult = runner.invoke(cli, ['--format', 'yml'])\nprint(result.output)\n",
+  "what_it_shows": "Shows that click currently rejects an alias like 'yml' when using click.Choice with canonical choices ['json', 'yaml'], raising an InvalidValue error because it is not in the choices list.",
+  "marker_if_already_supported": "format: yaml"
+ }
+}

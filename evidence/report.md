@@ -25,21 +25,33 @@
 
 | task | cell | nop (x3) | oracle (x3) | lint | F2P | P2P | mutation score | runtime s | model calls | tokens in/out | manual fixes |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `click-choice-prefix-matching-cf19179` | parameter_types/opt_in_behaviour_change | [0.0, 0.0, 0.0] | [1.0, 1.0, 1.0] | clean | 7 | 2410 | 0.958 (24 mutants) | 264.6 | 14 | 108713/5698 | 0 |
-| `click-get-envvar-name-cf19179` | envvar_default_resolution/new_capability | [0.0, 0.0, 0.0] | [1.0, 1.0, 1.0] | clean | 5 | 2410 | 0.929 (14 mutants) | 144.5 | 15 | 297867/3998 | 0 |
-| `click-group-case-insensitive-cf19179` | commands_groups_context/opt_in_behaviour_change | [0.0, 0.0, 0.0] | [1.0, 1.0, 1.0] | clean | 7 | 2411 | 1.0 (18 mutants) | 141.2 | 8 | 183538/740 | 0 |
-| `click-pass-root-context-decorator-cf19179` | commands_groups_context/new_capability | [0.0, 0.0, 0.0] | [1.0, 1.0, 1.0] | clean | 5 | 2410 | 0.667 (3 mutants) | 183.4 | 17 | 86432/6200 | 0 |
-| `click-validate-help-headings-cf19179` | help_formatting/new_rule_or_constraint | [0.0, 0.0, 0.0] | [1.0, 1.0, 1.0] | clean | 6 | 2411 | 1.0 (16 mutants) | 213.3 | 11 | 39568/3356 | 0 |
+| `click-choice-prefix-matching-cf19179` | parameter_types/opt_in_behaviour_change | [0.0, 0.0, 0.0] | [1.0, 1.0, 1.0] | clean | 8 | 2415 | 0.958 (24 mutants) | 392.9 | 14 | 108713/5698 | 0 |
+| `click-get-envvar-name-cf19179` | envvar_default_resolution/new_capability | [0.0, 0.0, 0.0] | [1.0, 1.0, 1.0] | clean | 5 | 2414 | 1.0 (13 mutants) | 343.1 | 15 | 297867/3998 | 0 |
+| `click-group-case-insensitive-cf19179` | commands_groups_context/opt_in_behaviour_change | [0.0, 0.0, 0.0] | [1.0, 1.0, 1.0] | clean | 7 | 2415 | 1.0 (18 mutants) | 361.5 | 8 | 183538/740 | 0 |
+| `click-pass-root-context-decorator-cf19179` | commands_groups_context/new_capability | [0.0, 0.0, 0.0] | [1.0, 1.0, 1.0] | clean | 6 | 2415 | 1.0 (2 mutants) | 170.0 | 17 | 86432/6200 | 0 |
+| `click-validate-help-headings-cf19179` | help_formatting/new_rule_or_constraint | [0.0, 0.0, 0.0] | [1.0, 1.0, 1.0] | clean | 6 | 2412 | 1.0 (16 mutants) | 362.7 | 11 | 39568/3356 | 0 |
 
-Mutation threshold is 0.8. Below it (reported, not hidden): `click-pass-root-context-decorator-cf19179` 0.667 on 3 mutants. G4 is advisory and does not block shipping. On very few mutants a low score means the patch has few mutable lines; on many mutants it means the hidden tests leave some changed lines unchecked (often a function the model rewrote in full while changing only part of it).
+G4 blocks shipping: every shipped task reaches mutation score >= 0.8 (up to 4 test-repair rounds; candidates that never reach it are discarded and listed below). Docstring changes are not generated as mutants (they cannot change behaviour).
+
+### Backward compatibility, review hardening and spec examples (G6)
+
+Backward-compatibility tests pass on the base commit and on the reference, so they are part of pass_to_pass: an implementation that changes click's default behaviour scores 0.0. G6 runs every spec example against the reference.
+
+| task | backward-compat tests | review-hardening tests | examples run | corrected | dropped | unverified | G4 repair rounds |
+|---|---|---|---|---|---|---|---|
+| `click-choice-prefix-matching-cf19179` | 5 | 1 | 3 | 2 | 0 | 0 | 0 |
+| `click-get-envvar-name-cf19179` | 4 | 0 | 4 | 0 | 0 | 0 | 0 |
+| `click-group-case-insensitive-cf19179` | 4 | 0 | 3 | 2 | 0 | 0 | 0 |
+| `click-pass-root-context-decorator-cf19179` | 5 | 1 | 3 | 0 | 0 | 0 | 0 |
+| `click-validate-help-headings-cf19179` | 1 | 0 | 4 | 0 | 1 | 0 | 0 |
 
 Models per stage:
 
-- `click-choice-prefix-matching-cf19179`: align=gemini-3.5-flash-lite, arbitrate=gemini-3.5-flash-lite, filter_exists=gemini-3.5-flash-lite, filter_probe=gemini-3.5-flash-lite, implement=gemini-3.5-flash-lite, instruct=gemini-3.5-flash-lite, repair=gemini-3.5-flash-lite, testgen=gemini-3.5-flash-lite
-- `click-get-envvar-name-cf19179`: align=gemini-3.5-flash-lite, arbitrate=gemini-3.5-flash-lite, filter_exists=gemini-3.5-flash-lite, filter_probe=gemini-3.5-flash-lite, implement=gemini-3.5-flash-lite, instruct=gemini-3.5-flash-lite, testgen=gemini-3.5-flash-lite
-- `click-group-case-insensitive-cf19179`: align=gemini-3.5-flash-lite, filter_exists=gemini-3.5-flash-lite, filter_probe=gemini-3.5-flash-lite, implement=gemini-3.5-flash-lite, instruct=gemini-3.5-flash, testgen=gemma-4-31b-it
-- `click-pass-root-context-decorator-cf19179`: align=gemini-3.5-flash-lite, filter_exists=gemini-3.5-flash-lite, filter_probe=gemini-3.5-flash-lite, implement=gemini-3.5-flash-lite, instruct=gemini-3.5-flash-lite, testgen=gemini-3.5-flash-lite
-- `click-validate-help-headings-cf19179`: align=gemini-3.5-flash-lite, filter_exists=gemini-3.5-flash-lite, filter_probe=gemini-3.5-flash-lite, implement=gemini-3.5-flash-lite, instruct=gemini-3.5-flash-lite, testgen=gemini-3.5-flash-lite
+- `click-choice-prefix-matching-cf19179`: align=gemini-3.5-flash-lite, arbitrate=gemini-3.5-flash-lite, backcompat=gemini-3.5-flash, filter_exists=gemini-3.5-flash-lite, filter_probe=gemini-3.5-flash-lite, implement=gemini-3.5-flash-lite, instruct=gemini-3.5-flash-lite, repair=gemini-3.5-flash-lite, testgen=gemini-3.5-flash-lite
+- `click-get-envvar-name-cf19179`: align=gemini-3.5-flash-lite, arbitrate=gemini-3.5-flash-lite, backcompat=gemini-3.5-flash, filter_exists=gemini-3.5-flash-lite, filter_probe=gemini-3.5-flash-lite, implement=gemini-3.5-flash-lite, instruct=gemini-3.5-flash-lite, testgen=gemini-3.5-flash-lite
+- `click-group-case-insensitive-cf19179`: align=gemini-3.5-flash-lite, backcompat=gemini-3.5-flash, filter_exists=gemini-3.5-flash-lite, filter_probe=gemini-3.5-flash-lite, implement=gemini-3.5-flash-lite, instruct=gemini-3.5-flash, testgen=gemma-4-31b-it
+- `click-pass-root-context-decorator-cf19179`: align=gemini-3.5-flash-lite, backcompat=gemini-3.5-flash, filter_exists=gemini-3.5-flash-lite, filter_probe=gemini-3.5-flash-lite, implement=gemini-3.5-flash-lite, instruct=gemini-3.5-flash-lite, testgen=gemini-3.5-flash-lite
+- `click-validate-help-headings-cf19179`: align=gemini-3.5-flash-lite, backcompat=gemini-3.5-flash, filter_exists=gemini-3.5-flash-lite, filter_probe=gemini-3.5-flash-lite, implement=gemini-3.5-flash-lite, instruct=gemini-3.5-flash-lite, testgen=gemini-3.5-flash-lite
 
 ## Variation matrix
 
@@ -55,14 +67,14 @@ Models per stage:
 
 | subsystem | coverage % | mapped tests | public names | doc ratio | classes | churn 12m | readiness | ideation weight | narrative |
 |---|---|---|---|---|---|---|---|---|---|
-| option_argument_parsing | 95.0 | 802 | 8 | 0.58 | 8 | 1779 | 0.767 | 0.1528 | A strong readiness score of 0.767 reflects an outstanding test safety net, rich extension hooks, and high recent development activity despite moderate API churn. This subsystem is ideal for core parsing features like flag aliases, custom option behaviors, or complex argument constraints. |
-| envvar_default_resolution | 93.0 | 831 | 8 | 0.61 | 8 | 1742 | 0.765 | 0.1524 | Supported by an extensive test safety net, strong activity, and flexible extension points, this subsystem achieves a 0.765 readiness score. It is well-matched for feature work involving environment variable prefixes, dynamic default fallbacks, and configuration lookup logic. |
-| commands_groups_context | 88.8 | 164 | 21 | 0.61 | 8 | 1848 | 0.764 | 0.1522 | Scoring 0.764 in readiness, this subsystem benefits from high API stability, flexible extension points, and active maintenance across command execution contexts. It suits tasks focused on command routing, context lifecycle hooks, and sub-command group behaviors. |
-| help_formatting | 86.9 | 75 | 10 | 0.62 | 10 | 1918 | 0.688 | 0.137 | Excellent extension points and high activity give this subsystem a 0.688 readiness score, though its test safety net is lower than core parsing modules. It is best suited for formatting enhancements, custom help renderers, ANSI styling, and documentation generator features. |
-| parameter_types | 93.6 | 177 | 14 | 0.31 | 22 | 762 | 0.677 | 0.1348 | With a solid test safety net and flexible extension points offset by moderate API stability and higher internal coupling, this subsystem achieves a 0.677 readiness score. It is well-suited for feature work around custom parameter types, validation logic, or specialized type conversion helpers. |
-| prompts_termui | 79.7 | 807 | 17 | 0.4 | 2 | 1442 | 0.485 | 0.0966 | A low readiness score of 0.485 stems from a weaker test safety net and limited extension points despite high recent activity and decent API stability. It suits isolated terminal user interface tasks such as prompt styling adjustments or progress bar display enhancements. |
-| testing_utilities | 95.7 | 44 | 0 | 0.36 | 5 | 393 | 0.445 | 0.0886 | Low maintenance activity and low API stability reduce this subsystem's readiness score to 0.445 despite high code coverage. It is best reserved for adding lightweight test runner helpers or CLI output assertion utilities. |
-| shell_completion | 89.9 | 58 | 0 | 0.46 | 6 | 293 | 0.43 | 0.0856 | Scoring 0.430 in readiness, this subsystem suffers from low recent activity, constrained extension points, and a unstable public API surface. It suits targeted completion tasks, such as generating auto-completion scripts for new shell environments. |
+| option_argument_parsing | 95.0 | 802 | 8 | 0.58 | 8 | 1779 | 0.767 | 0.1528 | Boasting exceptionally high test coverage, heavy recent activity, and zero coupling issues, this is an ideal core ground for complex parsing features and advanced flag behaviors. |
+| envvar_default_resolution | 93.0 | 831 | 8 | 0.61 | 8 | 1742 | 0.765 | 0.1524 | Backed by an extensive test suite and very high recent activity with zero coupling, this is a prime candidate for refining environment variable lookup hierarchies and default value strategies. |
+| commands_groups_context | 88.8 | 164 | 21 | 0.61 | 8 | 1848 | 0.764 | 0.1522 | With robust test backing and very active recent development, this subsystem is prime for features touching command nesting, execution flow, and context lifecycle management. |
+| help_formatting | 86.9 | 75 | 10 | 0.62 | 10 | 1918 | 0.688 | 0.137 | High extension points and strong recent activity provide a solid base for customizing help output layouts, custom formatters, or rich documentation rendering. |
+| parameter_types | 93.6 | 177 | 14 | 0.31 | 22 | 762 | 0.677 | 0.1348 | This subsystem has decent test coverage and moderate API stability, making it well-suited for adding custom types, format validators, or custom coercion rules. |
+| prompts_termui | 79.7 | 807 | 17 | 0.4 | 2 | 1442 | 0.485 | 0.0966 | Despite active churn, lower test coverage and some excluded tests mean feature work here on terminal UI prompts requires extra caution and additional test writing. |
+| testing_utilities | 95.7 | 44 | 0 | 0.36 | 5 | 393 | 0.445 | 0.0886 | High coupling and lower recent activity limit its readiness, though it can still accommodate straightforward enhancements to test runners or invocation helpers. |
+| shell_completion | 89.9 | 58 | 0 | 0.46 | 6 | 293 | 0.43 | 0.0856 | Lower activity and higher coupling constrain its readiness, but it remains suitable for targeted additions to shell script generators and completion logic. |
 
 ## Filter log (every candidate)
 
@@ -115,12 +127,15 @@ Options:
 
 | run | profile | candidates | built | shipped | fresh model calls | models used | seconds |
 |---|---|---|---|---|---|---|---|
+| click-r2-seed7 | profiles/free.yaml | 12 | 4 | 0 | 14 | {'gemini-3.5-flash': 10, 'gemini-3.5-flash-lite': 4} | 1162.7 |
+| click-r3-seed7 | profiles/free.yaml | 12 | 5 | 0 | 1 | {'gemini-3.5-flash-lite': 1} | 955.9 |
+| click-r3s11-seed11 | profiles/free.yaml | 12 | 3 | 0 | 48 | {'gemini-3.5-flash-lite': 48} | 3674.0 |
 | click-replay-cal-seed7 | profiles/free.yaml | 12 | 5 | 0 | 0 | {} | 442.7 |
 | click-replay-final-seed7 | profiles/free.yaml | 12 | 5 | 0 | 0 | {} | 432.9 |
 | click-replay-lmc-seed7 | profiles/free.yaml | 12 | 5 | 0 | 0 | {} | 612.8 |
 | click-replay-seed7 | profiles/free.yaml | 12 | 5 | 0 | 0 | {} | 416.0 |
-| click-seed11 | profiles/free.yaml | 12 | 7 | 7 | 117 | {'gemini-3.5-flash-lite': 116, 'gemini-3.1-flash-lite': 1} | 2657.6 |
-| click-seed7 | profiles/free.yaml | 12 | 5 | 5 | 131 | {'gemini-3.5-flash-lite': 129, 'gemini-3.5-flash': 2} | 111.1 |
+| click-seed11 | profiles/free.yaml | 12 | 3 | 3 | 165 | {'gemini-3.5-flash-lite': 164, 'gemini-3.1-flash-lite': 1} | 320.9 |
+| click-seed7 | profiles/free.yaml | 12 | 5 | 5 | 132 | {'gemini-3.5-flash-lite': 130, 'gemini-3.5-flash': 2} | 546.2 |
 
 ## Manual fixes
 

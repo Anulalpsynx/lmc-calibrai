@@ -118,3 +118,40 @@ def merge_tests(code: str, extra_code: str) -> str:
         elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name.startswith("test_") and n.name not in have:
             add_funcs.append(seg)
     return "".join(add_imports) + code.rstrip("\n") + "\n\n\n" + "\n\n".join(f.rstrip("\n") + "\n" for f in add_funcs)
+
+
+def backcompat_prompt(instruction: str, api_context: str, new_names: list[str], existing: str) -> str:
+    return f"""A click feature is specified below. An AI agent will implement it. Your job is NOT to test the new feature:
+write BACKWARD-COMPATIBILITY tests that pin down how click behaves today when the new feature is NOT used.
+
+{instruction}
+
+New names this feature introduces (do NOT use any of them): {", ".join(new_names) or "(see the Public API section)"}
+
+Requirements for the test module:
+- 3 to 6 test functions, all named test_backcompat_*. Import only `click`, `click.testing`, `pytest` and the standard library.
+- Every test must PASS on click as it is today (before the feature) AND on a correct implementation: use only the
+  existing click API listed below, never a new parameter, method or name.
+- Exercise the same functions and classes the feature changes (see "Public API" and the modules named in the
+  specification) with their DEFAULT arguments, and assert the exact current behaviour: return values, output,
+  error messages and exit codes. A wrong implementation that changes the default behaviour must fail these tests.
+- Deterministic and offline: use CliRunner (the `runner` fixture) or direct calls; no real terminal.
+- Return criteria_map: {{"backward_compatibility": [test names]}}.
+
+{STYLE}
+
+Existing click API (signatures at the base commit):
+{api_context}
+
+Current feature tests (do not repeat them):
+{existing[:8000]}"""
+
+
+def generate_backcompat(llm, instruction: str, api_context: str, new_names: list[str], existing: str, slug: str) -> TestFile:
+    msgs = [{"role": "user", "content": backcompat_prompt(instruction, api_context, new_names, existing)}]
+    tf = llm.complete(msgs, TestFile, "strong", f"backcompat_{slug}")
+    try:
+        ast.parse(tf.code)
+    except SyntaxError:
+        tf.code = ""
+    return tf

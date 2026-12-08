@@ -1,0 +1,86 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..663a8d2 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -352,6 +352,8 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+ 
+     :param case_sensitive: Set to false to make choices case
+         insensitive. Defaults to true.
++    :param match_prefix: Set to true to allow unambiguous prefix matching.
++        Defaults to false.
+ 
+     .. versionchanged:: 8.4.0
+         Now generic in the choice value type. Parameterize with the type of
+@@ -371,19 +373,27 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+ 
+     choices: tuple[_ValueT_co, ...]
+     case_sensitive: bool
++    match_prefix: bool
+ 
+     def __init__(
+-        self, choices: cabc.Iterable[_ValueT_co], case_sensitive: bool = True
++        self,
++        choices: cabc.Iterable[_ValueT_co],
++        case_sensitive: bool = True,
++        match_prefix: bool = True,
+     ) -> None:
+         self.choices = tuple(choices)
+         self.case_sensitive = case_sensitive
++        self.match_prefix = match_prefix
+ 
+     def to_info_dict(self) -> ChoiceInfoDict[_ValueT_co]:
+-        return {
++        rv = {
+             "choices": self.choices,
+             "case_sensitive": self.case_sensitive,
+             **super().to_info_dict(),
+         }
++        if self.match_prefix:
++            rv["match_prefix"] = self.match_prefix
++        return rv
+ 
+     def _normalized_mapping(
+         self, ctx: Context | None = None
+@@ -462,18 +472,32 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+         normed_value = self.normalize_choice(choice=value, ctx=ctx)
+         normalized_mapping = self._normalized_mapping(ctx=ctx)
+ 
+-        try:
+-            return next(
++        # Exact match first
++        for original, normalized in normalized_mapping.items():
++            if normalized == normed_value:
++                return original
++
++        if self.match_prefix:
++            matches = [
+                 original
+                 for original, normalized in normalized_mapping.items()
+-                if normalized == normed_value
+-            )
+-        except StopIteration:
+-            self.fail(
+-                self.get_invalid_choice_message(value=value, ctx=ctx),
+-                param=param,
+-                ctx=ctx,
+-            )
++                if normalized.startswith(normed_value)
++            ]
++            if len(matches) == 1:
++                return matches[0]
++            elif len(matches) > 1:
++                matches_str = ", ".join(str(normalized_mapping[m]) for m in matches)
++                self.fail(
++                    f"{value!r} is ambiguous ({matches_str}).",
++                    param=param,
++                    ctx=ctx,
++                )
++
++        self.fail(
++            self.get_invalid_choice_message(value=value, ctx=ctx),
++            param=param,
++            ctx=ctx,
++        )
+ 
+     def get_invalid_choice_message(self, value: t.Any, ctx: Context | None) -> str:
+         """Get the error message when the given choice is invalid.

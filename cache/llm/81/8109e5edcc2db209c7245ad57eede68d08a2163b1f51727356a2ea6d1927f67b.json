@@ -1,0 +1,81 @@
+{
+ "key": "8109e5edcc2db209c7245ad57eede68d08a2163b1f51727356a2ea6d1927f67b",
+ "stage": "align_command-hook-pre-post-execution_0",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 2175,
+  "output_tokens": 216
+ },
+ "request": {
+  "stage": "align_command-hook-pre-post-execution_0",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "You review hidden tests for a coding task. The agent sees only the specification; the tests decide pass/fail.\n\nSPECIFICATION:\n# Command Hook Pre-Post Execution Middleware\n\n## Context\n\nCLI developers often need to perform setup, initialization, logging, and teardown operations across multiple commands without repeating boilerplate logic inside every command callback. This feature allows developers to register pre-execution and post-execution hook functions on commands and groups, which automatically execute around the main command callback.\n\n## Required behaviour\n\n1. Pre-run hooks are invoked after parameter parsing and validation complete, but before the main command callback is called, receiving the current Context as their sole argument.\n2. Post-run hooks are invoked immediately after the main command callback returns successfully, receiving the Context and the return value of the command callback as arguments.\n3. Pre-run hooks execute in the order of their registration (FIFO).\n4. Post-run hooks execute in the reverse order of their registration (LIFO).\n5. If any pre-run hook raises an exception, the main command callback and all subsequent pre-run and post-run hooks are skipped, and the exception bubbles up normally.\n6. When nesting groups and subcommands, parent group pre-run hooks execute before child command pre-run hooks, and child post-run hooks execute before parent post-run hooks.\n7. If pre_run or post_run are omitted or passed as None, they default to empty lists without altering standard execution flow.\n\n## Public API\n\n- `click.Command(..., pre_run: list[t.Callable[[Context], None]] | None = None, post_run: list[t.Callable[[Context, t.Any], None]] | None = None)`\n  Initialize a Command with optional pre_run and post_run hook lists.\n- `click.Group(..., pre_run: list[t.Callable[[Context], None]] | None = None, post_run: list[t.Callable[[Context, t.Any], None]] | None = None)`\n  Initialize a Group with optional pre_run and post_run hook lists.\n\n## Errors\n\n- Exceptions raised inside pre_run or post_run hooks propagate unhandled unless caught by standard click or runner error handling.\n\n## Examples\n\n### Basic pre_run and post_run hooks execution order\n\n```python\nimport click\n\n@click.command(\n    pre_run=[\n        lambda ctx: print(\"pre-1\"),\n        lambda ctx: print(\"pre-2\")\n    ],\n    post_run=[\n        lambda ctx, rv: print(\"post-1\"),\n        lambda ctx, rv: print(\"post-2\")\n    ]\n)\ndef cli():\n    print(\"main\")\n\nrunner = click.testing.CliRunner()\nresult = runner.invoke(cli)\nprint(result.output)\n```\n\nExpected:\n\n```\npre-1\npre-2\nmain\npost-2\npost-1\n```\n\n### Pre-run exception skips main callback and post-run hooks\n\n```python\nimport click\n\ndef bad_hook(ctx):\n    raise ValueError(\"setup failed\")\n\n@click.command(\n    pre_run=[bad_hook],\n    post_run=[lambda ctx, rv: print(\"should not run\")]\n)\ndef cli():\n    print(\"main\")\n\nrunner = click.testing.CliRunner()\nresult = runner.invoke(cli, catch_exceptions=False)\n```\n\nExpected:\n\n```\nTraceback (most recent call last):\n...\nValueError: setup failed\n```\n\n### Group and subcommand hook nesting\n\n```python\nimport click\n\n@click.group(\n    pre_run=[lambda ctx: print(\"group-pre\")],\n    post_run=[lambda ctx, rv: print(\"group-post\")]\n)\ndef cli():\n    pass\n\n@cli.command(\n    pre_run=[lambda ctx: print(\"cmd-pre\")],\n    post_run=[lambda ctx, rv: print(\"cmd-post\")]\n)\ndef sub():\n    print(\"sub-main\")\n\nrunner = click.testing.CliRunner()\nresult = runner.invoke(cli, [\"sub\"])\nprint(result.output)\n```\n\nExpected:\n\n```\ngroup-pre\ncmd-pre\nsub-main\ncmd-post\ngroup-post\n```\n\n## Acceptance criteria\n\n- AC1: Pre-run hooks run after parameter parsing and before the main command callback.\n- AC2: Post-run hooks run after the main callback and receive the callback return value.\n- AC3: Pre-run hooks execute in FIFO order.\n- AC4: Post-run hooks execute in LIFO order.\n- AC5: An exception in any pre-run hook prevents execution of the main callback and post-run hooks.\n- AC6: Group-level hooks correctly nest around subcommand execution.\n- AC7: Omitting hooks or passing None maintains standard click execution behaviour.\n\n## Backward compatibility\n\nFully backward compatible. Existing commands without pre_run or post_run arguments retain identical execution behavior.\nAll of click's existing tests must keep passing, and behaviour that this document does not mention must not change.\n\n## Constraints\n\n- The repository is click at commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, checked out in `/app`.\n- Make all changes inside `src/click/`. Changes anywhere else (including tests) are discarded before grading.\n- Do not add third-party dependencies.\n- Anything the Public API section names as `click.<name>` must be importable from the top-level `click` package.\n\n## Out of scope\n\n- Async hook execution support\n- Conditional hook filtering via decorator syntax\n\n\nTESTS:\n```python\nimport click\nimport pytest\n\n\ndef test_prerun_timing_and_args(runner):\n    order = []\n\n    @click.command(\n        pre_run=[\n            lambda ctx: order.append((\"pre\", isinstance(ctx, click.Context)))\n        ]\n    )\n    @click.option(\"--val\", default=\"default\")\n    def cli(val):\n        order.append((\"main\", val))\n\n    result = runner.invoke(cli, [\"--val\", \"parsed\"])\n    assert result.exit_code == 0\n    assert order == [\n        (\"pre\", True),\n        (\"main\", \"parsed\"),\n    ]\n\n\ndef test_postrun_timing_and_rv(runner):\n    events = []\n\n    @click.command(\n        post_run=[\n            lambda ctx, rv: events.append((\"post\", isinstance(ctx, click.Context), rv))\n        ]\n    )\n    def cli():\n        events.append((\"main\",))\n        return \"success-rv\"\n\n    result = runner.invoke(cli)\n    assert result.exit_code == 0\n    assert events == [\n        (\"main\",),\n        (\"post\", True, \"success-rv\"),\n    ]\n\n\ndef test_prerun_fifo_order(runner):\n    called = []\n\n    @click.command(\n        pre_run=[\n            lambda ctx: called.append(1),\n            lambda ctx: called.append(2),\n            lambda ctx: called.append(3),\n        ]\n    )\n    def cli():\n        called.append(\"main\")\n\n    result = runner.invoke(cli)\n    assert result.exit_code == 0\n    assert called == [1, 2, 3, \"main\"]\n\n\ndef test_postrun_lifo_order(runner):\n    called = []\n\n    @click.command(\n        post_run=[\n            lambda ctx, rv: called.append(1),\n            lambda ctx, rv: called.append(2),\n            lambda ctx, rv: called.append(3),\n        ]\n    )\n    def cli():\n        called.append(\"main\")\n\n    result = runner.invoke(cli)\n    assert result.exit_code == 0\n    assert called == [\"main\", 3, 2, 1]\n\n\n\n\n\n\ndef test_omitting_or_passing_none_hooks(runner):\n    @click.command(pre_run=None, post_run=None)\n    def cli_none():\n        click.echo(\"none-ok\")\n\n    @click.command()\n    def cli_omitted():\n        click.echo(\"omitted-ok\")\n\n    res1 = runner.invoke(cli_none)\n    assert res1.exit_code == 0\n    assert \"none-ok\" in res1.output\n\n    res2 = runner.invoke(cli_omitted)\n    assert res2.exit_code == 0\n    assert \"omitted-ok\" in res2.output\n\n```\n\n1. criteria_coverage: for every acceptance criterion id (AC1, AC2, ...) list the test functions that check it.\n2. unfair_tests: list test functions that would fail a reasonable implementation which follows the specification\n   exactly, because they check behaviour, wording or formatting the specification does not state (or contradicts).\n   Tests of click's pre-existing behaviour are fair. Be strict but do not flag tests that follow the spec."
+   }
+  ],
+  "schema": "Alignment",
+  "schema_def": {
+   "properties": {
+    "criteria_coverage": {
+     "additionalProperties": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "description": "AC id -> test functions that check it (empty list if none)",
+     "title": "Criteria Coverage",
+     "type": "object"
+    },
+    "unfair_tests": {
+     "description": "test functions that check behaviour the instruction does not specify",
+     "items": {
+      "type": "string"
+     },
+     "title": "Unfair Tests",
+     "type": "array"
+    },
+    "rationale": {
+     "title": "Rationale",
+     "type": "string"
+    }
+   },
+   "required": [
+    "criteria_coverage",
+    "unfair_tests",
+    "rationale"
+   ],
+   "title": "Alignment",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"criteria_coverage\": {\n    \"AC1\": [\n      \"test_prerun_timing_and_args\"\n    ],\n    \"AC2\": [\n      \"test_postrun_timing_and_rv\"\n    ],\n    \"AC3\": [\n      \"test_prerun_fifo_order\"\n    ],\n    \"AC4\": [\n      \"test_postrun_lifo_order\"\n    ],\n    \"AC5\": [],\n    \"AC6\": [],\n    \"AC7\": [\n      \"test_omitting_or_passing_none_hooks\"\n    ]\n  },\n  \"unfair_tests\": [],\n  \"rationale\": \"All provided tests directly correspond to and check the requirements and examples specified in the prompt without imposing undocumented restrictions or side effects. Note that test coverage for AC5 and AC6 is omitted in the snippet, but the existing tests themselves are entirely fair and aligned with the specification.\"\n}",
+ "parsed": {
+  "criteria_coverage": {
+   "AC1": [
+    "test_prerun_timing_and_args"
+   ],
+   "AC2": [
+    "test_postrun_timing_and_rv"
+   ],
+   "AC3": [
+    "test_prerun_fifo_order"
+   ],
+   "AC4": [
+    "test_postrun_lifo_order"
+   ],
+   "AC5": [],
+   "AC6": [],
+   "AC7": [
+    "test_omitting_or_passing_none_hooks"
+   ]
+  },
+  "unfair_tests": [],
+  "rationale": "All provided tests directly correspond to and check the requirements and examples specified in the prompt without imposing undocumented restrictions or side effects. Note that test coverage for AC5 and AC6 is omitted in the snippet, but the existing tests themselves are entirely fair and aligned with the specification."
+ }
+}

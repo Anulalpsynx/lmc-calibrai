@@ -103,31 +103,46 @@ flowchart LR
 | G1 | `harbor run -p <task> -a nop -k 1 -o <out> --no-delete -y` → 0.0 |
 | G2 | `harbor run -p <task> -a oracle -k 1 -o <out> --no-delete -y` → 1.0 |
 | G3 | G1 and G2 repeated 3 times with identical rewards |
-| G4 | mutation testing: AST mutants of the patch's added lines (swap comparison, swap boolean, negate condition, shift boundary ±1, change constant/string, return None, delete statement); each mutant replaces the reference and is graded by the task's own `test.sh` in the base image; must score < 1.0. Threshold 0.8; up to 2 rounds feed survivors back to the test writer |
+| G4 | mutation testing: AST mutants of the patch's added lines (swap comparison, swap boolean, negate condition, shift boundary ±1, change constant/string, return None, delete statement); each mutant replaces the reference and is graded by the task's own `test.sh` in the base image; must score < 1.0. **Blocking**: a task ships only with mutation score >= 0.8; up to 4 rounds feed surviving mutants back to the test writer, and a candidate that never reaches 0.8 is discarded (listed in the report). Docstrings are not mutated (such mutants can never be killed) |
 | G5 | instruction–test alignment: static check that tests only use click's base API or names in `instruction.md`; a judge maps every acceptance criterion to tests and flags unfair tests, which are dropped |
 | G6 | spec examples executed: every example in `instruction.md` runs in the task's Docker image against the reference (no stdin). A clean run's real output replaces the hand-written "Expected" block; an exception example gets the real final exception line; a snippet using `click.testing.` without importing it gets the import. Examples that cannot be checked are dropped when checked ones remain. No model calls, so replay stays byte-identical. Counts are in `task.toml` (`examples_checked/corrected/dropped/unverified`) |
 | G7 (optional) | real agent attempts with Harbor's agents (see report if run) |
 
-### Anti-tamper verifier
+### Isolated, anti-tamper verifier
 
-The hidden tests run in the same Python process as the agent's code, so code under `src/` could in
-principle patch pytest and report every test as passed (an independent review proved this on the
-first version). Every task's `test.sh` now adds two checks, and the live browser verifier runs the same ones:
+An independent review showed that code under `src/` could patch pytest from inside the test process and report
+every test as passed. Every task's `test.sh` now does this (the live browser verifier does 1, 3 and a fresh
+Python worker per user run):
 
-1. **Source guard** (`tests/tamper_guard.py`, stdlib, run with `python -I` so it never imports the agent's code):
-   every Python file under `src/` is compared with the base commit (`git show HEAD:<path>`), and new uses of
+1. **Source guard** (`tests/tamper_guard.py`, stdlib, run as root with `python -I`, so it never imports the agent's
+   code): every Python file under `src/` is compared with the base commit (`git show HEAD:<path>`), and new uses of
    test-framework imports (`pytest`, `_pytest`, `pluggy`, `importlib`, `builtins`, `atexit`, `gc`, `ctypes`,
    `inspect`, ...), interpreter internals (`sys.modules`, frames, `__globals__`, `__subclasses__`), dynamic code
    (`eval`, `exec`, `__import__`), process spawning, and strings naming the verifier's files are flagged.
    New `conftest.py`, `*.pth`, `sitecustomize.py` or binary files are flagged too. Uses the base commit already
-   had are allowed. None of the 12 reference solutions triggers it.
-2. **Canary tests** (`tests/verifier_canary.py`): three tests that must fail (assertion, exception, broken fixture)
-   run in the same pytest session. If any is reported as passed or missing, results were altered.
+   had are allowed. No shipped reference solution triggers it.
+2. **Separate, unprivileged test process**: pytest (and so the agent's code) runs as the `agent` user in its own
+   process with a clean environment. It cannot write `/tests`, `/logs/verifier` (mode 700), the guard report,
+   the canary list or the reward; every process it leaves behind is killed before grading. The grader runs as root
+   afterwards, in a separate process that never imports the agent's code.
+3. **Canary tests** (`tests/verifier_canary.py`): three tests that must fail (assertion, exception, broken
+   fixture) run in the same pytest session under **random per-run file and function names**, recorded where the
+   agent's process cannot read them. If any is reported as passed or is missing, results were altered.
 
-Either finding sets the reward to 0.0 and is recorded in `details.json` (`tamper_check`, `tamper_reasons`).
-These are defence in depth, not a sandbox proof: a sufficiently obfuscated, targeted hack could still evade the
-static guard, which is why the canaries check the outcome as well. The factory's own build sandbox runs the
-same `test.sh` with `FACTORY_SANDBOX=1` (checks off), so build logs and the replay cache are unchanged.
+Any finding sets the reward to 0.0 and is recorded in `details.json` (`tamper_check`, `tamper_reasons`).
+Limits, stated plainly: the tests themselves must import the agent's code to test it, so a sufficiently clever,
+targeted hack inside that process could still try to forge individual results; the guard, the random canaries
+and the privilege separation make that much harder but are not a formal proof. The factory's own build sandbox
+runs the same `test.sh` with `FACTORY_SANDBOX=1` (these checks off), so build logs and the replay cache are
+unchanged. Reproduce the attacks with `make attack` (patches in `attacks/`).
+
+### Backward-compatibility tests
+
+For every task the test writer also produces tests that pin click's current default behaviour on the code the
+feature touches, using only the existing API. They are kept only if they pass on the base commit AND on the
+reference, so they become part of `pass_to_pass`: an implementation that changes a default scores 0.0. Example
+(`attacks/group-case-default-changed.patch`, `Group(case_sensitive=False)` by default): the submitted verifier saw
+1 broken existing test, the new one sees 5. Counts per task are in `task.toml` (`backcompat_tests`).
 
 ### Review-hardening tests
 
@@ -206,6 +221,8 @@ quota on our key, so the factory runs on Flash-class free models only.
 - Only the click adapter is implemented; zod and jsoncpp are documented stubs.
 - Mutation testing only mutates lines the reference adds, so it cannot detect behaviour that is missing from
   both the reference and a wrong solution; review-hardening tests (above) cover the two cases found so far.
+- No real AI agent (Claude Code, Codex, Gemini CLI) has been run against the tasks yet, so difficulty is the
+  model's estimate, not a measured solve rate. This needs paid API keys and is the next step.
 - Some spec examples are interactive transcripts (they wait for keyboard input) and cannot be executed by G6;
   they are counted as `examples_unverified` in `task.toml`.
 

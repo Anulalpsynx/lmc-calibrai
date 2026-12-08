@@ -18,7 +18,7 @@ repair_rounds: 2
 mutation_threshold: 0.8
 max_uncovered_ratio: 0.25
 max_mutants: 24
-mutation_rounds: 2
+mutation_rounds: 4
 gate_repeats: 3
 similarity_threshold: 0.45
 interactive: false

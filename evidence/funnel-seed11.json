@@ -6,10 +6,10 @@
  "passed_filters": 9,
  "selected_for_build": 9,
  "build_attempted": 9,
- "packaged": 7,
- "G0_lint": 7,
- "G1_nop": 7,
- "G2_oracle": 7,
- "G3_repeat": 7,
- "shipped": 7
+ "packaged": 3,
+ "G0_lint": 3,
+ "G1_nop": 3,
+ "G2_oracle": 3,
+ "G3_repeat": 3,
+ "shipped": 3
 }

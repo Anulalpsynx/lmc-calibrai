@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "tasks-seed13/click-choice-type-aliases-cf19179"
+    },
+    "trial_name": "click-choice-type-aliases-cf1917__zFBXyyT",
+    "trials_dir": "evidence/harbor/click-choice-type-aliases-cf19179/nop-3/2026-12-08__20-09-27",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "5904da56-eef8-4b64-8bff-42ae9a1cf902"
+}

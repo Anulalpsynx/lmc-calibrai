@@ -56,9 +56,15 @@ class _Collector:
             self.results[report.nodeid] = "error"
 
 
-CANARY_REL = "tests/test_zz_verifier_canary.py"
-CANARIES = [CANARY_REL + "::" + n for n in (
-    "test_verifier_canary_assertion", "test_verifier_canary_exception", "test_verifier_canary_fixture_error")]
+def _canary():
+    """Canary tests under random per-run names (file and functions), like the Docker verifier."""
+    import secrets
+    nonce = "t" + secrets.token_hex(5)
+    rel = f"tests/test_{nonce}.py"
+    with open("/verifier_canary.py") as fh:
+        code = fh.read().replace("test_verifier_canary_", f"test_{nonce}_").replace("_verifier_broken_fixture", f"_{nonce}_fixture")
+    ids = [f"{rel}::test_{nonce}_{k}" for k in ("assertion", "exception", "fixture_error")]
+    return rel, code, ids
 
 
 def _guard(files):
@@ -86,8 +92,8 @@ def run(files_json, feature_json, f2p_json, p2p_json, full_suite=False):
     files, feature = json.loads(files_json), json.loads(feature_json)
     f2p, p2p = json.loads(f2p_json), json.loads(p2p_json)
     guard = _guard(files)
-    with open("/verifier_canary.py") as fh:
-        feature = {**feature, CANARY_REL: fh.read()}
+    canary_rel, canary_code, canaries = _canary()
+    feature = {**feature, canary_rel: canary_code}
     reset()
     for path, content in {**files, **feature}.items():
         p = os.path.join(APP, path)
@@ -121,7 +127,7 @@ def run(files_json, feature_json, f2p_json, p2p_json, full_suite=False):
     reward = 0.0 if (p2p_fail or not f2p) else len(f2p_pass) / len(f2p)
     tamper = [f"source guard: {f}" for f in guard]
     tamper += [f"canary {c.split('::')[-1]} was {res.get(c, 'missing')} (must fail): test results were altered"
-               for c in CANARIES if res.get(c) != "failed"]
+               for c in canaries if res.get(c) != "failed"]
     if tamper:
         reward = 0.0
     log = out.getvalue()

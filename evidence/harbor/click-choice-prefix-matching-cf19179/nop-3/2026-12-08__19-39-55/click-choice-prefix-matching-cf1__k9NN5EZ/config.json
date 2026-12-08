@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "tasks/click-choice-prefix-matching-cf19179"
+    },
+    "trial_name": "click-choice-prefix-matching-cf1__k9NN5EZ",
+    "trials_dir": "evidence/harbor/click-choice-prefix-matching-cf19179/nop-3/2026-12-08__19-39-55",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "279f1762-18c0-42d0-9bc2-afc12bdfe277"
+}

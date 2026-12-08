@@ -1,0 +1,73 @@
+{
+ "key": "22d14abd4925dba548167165fa884ef14f7fa95ec0180ea3e07a5030823678ec",
+ "stage": "align_prompt-max-attempts_5",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 1704,
+  "output_tokens": 154
+ },
+ "request": {
+  "stage": "align_prompt-max-attempts_5",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "You review hidden tests for a coding task. The agent sees only the specification; the tests decide pass/fail.\n\nSPECIFICATION:\n# Prompt Maximum Retry Limit\n\n## Context\n\nCLI developers often need interactive prompt calls to terminate gracefully when invalid input is provided repeatedly, preventing endless loops in non-interactive environments or scripts. By specifying a maximum number of retry attempts, developers can ensure robustness and clear failure signaling.\n\n## Required behaviour\n\n1. If max_attempts is an integer greater than zero, prompt() tracks failed validation or conversion attempts and allows up to that many total attempts before failing.\n2. If max_attempts is provided as zero or a negative integer, prompt() raises a ValueError immediately upon invocation.\n3. If prompt() exhausts all allowed attempts due to validation or conversion errors, it stops prompting and raises click.UsageError with the exact message 'Exceeded maximum prompt attempts.'\n4. Each distinct phase of confirmation_prompt evaluates and decrements attempts independently if confirmation_prompt is enabled.\n5. Default max_attempts remains None, preserving existing infinite prompt retry behavior.\n\n## Public API\n\n- `click.prompt(text: str, default: t.Any | None = None, hide_input: bool = False, confirmation_prompt: bool | str = False, type: ParamType | type | None = None, value_proc: t.Callable[[str], t.Any] | None = None, prompt_suffix: str = ': ', show_default: bool | str = True, err: bool = False, show_choices: bool = True, max_attempts: int | None = None) -> t.Any`\n  Prompts a user for input with an optional maximum retry attempt limit.\n\n## Errors\n\n- ValueError is raised immediately if max_attempts is less than or equal to 0.\n- click.UsageError is raised with the message 'Exceeded maximum prompt attempts.' when max_attempts validation/conversion failures are exhausted.\n\n## Examples\n\n### Successful input within retry limit\n\n```python\nimport click\nfrom click.testing import CliRunner\n\nrunner = CliRunner()\nresult = runner.invoke(click.Command('test', callback=lambda: click.echo(click.prompt('Enter number', type=int, max_attempts=3))), input='abc\\n42\\n')\nprint(result.output)\nprint(result.exit_code)\n```\n\nExpected:\n\n```\nEnter number: abc\\nError: abc is not a valid integer.\\nEnter number: 42\\n42\\n0\n```\n\n### Exceeding max attempts raises UsageError\n\n```python\nimport click\nfrom click.testing import CliRunner\n\nrunner = CliRunner()\nresult = runner.invoke(click.Command('test', callback=lambda: click.echo(click.prompt('Enter number', type=int, max_attempts=2))), input='abc\\ndef\\n')\nprint(result.output)\nprint(result.exit_code)\n```\n\nExpected:\n\n```\nEnter number: abc\\nError: abc is not a valid integer.\\nEnter number: def\\nError: def is not a valid integer.\\nError: Exceeded maximum prompt attempts.\\n2\n```\n\n### Invalid negative max_attempts argument\n\n```python\nimport click\n\ntry:\n    click.prompt('Enter value', max_attempts=0)\nexcept ValueError as e:\n    print(e)\n```\n\nExpected:\n\n```\nmax_attempts must be a positive integer.\n```\n\n## Acceptance criteria\n\n- AC1: Calling click.prompt with max_attempts=3 successfully returns the value if valid input is given on the second attempt.\n- AC2: Calling click.prompt with max_attempts=2 raises click.UsageError with message 'Exceeded maximum prompt attempts.' after two failed validation attempts.\n- AC3: Calling click.prompt with max_attempts=0 or a negative integer raises ValueError immediately.\n- AC4: When confirmation_prompt is active, failures on the confirmation phase count independently toward max_attempts if configured.\n- AC5: Leaving max_attempts as None retains infinite retry behavior upon invalid input.\n\n## Backward compatibility\n\nFully backward-compatible. Existing calls to click.prompt without max_attempts default to None, preserving infinite prompt retry behavior.\nAll of click's existing tests must keep passing, and behaviour that this document does not mention must not change.\n\n## Constraints\n\n- The repository is click at commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, checked out in `/app`.\n- Make all changes inside `src/click/`. Changes anywhere else (including tests) are discarded before grading.\n- Do not add third-party dependencies.\n- Anything the Public API section names as `click.<name>` must be importable from the top-level `click` package.\n\n## Out of scope\n\n- Global configuration defaults for max_attempts across all prompts.\n- Customizable error messages for exceeded retry attempts.\n\n\nTESTS:\n```python\nimport click\nimport pytest\n\n\n\n\n\n\n\n\n\n\n\n\ndef test_default_max_attempts_is_infinite(runner):\n    @click.command()\n    def cli():\n        # Providing many invalid inputs followed by a valid one should succeed if max_attempts is None\n        val = click.prompt(\"Enter number\", type=int, default=None)\n        click.echo(str(val))\n\n    # 5 failures then success\n    inputs = \"\\n\".join([\"abc\"] * 5 + [\"123\"]) + \"\\n\"\n    result = runner.invoke(cli, input=inputs)\n    assert result.exit_code == 0\n    assert \"123\" in result.output\n\n\n\n\n\n\n\n\n\n\ndef test_prompt_default_max_attempts_is_infinite(runner):\n    @click.command()\n    def cli():\n        val = click.prompt('Enter number', type=int, default=100)\n        click.echo(f'Got: {val}')\n\n    # Many failures, then a valid one\n    result = runner.invoke(cli, input='abc\\ndef\\nghi\\n42\\n')\n    assert result.exit_code == 0\n    assert 'Got: 42' in result.output\n\n\n\n\n\n\n\n\n\n\ndef test_prompt_default_max_attempts_is_infinite_behavior(runner):\n    @click.command()\n    def cli():\n        val = click.prompt(\"Enter number\", type=int)\n        click.echo(f\"Result: {val}\")\n\n    result = runner.invoke(cli, input=\"abc\\n123\\n\")\n    assert result.exit_code == 0\n    assert \"Result: 123\" in result.output\n\n\n\n\n\n\n\n\n\n```\n\n1. criteria_coverage: for every acceptance criterion id (AC1, AC2, ...) list the test functions that check it.\n2. unfair_tests: list test functions that would fail a reasonable implementation which follows the specification\n   exactly, because they check behaviour, wording or formatting the specification does not state (or contradicts).\n   Tests of click's pre-existing behaviour are fair. Be strict but do not flag tests that follow the spec."
+   }
+  ],
+  "schema": "Alignment",
+  "schema_def": {
+   "properties": {
+    "criteria_coverage": {
+     "additionalProperties": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "description": "AC id -> test functions that check it (empty list if none)",
+     "title": "Criteria Coverage",
+     "type": "object"
+    },
+    "unfair_tests": {
+     "description": "test functions that check behaviour the instruction does not specify",
+     "items": {
+      "type": "string"
+     },
+     "title": "Unfair Tests",
+     "type": "array"
+    },
+    "rationale": {
+     "title": "Rationale",
+     "type": "string"
+    }
+   },
+   "required": [
+    "criteria_coverage",
+    "unfair_tests",
+    "rationale"
+   ],
+   "title": "Alignment",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"criteria_coverage\": {\n    \"AC1\": [],\n    \"AC2\": [],\n    \"AC3\": [],\n    \"AC4\": [],\n    \"AC5\": [\n      \"test_default_max_attempts_is_infinite\",\n      \"test_prompt_default_max_attempts_is_infinite\",\n      \"test_prompt_default_max_attempts_is_infinite_behavior\"\n    ]\n  },\n  \"unfair_tests\": [],\n  \"rationale\": \"The provided test suite only contains tests checking that the default max_attempts remains None and preserves infinite retry behavior (AC5). All provided tests are fair and directly follow the specification.\"\n}",
+ "parsed": {
+  "criteria_coverage": {
+   "AC1": [],
+   "AC2": [],
+   "AC3": [],
+   "AC4": [],
+   "AC5": [
+    "test_default_max_attempts_is_infinite",
+    "test_prompt_default_max_attempts_is_infinite",
+    "test_prompt_default_max_attempts_is_infinite_behavior"
+   ]
+  },
+  "unfair_tests": [],
+  "rationale": "The provided test suite only contains tests checking that the default max_attempts remains None and preserves infinite retry behavior (AC5). All provided tests are fair and directly follow the specification."
+ }
+}

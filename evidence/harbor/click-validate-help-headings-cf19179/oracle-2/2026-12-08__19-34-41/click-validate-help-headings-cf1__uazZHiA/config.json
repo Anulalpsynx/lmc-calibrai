@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "tasks/click-validate-help-headings-cf19179"
+    },
+    "trial_name": "click-validate-help-headings-cf1__uazZHiA",
+    "trials_dir": "evidence/harbor/click-validate-help-headings-cf19179/oracle-2/2026-12-08__19-34-41",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "8c143967-c24d-4280-ae96-c038dac4d390"
+}

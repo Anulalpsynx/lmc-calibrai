@@ -1,0 +1,205 @@
+{
+ "slug": "command-hook-pre-post-execution",
+ "candidate": {
+  "title": "Command Hook Pre-Post Execution Middleware",
+  "slug": "command-hook-pre-post-execution",
+  "subsystem": "commands_groups_context",
+  "change_kind": "new_capability",
+  "user_story": "As a CLI developer using click, I want to register pre-execution and post-execution hook functions on commands so that I can handle cross-cutting setup and teardown logic without duplicating code across callbacks.",
+  "behaviour_delta": "Commands and Groups now support registering `pre_run` and `post_run` callback lists that execute before and after the main command callback runs.",
+  "rules": [
+   "`pre_run` hooks are invoked after parameter parsing and validation complete, but before the main command callback is called, receiving the current `Context` as their sole argument.",
+   "`post_run` hooks are invoked immediately after the main command callback returns successfully, receiving the `Context` and the return value of the command callback.",
+   "If any `pre_run` hook raises an exception, the main callback and subsequent hooks are skipped, and the exception bubbles up normally.",
+   "`post_run` hooks execute in reverse order of registration (LIFO), while `pre_run` hooks execute in order of registration (FIFO)."
+  ],
+  "interactions": [
+   "Integrates with `Context` and `pass_context`, allowing hooks to mutate context objects or set shared states.",
+   "Works with command chaining and nested groups, where parent group hooks execute around subcommand invocations.",
+   "Compatible with standard error handling and `catch_exceptions` behavior in `CliRunner`."
+  ],
+  "api_surface": [
+   "Command.__init__(self, name: str | None, context_settings: cabc.MutableMapping[str, t.Any] | None = None, callback: t.Callable[..., t.Any] | None = None, params: list[Parameter] | None = None, help: str | None = None, epilog: str | None = None, short_help: str | None = None, options_metavar: str | None = '[OPTIONS]', add_help_option: bool = True, no_args_is_help: bool = False, hidden: bool = False, deprecated: bool | str = False, pre_run: list[t.Callable[[Context], None]] | None = None, post_run: list[t.Callable[[Context, t.Any], None]] | None = None) -> None"
+  ],
+  "new_identifiers": [],
+  "touched_modules": [
+   "core.py"
+  ],
+  "why_realistic": "Complex CLIs frequently require auditing, timing, or resource setup/teardown across multiple commands without manual boilerplate.",
+  "difficulty": "medium"
+ },
+ "status": "discarded",
+ "events": [
+  {
+   "stage": "instruction",
+   "criteria": 7,
+   "examples": 3
+  },
+  {
+   "stage": "implement",
+   "ok": true,
+   "iterations": 1
+  },
+  {
+   "stage": "testgen",
+   "tests": 7
+  },
+  {
+   "stage": "classify",
+   "round": 0,
+   "f2p": 5,
+   "fail_on_patch": 2,
+   "regressions": 0,
+   "already_passing": 0
+  },
+  {
+   "stage": "arbitrate",
+   "round": 0,
+   "implementation": [
+    "test_group_and_subcommand_hook_nesting"
+   ],
+   "test": [
+    "test_prerun_exception_skips_main_and_post"
+   ]
+  },
+  {
+   "stage": "repair_implementation",
+   "round": 0,
+   "ok": true
+  },
+  {
+   "stage": "drop_unfair_failing_tests",
+   "round": 0,
+   "dropped": [
+    "test_prerun_exception_skips_main_and_post"
+   ]
+  },
+  {
+   "stage": "classify",
+   "round": 1,
+   "f2p": 5,
+   "fail_on_patch": 1,
+   "regressions": 0,
+   "already_passing": 0
+  },
+  {
+   "stage": "arbitrate",
+   "round": 1,
+   "implementation": [],
+   "test": [
+    "test_group_and_subcommand_hook_nesting"
+   ]
+  },
+  {
+   "stage": "drop_unfair_failing_tests",
+   "round": 1,
+   "dropped": [
+    "test_group_and_subcommand_hook_nesting"
+   ]
+  },
+  {
+   "stage": "classify",
+   "round": 2,
+   "f2p": 5,
+   "fail_on_patch": 0,
+   "regressions": 0,
+   "already_passing": 0
+  },
+  {
+   "stage": "G5_extra_tests",
+   "uncovered_after": [
+    "AC5",
+    "AC6"
+   ]
+  },
+  {
+   "stage": "G5_alignment",
+   "unfair": 0,
+   "uncovered": [
+    "AC5",
+    "AC6"
+   ],
+   "unknown_names": []
+  },
+  {
+   "stage": "discarded",
+   "reason": "G5: 2 of 7 acceptance criteria have no passing test (['AC5', 'AC6'])"
+  }
+ ],
+ "manual_fixes": 0,
+ "implement": {
+  "ok": true,
+  "iterations": 1,
+  "history": [
+   {
+    "iteration": 0,
+    "status": "ok",
+    "feedback": ""
+   }
+  ]
+ },
+ "criteria_map_writer": {
+  "AC1": [
+   "test_prerun_timing_and_args"
+  ],
+  "AC2": [
+   "test_postrun_timing_and_rv"
+  ],
+  "AC3": [
+   "test_prerun_fifo_order"
+  ],
+  "AC4": [
+   "test_postrun_lifo_order"
+  ],
+  "AC5": [
+   "test_prerun_exception_skips_main_and_post"
+  ],
+  "AC6": [
+   "test_group_and_subcommand_hook_nesting"
+  ],
+  "AC7": [
+   "test_omitting_or_passing_none_hooks"
+  ]
+ },
+ "G5": {
+  "unknown_api_names": [],
+  "unfair_dropped": [],
+  "criteria": [
+   "AC1",
+   "AC2",
+   "AC3",
+   "AC4",
+   "AC5",
+   "AC6",
+   "AC7"
+  ],
+  "uncovered_criteria": [
+   "AC5",
+   "AC6"
+  ],
+  "coverage": {
+   "AC1": [
+    "test_prerun_timing_and_args"
+   ],
+   "AC2": [
+    "test_postrun_timing_and_rv"
+   ],
+   "AC3": [
+    "test_prerun_fifo_order"
+   ],
+   "AC4": [
+    "test_postrun_lifo_order"
+   ],
+   "AC5": [],
+   "AC6": [],
+   "AC7": [
+    "test_omitting_or_passing_none_hooks"
+   ]
+  },
+  "rationale": "All provided tests directly correspond to and correctly verify the requirements outlined in the specification (AC1 through AC4 and AC7). There are no tests checking unmentioned or contradictory behaviour.",
+  "passed": false
+ },
+ "discard_reason": "G5: 2 of 7 acceptance criteria have no passing test (['AC5', 'AC6'])",
+ "seconds": 244.5,
+ "model_calls": 31
+}

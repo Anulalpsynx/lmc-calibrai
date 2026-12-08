@@ -64,11 +64,24 @@
    "unknown_names": []
   },
   {
+   "stage": "backcompat_tests",
+   "generated": 4,
+   "kept": 4
+  },
+  {
    "stage": "G4_mutation",
    "round": 0,
    "mutants": 18,
    "killed": 18,
    "score": 1.0
+  },
+  {
+   "stage": "G6_examples",
+   "checked": 3,
+   "ok": 1,
+   "corrected": 2,
+   "dropped": 0,
+   "unverified": 0
   },
   {
    "stage": "packaged",
@@ -158,6 +171,15 @@
   "rationale": "All provided tests directly correspond to and verify the 8 acceptance criteria outlined in the specification without introducing out-of-scope or unstated requirements. The test assertions correctly check public attributes, error messages, exit codes, and integration scenarios (such as chained and nested groups) as described in the public API and examples sections.",
   "passed": true
  },
+ "backcompat": {
+  "generated": 4,
+  "kept": [
+   "test_backcompat_chained_commands_casing",
+   "test_backcompat_default_group_resolution",
+   "test_backcompat_get_command_and_list_commands",
+   "test_backcompat_nested_groups_casing"
+  ]
+ },
  "G4": {
   "rounds": [
    {
@@ -184,7 +206,7 @@
      "tests/test_factory_group_case_insensitive.py::test_exact_match_priority",
      "tests/test_factory_group_case_insensitive.py::test_nested_group_independence"
     ],
-    "p2p_failed": 88
+    "p2p_failed": 92
    },
    {
     "id": 1,
@@ -200,7 +222,7 @@
      "tests/test_factory_group_case_insensitive.py::test_chained_commands_case_insensitive",
      "tests/test_factory_group_case_insensitive.py::test_nested_group_independence"
     ],
-    "p2p_failed": 1
+    "p2p_failed": 5
    },
    {
     "id": 2,
@@ -213,7 +235,7 @@
     "f2p_failed": [
      "tests/test_factory_group_case_insensitive.py::test_nested_group_independence"
     ],
-    "p2p_failed": 73
+    "p2p_failed": 77
    },
    {
     "id": 3,
@@ -445,6 +467,35 @@
   "score": 1.0,
   "passed": true
  },
+ "G6": {
+  "summary": {
+   "checked": 3,
+   "ok": 1,
+   "corrected": 2,
+   "dropped": 0,
+   "unverified": 0
+  },
+  "examples": [
+   {
+    "title": "Basic Case-Insensitive Subcommand Invocation",
+    "status": "ok",
+    "rc": 0,
+    "import_added": false
+   },
+   {
+    "title": "Exact Match Priority and Ambiguous Match Error",
+    "status": "corrected",
+    "rc": 0,
+    "import_added": false
+   },
+   {
+    "title": "Nested Groups with Independent Case Sensitivity",
+    "status": "corrected",
+    "rc": 0,
+    "import_added": false
+   }
+  ]
+ },
  "task_id": "click-group-case-insensitive-cf19179",
  "task_dir": ".work/replay-tasks/click-group-case-insensitive-cf19179",
  "f2p": [
@@ -457,10 +508,14 @@
   "tests/test_factory_group_case_insensitive.py::test_nested_group_independence"
  ],
  "feature_p2p": [
+  "tests/test_factory_group_case_insensitive.py::test_backcompat_chained_commands_casing",
+  "tests/test_factory_group_case_insensitive.py::test_backcompat_default_group_resolution",
+  "tests/test_factory_group_case_insensitive.py::test_backcompat_get_command_and_list_commands",
+  "tests/test_factory_group_case_insensitive.py::test_backcompat_nested_groups_casing",
   "tests/test_factory_group_case_insensitive.py::test_case_sensitive_default_behavior"
  ],
- "p2p_count": 2411,
- "seconds": 137.1,
+ "p2p_count": 2415,
+ "seconds": 255.7,
  "model_calls": 0,
  "models_by_stage": {
   "filter_probe": "gemini-3.5-flash-lite",
@@ -468,7 +523,8 @@
   "instruct": "gemini-3.5-flash",
   "implement": "gemini-3.5-flash-lite",
   "testgen": "gemma-4-31b-it",
-  "align": "gemini-3.5-flash-lite"
+  "align": "gemini-3.5-flash-lite",
+  "backcompat": "gemini-3.5-flash"
  },
  "gates": null
 }

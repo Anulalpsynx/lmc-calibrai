@@ -1,0 +1,80 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..2c5cc0f 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -352,6 +352,7 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+ 
+     :param case_sensitive: Set to false to make choices case
+         insensitive. Defaults to true.
++    :param aliases: Optional mapping of alias strings to canonical choice values.
+ 
+     .. versionchanged:: 8.4.0
+         Now generic in the choice value type. Parameterize with the type of
+@@ -371,12 +372,44 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+ 
+     choices: tuple[_ValueT_co, ...]
+     case_sensitive: bool
++    aliases: cabc.Mapping[str, _ValueT_co] | None
+ 
+     def __init__(
+-        self, choices: cabc.Iterable[_ValueT_co], case_sensitive: bool = True
++        self,
++        choices: cabc.Iterable[_ValueT_co],
++        case_sensitive: bool = True,
++        aliases: cabc.Mapping[str, _ValueT_co] | None = None,
+     ) -> None:
+         self.choices = tuple(choices)
+         self.case_sensitive = case_sensitive
++        self.aliases = aliases
++
++        if self.aliases is not None:
++            # Validate that every target value specified in aliases is present in choices.
++            # For case-insensitive comparison, we compare against the normalized choice values.
++            # Wait, let's check exact vs normalized or object membership. The requirement states:
++            # "every target value specified in the aliases mapping must be present within the provided choices iterable, otherwise a ValueError is raised."
++            # And error message format: Alias target 'xml' is not one of the choices.
++            # Let's check how choices contain values. Since choices can be any objects (like enums or strings), let's check if target is in self.choices directly or via normalization depending on case sensitivity, or simply in self.choices.
++            # Actually, usually target values are the exact objects in choices. Let's check if target in self.choices or normalized_mapping. But choices are objects. Let's check if target in self.choices (or if string matching is needed). Wait, let's check Example 2: click.Choice(['yaml'], aliases={'yml': 'xml'}) -> ValueError: Alias target 'xml' is not one of the choices.
++            # If choices contains ['yaml'], 'xml' is not in it. Let's check against self.choices or normalized values. Checking if target is in self.choices or if normalized representation matches.
++            # Wait, what if choices are strings or enums? Let's check if target is in self.choices directly, or if we should check against self._normalized_mapping().values() or self.choices.
++            # Let's support both or check against self.choices (and/or normalized values). Let's check if target in self.choices or if normalize_choice(target, None) is in normalized mapping.
++            # Let's check: if target not in self.choices (and also check normalized mapping if needed, or just self.choices).
++            # Wait, if choices = ['yaml'], target = 'xml'. 'xml' is not in choices and not in normalized mapping. Let's check `target in self.choices` or `target` matching normalized choices. To be safe, let's check if target is in self.choices or if its normalized form is in `self._normalized_mapping().values()`.
++            # Actually, let's check: normalized_mapping = self._normalized_mapping()
++            # If target not in self.choices and target not in normalized_mapping and normalize_choice(target) not in normalized_mapping.values(): raise ValueError(f"Alias target {target!r} is not one of the choices.")
++            # Let's verify exact wording of error message: `Alias target 'xml' is not one of the choices.` -> `f"Alias target {target!r} is not one of the choices."`
++            for alias, target in self.aliases.items():
++                normed_target = self.normalize_choice(target, None)
++                if (
++                    target not in self.choices
++                    and target not in self._normalized_mapping(None)
++                    and normed_target not in self._normalized_mapping(None).values()
++                ):
++                    raise ValueError(
++                        f"Alias target {target!r} is not one of the choices."
++                    )
+ 
+     def to_info_dict(self) -> ChoiceInfoDict[_ValueT_co]:
+         return {
+@@ -462,6 +495,21 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+         normed_value = self.normalize_choice(choice=value, ctx=ctx)
+         normalized_mapping = self._normalized_mapping(ctx=ctx)
+ 
++        # Check aliases first if provided
++        if self.aliases is not None:
++            for alias, target in self.aliases.items():
++                normed_alias = self.normalize_choice(alias, ctx)
++                if normed_alias == normed_value:
++                    # Return the target canonical choice corresponding to target
++                    # Target could be the original choice object or its value/string representation.
++                    # Let's find the original choice matching target.
++                    for original, normalized in normalized_mapping.items():
++                        if original == target or normalized == self.normalize_choice(
++                            target, ctx
++                        ):
++                            return original
++                    return target  # type: ignore[return-value]
++
+         try:
+             return next(
+                 original

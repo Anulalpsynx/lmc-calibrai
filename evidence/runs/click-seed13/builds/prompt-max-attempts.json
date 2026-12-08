@@ -1,0 +1,224 @@
+{
+ "slug": "prompt-max-attempts",
+ "candidate": {
+  "title": "Prompt Maximum Retry Limit",
+  "slug": "prompt-max-attempts",
+  "subsystem": "prompts_termui",
+  "change_kind": "opt_in_behaviour_change",
+  "user_story": "As a CLI developer using click, I want to specify a maximum number of retry attempts for interactive prompt() calls so that non-interactive or invalid input loops terminate with a clear error instead of prompting endlessly.",
+  "behaviour_delta": "When 'max_attempts' is set to a positive integer on prompt(), the interactive loop will re-prompt the user up to 'max_attempts' times upon invalid input. If all attempts fail, prompt() raises a UsageError.",
+  "rules": [
+   "Default max_attempts is None, preserving existing infinite prompt retry behavior.",
+   "If max_attempts is an integer > 0, prompt() tracks failed validation/conversion attempts.",
+   "On failing the max_attempts-th attempt, prompt() stops prompting and raises click.UsageError('Exceeded maximum prompt attempts.').",
+   "If max_attempts is provided as an integer <= 0, prompt() raises a ValueError immediately."
+  ],
+  "interactions": [
+   "Compatible with all existing prompt() parameters including default, type, value_proc, and confirmation_prompt.",
+   "Applies to each prompt phase independently if confirmation_prompt is enabled."
+  ],
+  "api_surface": [
+   "click.prompt(text: str, default: t.Any | None = None, hide_input: bool = False, confirmation_prompt: bool | str = False, type: ParamType | type | None = None, value_proc: t.Callable[[str], t.Any] | None = None, prompt_suffix: str = ': ', show_default: bool | str = True, err: bool = False, show_choices: bool = True, max_attempts: int | None = None) -> t.Any"
+  ],
+  "new_identifiers": [
+   "max_attempts"
+  ],
+  "touched_modules": [
+   "termui.py"
+  ],
+  "why_realistic": "In automated execution environments or scripts receiving invalid redirected input, infinite prompt loops hang processes indefinitely. A retry limit ensures clean failure.",
+  "difficulty": "easy"
+ },
+ "status": "discarded",
+ "events": [
+  {
+   "stage": "instruction",
+   "criteria": 5,
+   "examples": 3
+  },
+  {
+   "stage": "implement",
+   "ok": true,
+   "iterations": 1
+  },
+  {
+   "stage": "testgen",
+   "tests": 6
+  },
+  {
+   "stage": "classify",
+   "round": 0,
+   "f2p": 0,
+   "fail_on_patch": 5,
+   "regressions": 0,
+   "already_passing": 1
+  },
+  {
+   "stage": "arbitrate",
+   "round": 0,
+   "implementation": [
+    "test_prompt_success_within_limit",
+    "test_prompt_exceeded_attempts_raises_usage_error",
+    "test_prompt_invalid_max_attempts_zero",
+    "test_prompt_invalid_max_attempts_negative",
+    "test_confirmation_prompt_independent_attempts"
+   ],
+   "test": []
+  },
+  {
+   "stage": "repair_implementation",
+   "round": 0,
+   "ok": true
+  },
+  {
+   "stage": "more_tests",
+   "round": 0
+  },
+  {
+   "stage": "classify",
+   "round": 1,
+   "f2p": 0,
+   "fail_on_patch": 9,
+   "regressions": 0,
+   "already_passing": 2
+  },
+  {
+   "stage": "arbitrate",
+   "round": 1,
+   "implementation": [
+    "test_confirmation_prompt_independent_attempts",
+    "test_prompt_confirmation_phase_independent",
+    "test_prompt_exceeded_attempts_raises_usage_error",
+    "test_prompt_exceeds_retry_limit",
+    "test_prompt_invalid_max_attempts",
+    "test_prompt_invalid_max_attempts_negative",
+    "test_prompt_invalid_max_attempts_zero",
+    "test_prompt_success_within_limit",
+    "test_prompt_success_within_retry_limit"
+   ],
+   "test": []
+  },
+  {
+   "stage": "repair_implementation",
+   "round": 1,
+   "ok": true
+  },
+  {
+   "stage": "more_tests",
+   "round": 1
+  },
+  {
+   "stage": "classify",
+   "round": 2,
+   "f2p": 0,
+   "fail_on_patch": 13,
+   "regressions": 0,
+   "already_passing": 3
+  },
+  {
+   "stage": "drop_tests_failing_reference",
+   "dropped": [
+    "test_confirmation_prompt_independent_attempts",
+    "test_prompt_confirmation_phase_independent",
+    "test_prompt_confirmation_prompt_independent_attempts",
+    "test_prompt_exceeded_attempts_raises_usage_error",
+    "test_prompt_exceeds_max_attempts_raises_usage_error",
+    "test_prompt_exceeds_retry_limit",
+    "test_prompt_invalid_max_attempts",
+    "test_prompt_invalid_max_attempts_negative",
+    "test_prompt_invalid_max_attempts_zero",
+    "test_prompt_invalid_negative_or_zero_max_attempts",
+    "test_prompt_succeeds_within_retry_limit",
+    "test_prompt_success_within_limit",
+    "test_prompt_success_within_retry_limit"
+   ]
+  },
+  {
+   "stage": "G5_extra_tests",
+   "uncovered_after": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4"
+   ]
+  },
+  {
+   "stage": "G5_alignment",
+   "unfair": 0,
+   "uncovered": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4"
+   ],
+   "unknown_names": []
+  },
+  {
+   "stage": "discarded",
+   "reason": "G5: 4 of 5 acceptance criteria have no passing test (['AC1', 'AC2', 'AC3', 'AC4'])"
+  }
+ ],
+ "manual_fixes": 0,
+ "implement": {
+  "ok": true,
+  "iterations": 1,
+  "history": [
+   {
+    "iteration": 0,
+    "status": "ok",
+    "feedback": ""
+   }
+  ]
+ },
+ "criteria_map_writer": {
+  "AC1": [
+   "test_prompt_success_within_limit"
+  ],
+  "AC2": [
+   "test_prompt_exceeded_attempts_raises_usage_error"
+  ],
+  "AC3": [
+   "test_prompt_invalid_max_attempts_zero",
+   "test_prompt_invalid_max_attempts_negative"
+  ],
+  "AC4": [
+   "test_confirmation_prompt_independent_attempts"
+  ],
+  "AC5": [
+   "test_default_max_attempts_is_infinite"
+  ]
+ },
+ "G5": {
+  "unknown_api_names": [],
+  "unfair_dropped": [],
+  "criteria": [
+   "AC1",
+   "AC2",
+   "AC3",
+   "AC4",
+   "AC5"
+  ],
+  "uncovered_criteria": [
+   "AC1",
+   "AC2",
+   "AC3",
+   "AC4"
+  ],
+  "coverage": {
+   "AC1": [],
+   "AC2": [],
+   "AC3": [],
+   "AC4": [],
+   "AC5": [
+    "test_default_max_attempts_is_infinite",
+    "test_prompt_default_max_attempts_is_infinite",
+    "test_prompt_default_max_attempts_is_infinite_behavior"
+   ]
+  },
+  "rationale": "The provided test suite only contains tests checking that the default max_attempts remains None and preserves infinite retry behavior (AC5). All provided tests are fair and directly follow the specification.",
+  "passed": false
+ },
+ "discard_reason": "G5: 4 of 5 acceptance criteria have no passing test (['AC1', 'AC2', 'AC3', 'AC4'])",
+ "seconds": 273.4,
+ "model_calls": 30
+}

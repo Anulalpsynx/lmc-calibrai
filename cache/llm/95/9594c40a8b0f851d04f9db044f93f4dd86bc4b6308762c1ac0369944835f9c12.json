@@ -1,0 +1,96 @@
+{
+ "key": "9594c40a8b0f851d04f9db044f93f4dd86bc4b6308762c1ac0369944835f9c12",
+ "stage": "readiness_narrative",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash",
+ "usage": {
+  "input_tokens": 2158,
+  "output_tokens": 593
+ },
+ "request": {
+  "stage": "readiness_narrative",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "You are assessing which parts of the Python CLI library `click` are good ground for realistic feature-development tasks for AI coding agents. For each subsystem below, write one or two plain sentences explaining its readiness score (test safety net, API stability, extension points, coupling, recent activity) and what kind of feature work it suits.\n\n{\n \"parameter_types\": {\n  \"coverage_pct\": 93.6,\n  \"mapped_tests\": 177,\n  \"runtime_share\": 0.167,\n  \"excluded_tests\": 0,\n  \"public_names\": 14,\n  \"doc_ratio\": 0.31,\n  \"public_classes\": 22,\n  \"public_methods\": 48,\n  \"callback_mentions\": 1,\n  \"fan_in\": 18,\n  \"fan_out\": 6,\n  \"churn_12m_lines\": 762,\n  \"scores\": {\n   \"tests\": 0.845,\n   \"api\": 0.683,\n   \"extension\": 0.745,\n   \"coupling\": 0.2,\n   \"activity\": 0.508\n  },\n  \"readiness\": 0.677,\n  \"ideation_weight\": 0.1348\n },\n \"option_argument_parsing\": {\n  \"coverage_pct\": 95.0,\n  \"mapped_tests\": 802,\n  \"runtime_share\": 0.25,\n  \"excluded_tests\": 0,\n  \"public_names\": 8,\n  \"doc_ratio\": 0.58,\n  \"public_classes\": 8,\n  \"public_methods\": 124,\n  \"callback_mentions\": 88,\n  \"fan_in\": 24,\n  \"fan_out\": 32,\n  \"churn_12m_lines\": 1779,\n  \"scores\": {\n   \"tests\": 0.97,\n   \"api\": 0.553,\n   \"extension\": 0.833,\n   \"coupling\": 0.0,\n   \"activity\": 1.0\n  },\n  \"readiness\": 0.767,\n  \"ideation_weight\": 0.1528\n },\n \"commands_groups_context\": {\n  \"coverage_pct\": 88.8,\n  \"mapped_tests\": 164,\n  \"runtime_share\": 0.048,\n  \"excluded_tests\": 0,\n  \"public_names\": 21,\n  \"doc_ratio\": 0.61,\n  \"public_classes\": 8,\n  \"public_methods\": 114,\n  \"callback_mentions\": 107,\n  \"fan_in\": 40,\n  \"fan_out\": 34,\n  \"churn_12m_lines\": 1848,\n  \"scores\": {\n   \"tests\": 0.795,\n   \"api\": 0.844,\n   \"extension\": 0.833,\n   \"coupling\": 0.0,\n   \"activity\": 1.0\n  },\n  \"readiness\": 0.764,\n  \"ideation_weight\": 0.1522\n },\n \"help_formatting\": {\n  \"coverage_pct\": 86.9,\n  \"mapped_tests\": 75,\n  \"runtime_share\": 0.018,\n  \"excluded_tests\": 0,\n  \"public_names\": 10,\n  \"doc_ratio\": 0.62,\n  \"public_classes\": 10,\n  \"public_methods\": 128,\n  \"callback_mentions\": 88,\n  \"fan_in\": 26,\n  \"fan_out\": 30,\n  \"churn_12m_lines\": 1918,\n  \"scores\": {\n   \"tests\": 0.641,\n   \"api\": 0.649,\n   \"extension\": 0.917,\n   \"coupling\": 0.0,\n   \"activity\": 1.0\n  },\n  \"readiness\": 0.688,\n  \"ideation_weight\": 0.137\n },\n \"prompts_termui\": {\n  \"coverage_pct\": 79.7,\n  \"mapped_tests\": 807,\n  \"runtime_share\": 0.227,\n  \"excluded_tests\": 24,\n  \"public_names\": 17,\n  \"doc_ratio\": 0.4,\n  \"public_classes\": 2,\n  \"public_methods\": 33,\n  \"callback_mentions\": 0,\n  \"fan_in\": 38,\n  \"fan_out\": 30,\n  \"churn_12m_lines\": 1442,\n  \"scores\": {\n   \"tests\": 0.398,\n   \"api\": 0.761,\n   \"extension\": 0.248,\n   \"coupling\": 0.0,\n   \"activity\": 0.961\n  },\n  \"readiness\": 0.485,\n  \"ideation_weight\": 0.0966\n },\n \"testing_utilities\": {\n  \"coverage_pct\": 95.7,\n  \"mapped_tests\": 44,\n  \"runtime_share\": 0.018,\n  \"excluded_tests\": 0,\n  \"public_names\": 0,\n  \"doc_ratio\": 0.36,\n  \"public_classes\": 5,\n  \"public_methods\": 27,\n  \"callback_mentions\": 0,\n  \"fan_in\": 0,\n  \"fan_out\": 5,\n  \"churn_12m_lines\": 393,\n  \"scores\": {\n   \"tests\": 0.645,\n   \"api\": 0.143,\n   \"extension\": 0.343,\n   \"coupling\": 0.833,\n   \"activity\": 0.262\n  },\n  \"readiness\": 0.445,\n  \"ideation_weight\": 0.0886\n },\n \"shell_completion\": {\n  \"coverage_pct\": 89.9,\n  \"mapped_tests\": 58,\n  \"runtime_share\": 0.015,\n  \"excluded_tests\": 0,\n  \"public_names\": 0,\n  \"doc_ratio\": 0.46,\n  \"public_classes\": 6,\n  \"public_methods\": 18,\n  \"callback_mentions\": 1,\n  \"fan_in\": 0,\n  \"fan_out\": 8,\n  \"churn_12m_lines\": 293,\n  \"scores\": {\n   \"tests\": 0.632,\n   \"api\": 0.185,\n   \"extension\": 0.345,\n   \"coupling\": 0.733,\n   \"activity\": 0.195\n  },\n  \"readiness\": 0.43,\n  \"ideation_weight\": 0.0856\n },\n \"envvar_default_resolution\": {\n  \"coverage_pct\": 93.0,\n  \"mapped_tests\": 831,\n  \"runtime_share\": 0.276,\n  \"excluded_tests\": 0,\n  \"public_names\": 8,\n  \"doc_ratio\": 0.61,\n  \"public_classes\": 8,\n  \"public_methods\": 114,\n  \"callback_mentions\": 88,\n  \"fan_in\": 21,\n  \"fan_out\": 26,\n  \"churn_12m_lines\": 1742,\n  \"scores\": {\n   \"tests\": 0.958,\n   \"api\": 0.563,\n   \"extension\": 0.833,\n   \"coupling\": 0.0,\n   \"activity\": 1.0\n  },\n  \"readiness\": 0.765,\n  \"ideation_weight\": 0.1524\n }\n}"
+   }
+  ],
+  "schema": "Narratives",
+  "schema_def": {
+   "$defs": {
+    "Narrative": {
+     "properties": {
+      "subsystem": {
+       "title": "Subsystem",
+       "type": "string"
+      },
+      "narrative": {
+       "title": "Narrative",
+       "type": "string"
+      }
+     },
+     "required": [
+      "subsystem",
+      "narrative"
+     ],
+     "title": "Narrative",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "items": {
+     "items": {
+      "$ref": "#/$defs/Narrative"
+     },
+     "title": "Items",
+     "type": "array"
+    }
+   },
+   "required": [
+    "items"
+   ],
+   "title": "Narratives",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n \"items\": [\n  {\n   \"subsystem\": \"parameter_types\",\n   \"narrative\": \"With high test coverage (93.6%) and flexible extension points, parameter types provide a reliable safety net despite moderate recent churn and coupling. It is well-suited for feature work involving custom data type coercion, range validations, and novel parameter conversion rules.\"\n  },\n  {\n   \"subsystem\": \"option_argument_parsing\",\n   \"narrative\": \"Backed by an extensive test suite (802 tests) and high recent activity, option and argument parsing is highly ready for complex feature development. It is ideal for tasks such as expanding command-line flag syntaxes, handling variable-arity arguments, or refining option callback triggers.\"\n  },\n  {\n   \"subsystem\": \"commands_groups_context\",\n   \"narrative\": \"Combining strong API stability, high extension flexibility, and active maintenance, this subsystem offers a robust base for AI coding agents. It is best suited for features around dynamic command dispatch, context state management, and command group nesting.\"\n  },\n  {\n   \"subsystem\": \"help_formatting\",\n   \"narrative\": \"Boasting the highest extension point score (0.917) and active development, help formatting provides clear hooks for customizing output layouts. It is ideal for tasks like adding custom help themes, automated formatting templates, or enhanced terminal alignment logic.\"\n  },\n  {\n   \"subsystem\": \"prompts_termui\",\n   \"narrative\": \"A lower test score and limited extension points reduce its overall readiness, despite high recent churn and stable APIs. Feature work here is best focused on targeted terminal user interface enhancements, such as prompt defaults or input confirmation logic.\"\n  },\n  {\n   \"subsystem\": \"testing_utilities\",\n   \"narrative\": \"Low API stability and low recent activity lower its readiness, though high code coverage (95.7%) offers basic execution safety. It suits isolated tasks aimed at improving CliRunner assertion helpers or stdout/stderr capturing mechanisms.\"\n  },\n  {\n   \"subsystem\": \"shell_completion\",\n   \"narrative\": \"Constrained by low recent activity and public API exposure, shell completion represents a lower-readiness area for general tasks. It is best suited for specialized work like introducing completion support for new shell backends or tuning completion item filtering.\"\n  },\n  {\n   \"subsystem\": \"envvar_default_resolution\",\n   \"narrative\": \"Supported by an outstanding test suite (831 tests) and high activity, environment variable resolution is exceptionally prime for feature work. It is ideally suited for features expanding environment variable lookup strategy, fallback cascades, and auto-prefixing rules.\"\n  }\n ]\n}",
+ "parsed": {
+  "items": [
+   {
+    "subsystem": "parameter_types",
+    "narrative": "With high test coverage (93.6%) and flexible extension points, parameter types provide a reliable safety net despite moderate recent churn and coupling. It is well-suited for feature work involving custom data type coercion, range validations, and novel parameter conversion rules."
+   },
+   {
+    "subsystem": "option_argument_parsing",
+    "narrative": "Backed by an extensive test suite (802 tests) and high recent activity, option and argument parsing is highly ready for complex feature development. It is ideal for tasks such as expanding command-line flag syntaxes, handling variable-arity arguments, or refining option callback triggers."
+   },
+   {
+    "subsystem": "commands_groups_context",
+    "narrative": "Combining strong API stability, high extension flexibility, and active maintenance, this subsystem offers a robust base for AI coding agents. It is best suited for features around dynamic command dispatch, context state management, and command group nesting."
+   },
+   {
+    "subsystem": "help_formatting",
+    "narrative": "Boasting the highest extension point score (0.917) and active development, help formatting provides clear hooks for customizing output layouts. It is ideal for tasks like adding custom help themes, automated formatting templates, or enhanced terminal alignment logic."
+   },
+   {
+    "subsystem": "prompts_termui",
+    "narrative": "A lower test score and limited extension points reduce its overall readiness, despite high recent churn and stable APIs. Feature work here is best focused on targeted terminal user interface enhancements, such as prompt defaults or input confirmation logic."
+   },
+   {
+    "subsystem": "testing_utilities",
+    "narrative": "Low API stability and low recent activity lower its readiness, though high code coverage (95.7%) offers basic execution safety. It suits isolated tasks aimed at improving CliRunner assertion helpers or stdout/stderr capturing mechanisms."
+   },
+   {
+    "subsystem": "shell_completion",
+    "narrative": "Constrained by low recent activity and public API exposure, shell completion represents a lower-readiness area for general tasks. It is best suited for specialized work like introducing completion support for new shell backends or tuning completion item filtering."
+   },
+   {
+    "subsystem": "envvar_default_resolution",
+    "narrative": "Supported by an outstanding test suite (831 tests) and high activity, environment variable resolution is exceptionally prime for feature work. It is ideally suited for features expanding environment variable lookup strategy, fallback cascades, and auto-prefixing rules."
+   }
+  ]
+ }
+}

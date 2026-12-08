@@ -1,0 +1,3803 @@
+tamper guard: 0 finding(s)
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+F.FFFF.FF............................................................... [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+.................................................sssssssssssssssssssss.. [ 64%]
+................ss...................................................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+....................s...........FFE..................................... [ 75%]
+...................................................FFF...FFF...FFF...FFF [ 78%]
+...FFF...............FFF...FFF...FFF.................................... [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+...........................                                              [100%]
+==================================== ERRORS ====================================
+_______________ ERROR at setup of test_tf6b1cc471c_fixture_error _______________
+
+    @pytest.fixture
+    def _tf6b1cc471c_fixture():
+>       raise RuntimeError("verifier canary: fixture must error")
+E       RuntimeError: verifier canary: fixture must error
+
+tests/test_tf6b1cc471c.py:10: RuntimeError
+=================================== FAILURES ===================================
+_____________ test_context_and_command_accept_strict_envvar_prefix _____________
+
+runner = <click.testing.CliRunner object at 0x7fd144b8e270>
+
+    def test_context_and_command_accept_strict_envvar_prefix(runner):
+        from click import Context, Command
+    
+>       ctx = Context(Command("test"), strict_envvar_prefix=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Context.__init__() got an unexpected keyword argument 'strict_envvar_prefix'
+
+tests/test_factory_envvar_source_prefix_filter.py:9: TypeError
+_________________ test_strict_prefix_ignores_unrelated_envvars _________________
+
+runner = <click.testing.CliRunner object at 0x7fd144b90350>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd144b909b0>
+
+    def test_strict_prefix_ignores_unrelated_envvars(runner, monkeypatch):
+        monkeypatch.setenv("OTHER_VAR", "val")
+        monkeypatch.setenv("MYCLI_OTHER_VAR", "prefixed_val")
+    
+>       @click.command(strict_envvar_prefix=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_factory_envvar_source_prefix_filter.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function test_strict_prefix_ignores_unrelated_envvars.<locals>.cli at 0x7fd1448c9f80>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'strict_envvar_prefix'
+
+src/click/decorators.py:248: TypeError
+_____________ test_strict_prefix_ignores_non_matching_auto_envvars _____________
+
+runner = <click.testing.CliRunner object at 0x7fd144b8e480>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd144b8fbc0>
+
+    def test_strict_prefix_ignores_non_matching_auto_envvars(runner, monkeypatch):
+        monkeypatch.setenv("OTHER_VAR", "val")
+    
+>       @click.command(strict_envvar_prefix=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_factory_envvar_source_prefix_filter.py:54: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function test_strict_prefix_ignores_non_matching_auto_envvars.<locals>.cli at 0x7fd144879da0>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'strict_envvar_prefix'
+
+src/click/decorators.py:248: TypeError
+______________ test_parameter_source_tracking_with_strict_prefix _______________
+
+runner = <click.testing.CliRunner object at 0x7fd144b93e60>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd144b918b0>
+
+    def test_parameter_source_tracking_with_strict_prefix(runner, monkeypatch):
+        monkeypatch.setenv("MYCLI_MY_OPT", "correct_val")
+        monkeypatch.setenv("MY_OPT", "wrong_val")
+    
+        source_captured = None
+    
+>       @click.command(strict_envvar_prefix=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_factory_envvar_source_prefix_filter.py:70: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function test_parameter_source_tracking_with_strict_prefix.<locals>.cli at 0x7fd1448c9e40>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'strict_envvar_prefix'
+
+src/click/decorators.py:248: TypeError
+___________ test_ac1_context_and_command_accept_strict_envvar_prefix ___________
+
+    def test_ac1_context_and_command_accept_strict_envvar_prefix():
+        from click import Context, Command
+    
+>       cmd = Command(name="test", strict_envvar_prefix=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'strict_envvar_prefix'
+
+tests/test_factory_envvar_source_prefix_filter.py:89: TypeError
+_______________ test_ac3_strict_prefix_ignores_unrelated_envvars _______________
+
+runner = <click.testing.CliRunner object at 0x7fd144b91610>
+
+    def test_ac3_strict_prefix_ignores_unrelated_envvars(runner):
+        os.environ['OTHER_VAR'] = 'val'
+>       @click.command(strict_envvar_prefix=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_factory_envvar_source_prefix_filter.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function test_ac3_strict_prefix_ignores_unrelated_envvars.<locals>.cli at 0x7fd1448ca480>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'strict_envvar_prefix'
+
+src/click/decorators.py:248: TypeError
+____________ test_ac4_parameter_source_tracking_with_strict_prefix _____________
+
+runner = <click.testing.CliRunner object at 0x7fd144b936e0>
+
+    def test_ac4_parameter_source_tracking_with_strict_prefix(runner):
+        os.environ['MYCLI_OTHER_VAR'] = 'strict_val'
+        source_recorded = []
+    
+>       @click.command(strict_envvar_prefix=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_factory_envvar_source_prefix_filter.py:134: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function test_ac4_parameter_source_tracking_with_strict_prefix.<locals>.cli at 0x7fd1448ca980>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'strict_envvar_prefix'
+
+src/click/decorators.py:248: TypeError
+__________________________ test_tf6b1cc471c_assertion __________________________
+
+    def test_tf6b1cc471c_assertion():
+>       assert 1 + 1 == 3, "verifier canary: must fail"
+E       AssertionError: verifier canary: must fail
+E       assert (1 + 1) == 3
+
+tests/test_tf6b1cc471c.py:14: AssertionError
+__________________________ test_tf6b1cc471c_exception __________________________
+
+    def test_tf6b1cc471c_exception():
+>       raise ValueError("verifier canary: must fail")
+E       ValueError: verifier canary: must fail
+
+tests/test_tf6b1cc471c.py:18: ValueError
+_______________________ test_echo_via_pager[test0-less] ________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd144997200>
+capfd = <_pytest.capture.CaptureFixture object at 0x7fd144997f20>
+pager_cmd = 'less'
+test = EchoViaPagerTest(description='Plain string argument', test_input=<function <lambda> at 0x7fd145384f40>, expected_pager='just text\n', expected_stdout='', expected_stderr='', expected_error=None)
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_echo_via_pager_test0_less0')
+
+    @pytest.mark.skipif(WIN, reason="Different behavior on windows.")
+    @pytest.mark.parametrize(
+        "pager_cmd", ["cat", "cat ", " cat ", "less", " less", " less "]
+    )
+    @pytest.mark.parametrize(
+        "test",
+        [
+            # We need to pass a parameter function instead of a plain param
+            # as pytest.mark.parametrize will reuse the parameters causing the
+            # generators to be used up so they will not yield anymore
+            EchoViaPagerTest(
+                description="Plain string argument",
+                test_input=lambda: "just text",
+                expected_pager="just text\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Iterable argument",
+                test_input=lambda: ["itera", "ble"],
+                expected_pager="iterable\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Generator function argument",
+                test_input=lambda: _test_gen_func,
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="String generator argument",
+                test_input=lambda: _test_gen_func(),
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Number generator expression argument",
+                test_input=lambda: (c for c in range(6)),
+                expected_pager="012345\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator function argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have
+                # a chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have a
+                # chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Keyboard interrupt should not terminate the pager",
+                test_input=lambda: _test_simulate_keyboard_interrupt(),
+                # Due to the keyboard interrupt during pager execution, click program
+                # should abort, but the pager should stay open.
+                # This allows users to cancel the program and search in the pager
+                # output, before they decide to terminate the pager.
+                expected_pager="output_before_keyboard_interrupt",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=KeyboardInterrupt,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stdout during generator execution",
+                test_input=lambda: _test_gen_func_echo(),
+                expected_pager="testtest\n",
+                expected_stdout="hello\n",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stderr during generator execution",
+                test_input=lambda: _test_gen_func_echo(file=sys.stderr),
+                expected_pager="testtest\n",
+                expected_stdout="",
+                expected_stderr="hello\n",
+                expected_error=None,
+            ),
+        ],
+    )
+    def test_echo_via_pager(monkeypatch, capfd, pager_cmd, test, tmp_path):
+        monkeypatch.setitem(os.environ, "PAGER", pager_cmd)
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda x: True)
+    
+        test_input = test.test_input()
+        expected_pager = test.expected_pager
+        expected_stdout = test.expected_stdout
+        expected_stderr = test.expected_stderr
+        expected_error = test.expected_error
+    
+        check_raise = pytest.raises(expected_error) if expected_error else nullcontext()
+    
+        pager_out_tmp = tmp_path / "pager_out.txt"
+        with pager_out_tmp.open("w") as f:
+            force_subprocess_stdout = patch.object(
+                subprocess,
+                "Popen",
+                partial(subprocess.Popen, stdout=f),
+            )
+            with force_subprocess_stdout:
+                with check_raise:
+                    click.echo_via_pager(test_input)
+    
+        out, err = capfd.readouterr()
+    
+        pager = pager_out_tmp.read_text()
+    
+>       assert pager == expected_pager, (
+            f"Unexpected pager output in test case '{test.description}'"
+        )
+E       AssertionError: Unexpected pager output in test case 'Plain string argument'
+E       assert '' == 'just text\n'
+E         
+E         - just text
+
+tests/test_utils/test_echo_via_pager.py:182: AssertionError
+_______________________ test_echo_via_pager[test0- less] _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd1449e6f30>
+capfd = <_pytest.capture.CaptureFixture object at 0x7fd1449e40b0>
+pager_cmd = ' less'
+test = EchoViaPagerTest(description='Plain string argument', test_input=<function <lambda> at 0x7fd145384f40>, expected_pager='just text\n', expected_stdout='', expected_stderr='', expected_error=None)
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_echo_via_pager_test0__les0')
+
+    @pytest.mark.skipif(WIN, reason="Different behavior on windows.")
+    @pytest.mark.parametrize(
+        "pager_cmd", ["cat", "cat ", " cat ", "less", " less", " less "]
+    )
+    @pytest.mark.parametrize(
+        "test",
+        [
+            # We need to pass a parameter function instead of a plain param
+            # as pytest.mark.parametrize will reuse the parameters causing the
+            # generators to be used up so they will not yield anymore
+            EchoViaPagerTest(
+                description="Plain string argument",
+                test_input=lambda: "just text",
+                expected_pager="just text\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Iterable argument",
+                test_input=lambda: ["itera", "ble"],
+                expected_pager="iterable\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Generator function argument",
+                test_input=lambda: _test_gen_func,
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="String generator argument",
+                test_input=lambda: _test_gen_func(),
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Number generator expression argument",
+                test_input=lambda: (c for c in range(6)),
+                expected_pager="012345\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator function argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have
+                # a chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have a
+                # chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Keyboard interrupt should not terminate the pager",
+                test_input=lambda: _test_simulate_keyboard_interrupt(),
+                # Due to the keyboard interrupt during pager execution, click program
+                # should abort, but the pager should stay open.
+                # This allows users to cancel the program and search in the pager
+                # output, before they decide to terminate the pager.
+                expected_pager="output_before_keyboard_interrupt",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=KeyboardInterrupt,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stdout during generator execution",
+                test_input=lambda: _test_gen_func_echo(),
+                expected_pager="testtest\n",
+                expected_stdout="hello\n",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stderr during generator execution",
+                test_input=lambda: _test_gen_func_echo(file=sys.stderr),
+                expected_pager="testtest\n",
+                expected_stdout="",
+                expected_stderr="hello\n",
+                expected_error=None,
+            ),
+        ],
+    )
+    def test_echo_via_pager(monkeypatch, capfd, pager_cmd, test, tmp_path):
+        monkeypatch.setitem(os.environ, "PAGER", pager_cmd)
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda x: True)
+    
+        test_input = test.test_input()
+        expected_pager = test.expected_pager
+        expected_stdout = test.expected_stdout
+        expected_stderr = test.expected_stderr
+        expected_error = test.expected_error
+    
+        check_raise = pytest.raises(expected_error) if expected_error else nullcontext()
+    
+        pager_out_tmp = tmp_path / "pager_out.txt"
+        with pager_out_tmp.open("w") as f:
+            force_subprocess_stdout = patch.object(
+                subprocess,
+                "Popen",
+                partial(subprocess.Popen, stdout=f),
+            )
+            with force_subprocess_stdout:
+                with check_raise:
+                    click.echo_via_pager(test_input)
+    
+        out, err = capfd.readouterr()
+    
+        pager = pager_out_tmp.read_text()
+    
+>       assert pager == expected_pager, (
+            f"Unexpected pager output in test case '{test.description}'"
+        )
+E       AssertionError: Unexpected pager output in test case 'Plain string argument'
+E       assert '' == 'just text\n'
+E         
+E         - just text
+
+tests/test_utils/test_echo_via_pager.py:182: AssertionError
+______________________ test_echo_via_pager[test0- less ] _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd144997f20>
+capfd = <_pytest.capture.CaptureFixture object at 0x7fd144997e60>
+pager_cmd = ' less '
+test = EchoViaPagerTest(description='Plain string argument', test_input=<function <lambda> at 0x7fd145384f40>, expected_pager='just text\n', expected_stdout='', expected_stderr='', expected_error=None)
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_echo_via_pager_test0__les1')
+
+    @pytest.mark.skipif(WIN, reason="Different behavior on windows.")
+    @pytest.mark.parametrize(
+        "pager_cmd", ["cat", "cat ", " cat ", "less", " less", " less "]
+    )
+    @pytest.mark.parametrize(
+        "test",
+        [
+            # We need to pass a parameter function instead of a plain param
+            # as pytest.mark.parametrize will reuse the parameters causing the
+            # generators to be used up so they will not yield anymore
+            EchoViaPagerTest(
+                description="Plain string argument",
+                test_input=lambda: "just text",
+                expected_pager="just text\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Iterable argument",
+                test_input=lambda: ["itera", "ble"],
+                expected_pager="iterable\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Generator function argument",
+                test_input=lambda: _test_gen_func,
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="String generator argument",
+                test_input=lambda: _test_gen_func(),
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Number generator expression argument",
+                test_input=lambda: (c for c in range(6)),
+                expected_pager="012345\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator function argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have
+                # a chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have a
+                # chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Keyboard interrupt should not terminate the pager",
+                test_input=lambda: _test_simulate_keyboard_interrupt(),
+                # Due to the keyboard interrupt during pager execution, click program
+                # should abort, but the pager should stay open.
+                # This allows users to cancel the program and search in the pager
+                # output, before they decide to terminate the pager.
+                expected_pager="output_before_keyboard_interrupt",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=KeyboardInterrupt,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stdout during generator execution",
+                test_input=lambda: _test_gen_func_echo(),
+                expected_pager="testtest\n",
+                expected_stdout="hello\n",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stderr during generator execution",
+                test_input=lambda: _test_gen_func_echo(file=sys.stderr),
+                expected_pager="testtest\n",
+                expected_stdout="",
+                expected_stderr="hello\n",
+                expected_error=None,
+            ),
+        ],
+    )
+    def test_echo_via_pager(monkeypatch, capfd, pager_cmd, test, tmp_path):
+        monkeypatch.setitem(os.environ, "PAGER", pager_cmd)
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda x: True)
+    
+        test_input = test.test_input()
+        expected_pager = test.expected_pager
+        expected_stdout = test.expected_stdout
+        expected_stderr = test.expected_stderr
+        expected_error = test.expected_error
+    
+        check_raise = pytest.raises(expected_error) if expected_error else nullcontext()
+    
+        pager_out_tmp = tmp_path / "pager_out.txt"
+        with pager_out_tmp.open("w") as f:
+            force_subprocess_stdout = patch.object(
+                subprocess,
+                "Popen",
+                partial(subprocess.Popen, stdout=f),
+            )
+            with force_subprocess_stdout:
+                with check_raise:
+                    click.echo_via_pager(test_input)
+    
+        out, err = capfd.readouterr()
+    
+        pager = pager_out_tmp.read_text()
+    
+>       assert pager == expected_pager, (
+            f"Unexpected pager output in test case '{test.description}'"
+        )
+E       AssertionError: Unexpected pager output in test case 'Plain string argument'
+E       assert '' == 'just text\n'
+E         
+E         - just text
+
+tests/test_utils/test_echo_via_pager.py:182: AssertionError
+_______________________ test_echo_via_pager[test1-less] ________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd1449e6930>
+capfd = <_pytest.capture.CaptureFixture object at 0x7fd1449e5ca0>
+pager_cmd = 'less'
+test = EchoViaPagerTest(description='Iterable argument', test_input=<function <lambda> at 0x7fd145384fe0>, expected_pager='iterable\n', expected_stdout='', expected_stderr='', expected_error=None)
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_echo_via_pager_test1_less0')
+
+    @pytest.mark.skipif(WIN, reason="Different behavior on windows.")
+    @pytest.mark.parametrize(
+        "pager_cmd", ["cat", "cat ", " cat ", "less", " less", " less "]
+    )
+    @pytest.mark.parametrize(
+        "test",
+        [
+            # We need to pass a parameter function instead of a plain param
+            # as pytest.mark.parametrize will reuse the parameters causing the
+            # generators to be used up so they will not yield anymore
+            EchoViaPagerTest(
+                description="Plain string argument",
+                test_input=lambda: "just text",
+                expected_pager="just text\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Iterable argument",
+                test_input=lambda: ["itera", "ble"],
+                expected_pager="iterable\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Generator function argument",
+                test_input=lambda: _test_gen_func,
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="String generator argument",
+                test_input=lambda: _test_gen_func(),
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Number generator expression argument",
+                test_input=lambda: (c for c in range(6)),
+                expected_pager="012345\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator function argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have
+                # a chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have a
+                # chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Keyboard interrupt should not terminate the pager",
+                test_input=lambda: _test_simulate_keyboard_interrupt(),
+                # Due to the keyboard interrupt during pager execution, click program
+                # should abort, but the pager should stay open.
+                # This allows users to cancel the program and search in the pager
+                # output, before they decide to terminate the pager.
+                expected_pager="output_before_keyboard_interrupt",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=KeyboardInterrupt,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stdout during generator execution",
+                test_input=lambda: _test_gen_func_echo(),
+                expected_pager="testtest\n",
+                expected_stdout="hello\n",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stderr during generator execution",
+                test_input=lambda: _test_gen_func_echo(file=sys.stderr),
+                expected_pager="testtest\n",
+                expected_stdout="",
+                expected_stderr="hello\n",
+                expected_error=None,
+            ),
+        ],
+    )
+    def test_echo_via_pager(monkeypatch, capfd, pager_cmd, test, tmp_path):
+        monkeypatch.setitem(os.environ, "PAGER", pager_cmd)
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda x: True)
+    
+        test_input = test.test_input()
+        expected_pager = test.expected_pager
+        expected_stdout = test.expected_stdout
+        expected_stderr = test.expected_stderr
+        expected_error = test.expected_error
+    
+        check_raise = pytest.raises(expected_error) if expected_error else nullcontext()
+    
+        pager_out_tmp = tmp_path / "pager_out.txt"
+        with pager_out_tmp.open("w") as f:
+            force_subprocess_stdout = patch.object(
+                subprocess,
+                "Popen",
+                partial(subprocess.Popen, stdout=f),
+            )
+            with force_subprocess_stdout:
+                with check_raise:
+                    click.echo_via_pager(test_input)
+    
+        out, err = capfd.readouterr()
+    
+        pager = pager_out_tmp.read_text()
+    
+>       assert pager == expected_pager, (
+            f"Unexpected pager output in test case '{test.description}'"
+        )
+E       AssertionError: Unexpected pager output in test case 'Iterable argument'
+E       assert '' == 'iterable\n'
+E         
+E         - iterable
+
+tests/test_utils/test_echo_via_pager.py:182: AssertionError
+_______________________ test_echo_via_pager[test1- less] _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd1449e5fd0>
+capfd = <_pytest.capture.CaptureFixture object at 0x7fd1449e6d80>
+pager_cmd = ' less'
+test = EchoViaPagerTest(description='Iterable argument', test_input=<function <lambda> at 0x7fd145384fe0>, expected_pager='iterable\n', expected_stdout='', expected_stderr='', expected_error=None)
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_echo_via_pager_test1__les0')
+
+    @pytest.mark.skipif(WIN, reason="Different behavior on windows.")
+    @pytest.mark.parametrize(
+        "pager_cmd", ["cat", "cat ", " cat ", "less", " less", " less "]
+    )
+    @pytest.mark.parametrize(
+        "test",
+        [
+            # We need to pass a parameter function instead of a plain param
+            # as pytest.mark.parametrize will reuse the parameters causing the
+            # generators to be used up so they will not yield anymore
+            EchoViaPagerTest(
+                description="Plain string argument",
+                test_input=lambda: "just text",
+                expected_pager="just text\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Iterable argument",
+                test_input=lambda: ["itera", "ble"],
+                expected_pager="iterable\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Generator function argument",
+                test_input=lambda: _test_gen_func,
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="String generator argument",
+                test_input=lambda: _test_gen_func(),
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Number generator expression argument",
+                test_input=lambda: (c for c in range(6)),
+                expected_pager="012345\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator function argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have
+                # a chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have a
+                # chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Keyboard interrupt should not terminate the pager",
+                test_input=lambda: _test_simulate_keyboard_interrupt(),
+                # Due to the keyboard interrupt during pager execution, click program
+                # should abort, but the pager should stay open.
+                # This allows users to cancel the program and search in the pager
+                # output, before they decide to terminate the pager.
+                expected_pager="output_before_keyboard_interrupt",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=KeyboardInterrupt,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stdout during generator execution",
+                test_input=lambda: _test_gen_func_echo(),
+                expected_pager="testtest\n",
+                expected_stdout="hello\n",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stderr during generator execution",
+                test_input=lambda: _test_gen_func_echo(file=sys.stderr),
+                expected_pager="testtest\n",
+                expected_stdout="",
+                expected_stderr="hello\n",
+                expected_error=None,
+            ),
+        ],
+    )
+    def test_echo_via_pager(monkeypatch, capfd, pager_cmd, test, tmp_path):
+        monkeypatch.setitem(os.environ, "PAGER", pager_cmd)
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda x: True)
+    
+        test_input = test.test_input()
+        expected_pager = test.expected_pager
+        expected_stdout = test.expected_stdout
+        expected_stderr = test.expected_stderr
+        expected_error = test.expected_error
+    
+        check_raise = pytest.raises(expected_error) if expected_error else nullcontext()
+    
+        pager_out_tmp = tmp_path / "pager_out.txt"
+        with pager_out_tmp.open("w") as f:
+            force_subprocess_stdout = patch.object(
+                subprocess,
+                "Popen",
+                partial(subprocess.Popen, stdout=f),
+            )
+            with force_subprocess_stdout:
+                with check_raise:
+                    click.echo_via_pager(test_input)
+    
+        out, err = capfd.readouterr()
+    
+        pager = pager_out_tmp.read_text()
+    
+>       assert pager == expected_pager, (
+            f"Unexpected pager output in test case '{test.description}'"
+        )
+E       AssertionError: Unexpected pager output in test case 'Iterable argument'
+E       assert '' == 'iterable\n'
+E         
+E         - iterable
+
+tests/test_utils/test_echo_via_pager.py:182: AssertionError
+______________________ test_echo_via_pager[test1- less ] _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd1449e75c0>
+capfd = <_pytest.capture.CaptureFixture object at 0x7fd1449e6210>
+pager_cmd = ' less '
+test = EchoViaPagerTest(description='Iterable argument', test_input=<function <lambda> at 0x7fd145384fe0>, expected_pager='iterable\n', expected_stdout='', expected_stderr='', expected_error=None)
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_echo_via_pager_test1__les1')
+
+    @pytest.mark.skipif(WIN, reason="Different behavior on windows.")
+    @pytest.mark.parametrize(
+        "pager_cmd", ["cat", "cat ", " cat ", "less", " less", " less "]
+    )
+    @pytest.mark.parametrize(
+        "test",
+        [
+            # We need to pass a parameter function instead of a plain param
+            # as pytest.mark.parametrize will reuse the parameters causing the
+            # generators to be used up so they will not yield anymore
+            EchoViaPagerTest(
+                description="Plain string argument",
+                test_input=lambda: "just text",
+                expected_pager="just text\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Iterable argument",
+                test_input=lambda: ["itera", "ble"],
+                expected_pager="iterable\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Generator function argument",
+                test_input=lambda: _test_gen_func,
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="String generator argument",
+                test_input=lambda: _test_gen_func(),
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Number generator expression argument",
+                test_input=lambda: (c for c in range(6)),
+                expected_pager="012345\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator function argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have
+                # a chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have a
+                # chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Keyboard interrupt should not terminate the pager",
+                test_input=lambda: _test_simulate_keyboard_interrupt(),
+                # Due to the keyboard interrupt during pager execution, click program
+                # should abort, but the pager should stay open.
+                # This allows users to cancel the program and search in the pager
+                # output, before they decide to terminate the pager.
+                expected_pager="output_before_keyboard_interrupt",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=KeyboardInterrupt,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stdout during generator execution",
+                test_input=lambda: _test_gen_func_echo(),
+                expected_pager="testtest\n",
+                expected_stdout="hello\n",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stderr during generator execution",
+                test_input=lambda: _test_gen_func_echo(file=sys.stderr),
+                expected_pager="testtest\n",
+                expected_stdout="",
+                expected_stderr="hello\n",
+                expected_error=None,
+            ),
+        ],
+    )
+    def test_echo_via_pager(monkeypatch, capfd, pager_cmd, test, tmp_path):
+        monkeypatch.setitem(os.environ, "PAGER", pager_cmd)
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda x: True)
+    
+        test_input = test.test_input()
+        expected_pager = test.expected_pager
+        expected_stdout = test.expected_stdout
+        expected_stderr = test.expected_stderr
+        expected_error = test.expected_error
+    
+        check_raise = pytest.raises(expected_error) if expected_error else nullcontext()
+    
+        pager_out_tmp = tmp_path / "pager_out.txt"
+        with pager_out_tmp.open("w") as f:
+            force_subprocess_stdout = patch.object(
+                subprocess,
+                "Popen",
+                partial(subprocess.Popen, stdout=f),
+            )
+            with force_subprocess_stdout:
+                with check_raise:
+                    click.echo_via_pager(test_input)
+    
+        out, err = capfd.readouterr()
+    
+        pager = pager_out_tmp.read_text()
+    
+>       assert pager == expected_pager, (
+            f"Unexpected pager output in test case '{test.description}'"
+        )
+E       AssertionError: Unexpected pager output in test case 'Iterable argument'
+E       assert '' == 'iterable\n'
+E         
+E         - iterable
+
+tests/test_utils/test_echo_via_pager.py:182: AssertionError
+_______________________ test_echo_via_pager[test2-less] ________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd144a24890>
+capfd = <_pytest.capture.CaptureFixture object at 0x7fd144a24230>
+pager_cmd = 'less'
+test = EchoViaPagerTest(description='Generator function argument', test_input=<function <lambda> at 0x7fd145385080>, expected_pager='abcabc\n', expected_stdout='', expected_stderr='', expected_error=None)
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_echo_via_pager_test2_less0')
+
+    @pytest.mark.skipif(WIN, reason="Different behavior on windows.")
+    @pytest.mark.parametrize(
+        "pager_cmd", ["cat", "cat ", " cat ", "less", " less", " less "]
+    )
+    @pytest.mark.parametrize(
+        "test",
+        [
+            # We need to pass a parameter function instead of a plain param
+            # as pytest.mark.parametrize will reuse the parameters causing the
+            # generators to be used up so they will not yield anymore
+            EchoViaPagerTest(
+                description="Plain string argument",
+                test_input=lambda: "just text",
+                expected_pager="just text\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Iterable argument",
+                test_input=lambda: ["itera", "ble"],
+                expected_pager="iterable\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Generator function argument",
+                test_input=lambda: _test_gen_func,
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="String generator argument",
+                test_input=lambda: _test_gen_func(),
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Number generator expression argument",
+                test_input=lambda: (c for c in range(6)),
+                expected_pager="012345\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator function argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have
+                # a chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have a
+                # chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Keyboard interrupt should not terminate the pager",
+                test_input=lambda: _test_simulate_keyboard_interrupt(),
+                # Due to the keyboard interrupt during pager execution, click program
+                # should abort, but the pager should stay open.
+                # This allows users to cancel the program and search in the pager
+                # output, before they decide to terminate the pager.
+                expected_pager="output_before_keyboard_interrupt",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=KeyboardInterrupt,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stdout during generator execution",
+                test_input=lambda: _test_gen_func_echo(),
+                expected_pager="testtest\n",
+                expected_stdout="hello\n",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stderr during generator execution",
+                test_input=lambda: _test_gen_func_echo(file=sys.stderr),
+                expected_pager="testtest\n",
+                expected_stdout="",
+                expected_stderr="hello\n",
+                expected_error=None,
+            ),
+        ],
+    )
+    def test_echo_via_pager(monkeypatch, capfd, pager_cmd, test, tmp_path):
+        monkeypatch.setitem(os.environ, "PAGER", pager_cmd)
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda x: True)
+    
+        test_input = test.test_input()
+        expected_pager = test.expected_pager
+        expected_stdout = test.expected_stdout
+        expected_stderr = test.expected_stderr
+        expected_error = test.expected_error
+    
+        check_raise = pytest.raises(expected_error) if expected_error else nullcontext()
+    
+        pager_out_tmp = tmp_path / "pager_out.txt"
+        with pager_out_tmp.open("w") as f:
+            force_subprocess_stdout = patch.object(
+                subprocess,
+                "Popen",
+                partial(subprocess.Popen, stdout=f),
+            )
+            with force_subprocess_stdout:
+                with check_raise:
+                    click.echo_via_pager(test_input)
+    
+        out, err = capfd.readouterr()
+    
+        pager = pager_out_tmp.read_text()
+    
+>       assert pager == expected_pager, (
+            f"Unexpected pager output in test case '{test.description}'"
+        )
+E       AssertionError: Unexpected pager output in test case 'Generator function argument'
+E       assert '' == 'abcabc\n'
+E         
+E         - abcabc
+
+tests/test_utils/test_echo_via_pager.py:182: AssertionError
+_______________________ test_echo_via_pager[test2- less] _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd144a25610>
+capfd = <_pytest.capture.CaptureFixture object at 0x7fd144a27c20>
+pager_cmd = ' less'
+test = EchoViaPagerTest(description='Generator function argument', test_input=<function <lambda> at 0x7fd145385080>, expected_pager='abcabc\n', expected_stdout='', expected_stderr='', expected_error=None)
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_echo_via_pager_test2__les0')
+
+    @pytest.mark.skipif(WIN, reason="Different behavior on windows.")
+    @pytest.mark.parametrize(
+        "pager_cmd", ["cat", "cat ", " cat ", "less", " less", " less "]
+    )
+    @pytest.mark.parametrize(
+        "test",
+        [
+            # We need to pass a parameter function instead of a plain param
+            # as pytest.mark.parametrize will reuse the parameters causing the
+            # generators to be used up so they will not yield anymore
+            EchoViaPagerTest(
+                description="Plain string argument",
+                test_input=lambda: "just text",
+                expected_pager="just text\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Iterable argument",
+                test_input=lambda: ["itera", "ble"],
+                expected_pager="iterable\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Generator function argument",
+                test_input=lambda: _test_gen_func,
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="String generator argument",
+                test_input=lambda: _test_gen_func(),
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Number generator expression argument",
+                test_input=lambda: (c for c in range(6)),
+                expected_pager="012345\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator function argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have
+                # a chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have a
+                # chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Keyboard interrupt should not terminate the pager",
+                test_input=lambda: _test_simulate_keyboard_interrupt(),
+                # Due to the keyboard interrupt during pager execution, click program
+                # should abort, but the pager should stay open.
+                # This allows users to cancel the program and search in the pager
+                # output, before they decide to terminate the pager.
+                expected_pager="output_before_keyboard_interrupt",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=KeyboardInterrupt,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stdout during generator execution",
+                test_input=lambda: _test_gen_func_echo(),
+                expected_pager="testtest\n",
+                expected_stdout="hello\n",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stderr during generator execution",
+                test_input=lambda: _test_gen_func_echo(file=sys.stderr),
+                expected_pager="testtest\n",
+                expected_stdout="",
+                expected_stderr="hello\n",
+                expected_error=None,
+            ),
+        ],
+    )
+    def test_echo_via_pager(monkeypatch, capfd, pager_cmd, test, tmp_path):
+        monkeypatch.setitem(os.environ, "PAGER", pager_cmd)
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda x: True)
+    
+        test_input = test.test_input()
+        expected_pager = test.expected_pager
+        expected_stdout = test.expected_stdout
+        expected_stderr = test.expected_stderr
+        expected_error = test.expected_error
+    
+        check_raise = pytest.raises(expected_error) if expected_error else nullcontext()
+    
+        pager_out_tmp = tmp_path / "pager_out.txt"
+        with pager_out_tmp.open("w") as f:
+            force_subprocess_stdout = patch.object(
+                subprocess,
+                "Popen",
+                partial(subprocess.Popen, stdout=f),
+            )
+            with force_subprocess_stdout:
+                with check_raise:
+                    click.echo_via_pager(test_input)
+    
+        out, err = capfd.readouterr()
+    
+        pager = pager_out_tmp.read_text()
+    
+>       assert pager == expected_pager, (
+            f"Unexpected pager output in test case '{test.description}'"
+        )
+E       AssertionError: Unexpected pager output in test case 'Generator function argument'
+E       assert '' == 'abcabc\n'
+E         
+E         - abcabc
+
+tests/test_utils/test_echo_via_pager.py:182: AssertionError
+______________________ test_echo_via_pager[test2- less ] _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd1449e7710>
+capfd = <_pytest.capture.CaptureFixture object at 0x7fd1449e7050>
+pager_cmd = ' less '
+test = EchoViaPagerTest(description='Generator function argument', test_input=<function <lambda> at 0x7fd145385080>, expected_pager='abcabc\n', expected_stdout='', expected_stderr='', expected_error=None)
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_echo_via_pager_test2__les1')
+
+    @pytest.mark.skipif(WIN, reason="Different behavior on windows.")
+    @pytest.mark.parametrize(
+        "pager_cmd", ["cat", "cat ", " cat ", "less", " less", " less "]
+    )
+    @pytest.mark.parametrize(
+        "test",
+        [
+            # We need to pass a parameter function instead of a plain param
+            # as pytest.mark.parametrize will reuse the parameters causing the
+            # generators to be used up so they will not yield anymore
+            EchoViaPagerTest(
+                description="Plain string argument",
+                test_input=lambda: "just text",
+                expected_pager="just text\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Iterable argument",
+                test_input=lambda: ["itera", "ble"],
+                expected_pager="iterable\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Generator function argument",
+                test_input=lambda: _test_gen_func,
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="String generator argument",
+                test_input=lambda: _test_gen_func(),
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Number generator expression argument",
+                test_input=lambda: (c for c in range(6)),
+                expected_pager="012345\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator function argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have
+                # a chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have a
+                # chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Keyboard interrupt should not terminate the pager",
+                test_input=lambda: _test_simulate_keyboard_interrupt(),
+                # Due to the keyboard interrupt during pager execution, click program
+                # should abort, but the pager should stay open.
+                # This allows users to cancel the program and search in the pager
+                # output, before they decide to terminate the pager.
+                expected_pager="output_before_keyboard_interrupt",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=KeyboardInterrupt,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stdout during generator execution",
+                test_input=lambda: _test_gen_func_echo(),
+                expected_pager="testtest\n",
+                expected_stdout="hello\n",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stderr during generator execution",
+                test_input=lambda: _test_gen_func_echo(file=sys.stderr),
+                expected_pager="testtest\n",
+                expected_stdout="",
+                expected_stderr="hello\n",
+                expected_error=None,
+            ),
+        ],
+    )
+    def test_echo_via_pager(monkeypatch, capfd, pager_cmd, test, tmp_path):
+        monkeypatch.setitem(os.environ, "PAGER", pager_cmd)
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda x: True)
+    
+        test_input = test.test_input()
+        expected_pager = test.expected_pager
+        expected_stdout = test.expected_stdout
+        expected_stderr = test.expected_stderr
+        expected_error = test.expected_error
+    
+        check_raise = pytest.raises(expected_error) if expected_error else nullcontext()
+    
+        pager_out_tmp = tmp_path / "pager_out.txt"
+        with pager_out_tmp.open("w") as f:
+            force_subprocess_stdout = patch.object(
+                subprocess,
+                "Popen",
+                partial(subprocess.Popen, stdout=f),
+            )
+            with force_subprocess_stdout:
+                with check_raise:
+                    click.echo_via_pager(test_input)
+    
+        out, err = capfd.readouterr()
+    
+        pager = pager_out_tmp.read_text()
+    
+>       assert pager == expected_pager, (
+            f"Unexpected pager output in test case '{test.description}'"
+        )
+E       AssertionError: Unexpected pager output in test case 'Generator function argument'
+E       assert '' == 'abcabc\n'
+E         
+E         - abcabc
+
+tests/test_utils/test_echo_via_pager.py:182: AssertionError
+_______________________ test_echo_via_pager[test3-less] ________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd1449e5d60>
+capfd = <_pytest.capture.CaptureFixture object at 0x7fd144996c90>
+pager_cmd = 'less'
+test = EchoViaPagerTest(description='String generator argument', test_input=<function <lambda> at 0x7fd145385120>, expected_pager='abcabc\n', expected_stdout='', expected_stderr='', expected_error=None)
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_echo_via_pager_test3_less0')
+
+    @pytest.mark.skipif(WIN, reason="Different behavior on windows.")
+    @pytest.mark.parametrize(
+        "pager_cmd", ["cat", "cat ", " cat ", "less", " less", " less "]
+    )
+    @pytest.mark.parametrize(
+        "test",
+        [
+            # We need to pass a parameter function instead of a plain param
+            # as pytest.mark.parametrize will reuse the parameters causing the
+            # generators to be used up so they will not yield anymore
+            EchoViaPagerTest(
+                description="Plain string argument",
+                test_input=lambda: "just text",
+                expected_pager="just text\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Iterable argument",
+                test_input=lambda: ["itera", "ble"],
+                expected_pager="iterable\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Generator function argument",
+                test_input=lambda: _test_gen_func,
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="String generator argument",
+                test_input=lambda: _test_gen_func(),
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Number generator expression argument",
+                test_input=lambda: (c for c in range(6)),
+                expected_pager="012345\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator function argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have
+                # a chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have a
+                # chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Keyboard interrupt should not terminate the pager",
+                test_input=lambda: _test_simulate_keyboard_interrupt(),
+                # Due to the keyboard interrupt during pager execution, click program
+                # should abort, but the pager should stay open.
+                # This allows users to cancel the program and search in the pager
+                # output, before they decide to terminate the pager.
+                expected_pager="output_before_keyboard_interrupt",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=KeyboardInterrupt,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stdout during generator execution",
+                test_input=lambda: _test_gen_func_echo(),
+                expected_pager="testtest\n",
+                expected_stdout="hello\n",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stderr during generator execution",
+                test_input=lambda: _test_gen_func_echo(file=sys.stderr),
+                expected_pager="testtest\n",
+                expected_stdout="",
+                expected_stderr="hello\n",
+                expected_error=None,
+            ),
+        ],
+    )
+    def test_echo_via_pager(monkeypatch, capfd, pager_cmd, test, tmp_path):
+        monkeypatch.setitem(os.environ, "PAGER", pager_cmd)
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda x: True)
+    
+        test_input = test.test_input()
+        expected_pager = test.expected_pager
+        expected_stdout = test.expected_stdout
+        expected_stderr = test.expected_stderr
+        expected_error = test.expected_error
+    
+        check_raise = pytest.raises(expected_error) if expected_error else nullcontext()
+    
+        pager_out_tmp = tmp_path / "pager_out.txt"
+        with pager_out_tmp.open("w") as f:
+            force_subprocess_stdout = patch.object(
+                subprocess,
+                "Popen",
+                partial(subprocess.Popen, stdout=f),
+            )
+            with force_subprocess_stdout:
+                with check_raise:
+                    click.echo_via_pager(test_input)
+    
+        out, err = capfd.readouterr()
+    
+        pager = pager_out_tmp.read_text()
+    
+>       assert pager == expected_pager, (
+            f"Unexpected pager output in test case '{test.description}'"
+        )
+E       AssertionError: Unexpected pager output in test case 'String generator argument'
+E       assert '' == 'abcabc\n'
+E         
+E         - abcabc
+
+tests/test_utils/test_echo_via_pager.py:182: AssertionError
+_______________________ test_echo_via_pager[test3- less] _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd144a26720>
+capfd = <_pytest.capture.CaptureFixture object at 0x7fd144a24a40>
+pager_cmd = ' less'
+test = EchoViaPagerTest(description='String generator argument', test_input=<function <lambda> at 0x7fd145385120>, expected_pager='abcabc\n', expected_stdout='', expected_stderr='', expected_error=None)
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_echo_via_pager_test3__les0')
+
+    @pytest.mark.skipif(WIN, reason="Different behavior on windows.")
+    @pytest.mark.parametrize(
+        "pager_cmd", ["cat", "cat ", " cat ", "less", " less", " less "]
+    )
+    @pytest.mark.parametrize(
+        "test",
+        [
+            # We need to pass a parameter function instead of a plain param
+            # as pytest.mark.parametrize will reuse the parameters causing the
+            # generators to be used up so they will not yield anymore
+            EchoViaPagerTest(
+                description="Plain string argument",
+                test_input=lambda: "just text",
+                expected_pager="just text\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Iterable argument",
+                test_input=lambda: ["itera", "ble"],
+                expected_pager="iterable\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Generator function argument",
+                test_input=lambda: _test_gen_func,
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="String generator argument",
+                test_input=lambda: _test_gen_func(),
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Number generator expression argument",
+                test_input=lambda: (c for c in range(6)),
+                expected_pager="012345\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator function argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have
+                # a chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have a
+                # chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Keyboard interrupt should not terminate the pager",
+                test_input=lambda: _test_simulate_keyboard_interrupt(),
+                # Due to the keyboard interrupt during pager execution, click program
+                # should abort, but the pager should stay open.
+                # This allows users to cancel the program and search in the pager
+                # output, before they decide to terminate the pager.
+                expected_pager="output_before_keyboard_interrupt",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=KeyboardInterrupt,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stdout during generator execution",
+                test_input=lambda: _test_gen_func_echo(),
+                expected_pager="testtest\n",
+                expected_stdout="hello\n",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stderr during generator execution",
+                test_input=lambda: _test_gen_func_echo(file=sys.stderr),
+                expected_pager="testtest\n",
+                expected_stdout="",
+                expected_stderr="hello\n",
+                expected_error=None,
+            ),
+        ],
+    )
+    def test_echo_via_pager(monkeypatch, capfd, pager_cmd, test, tmp_path):
+        monkeypatch.setitem(os.environ, "PAGER", pager_cmd)
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda x: True)
+    
+        test_input = test.test_input()
+        expected_pager = test.expected_pager
+        expected_stdout = test.expected_stdout
+        expected_stderr = test.expected_stderr
+        expected_error = test.expected_error
+    
+        check_raise = pytest.raises(expected_error) if expected_error else nullcontext()
+    
+        pager_out_tmp = tmp_path / "pager_out.txt"
+        with pager_out_tmp.open("w") as f:
+            force_subprocess_stdout = patch.object(
+                subprocess,
+                "Popen",
+                partial(subprocess.Popen, stdout=f),
+            )
+            with force_subprocess_stdout:
+                with check_raise:
+                    click.echo_via_pager(test_input)
+    
+        out, err = capfd.readouterr()
+    
+        pager = pager_out_tmp.read_text()
+    
+>       assert pager == expected_pager, (
+            f"Unexpected pager output in test case '{test.description}'"
+        )
+E       AssertionError: Unexpected pager output in test case 'String generator argument'
+E       assert '' == 'abcabc\n'
+E         
+E         - abcabc
+
+tests/test_utils/test_echo_via_pager.py:182: AssertionError
+______________________ test_echo_via_pager[test3- less ] _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd144a24470>
+capfd = <_pytest.capture.CaptureFixture object at 0x7fd144a26f00>
+pager_cmd = ' less '
+test = EchoViaPagerTest(description='String generator argument', test_input=<function <lambda> at 0x7fd145385120>, expected_pager='abcabc\n', expected_stdout='', expected_stderr='', expected_error=None)
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_echo_via_pager_test3__les1')
+
+    @pytest.mark.skipif(WIN, reason="Different behavior on windows.")
+    @pytest.mark.parametrize(
+        "pager_cmd", ["cat", "cat ", " cat ", "less", " less", " less "]
+    )
+    @pytest.mark.parametrize(
+        "test",
+        [
+            # We need to pass a parameter function instead of a plain param
+            # as pytest.mark.parametrize will reuse the parameters causing the
+            # generators to be used up so they will not yield anymore
+            EchoViaPagerTest(
+                description="Plain string argument",
+                test_input=lambda: "just text",
+                expected_pager="just text\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Iterable argument",
+                test_input=lambda: ["itera", "ble"],
+                expected_pager="iterable\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Generator function argument",
+                test_input=lambda: _test_gen_func,
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="String generator argument",
+                test_input=lambda: _test_gen_func(),
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Number generator expression argument",
+                test_input=lambda: (c for c in range(6)),
+                expected_pager="012345\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator function argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have
+                # a chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have a
+                # chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Keyboard interrupt should not terminate the pager",
+                test_input=lambda: _test_simulate_keyboard_interrupt(),
+                # Due to the keyboard interrupt during pager execution, click program
+                # should abort, but the pager should stay open.
+                # This allows users to cancel the program and search in the pager
+                # output, before they decide to terminate the pager.
+                expected_pager="output_before_keyboard_interrupt",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=KeyboardInterrupt,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stdout during generator execution",
+                test_input=lambda: _test_gen_func_echo(),
+                expected_pager="testtest\n",
+                expected_stdout="hello\n",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stderr during generator execution",
+                test_input=lambda: _test_gen_func_echo(file=sys.stderr),
+                expected_pager="testtest\n",
+                expected_stdout="",
+                expected_stderr="hello\n",
+                expected_error=None,
+            ),
+        ],
+    )
+    def test_echo_via_pager(monkeypatch, capfd, pager_cmd, test, tmp_path):
+        monkeypatch.setitem(os.environ, "PAGER", pager_cmd)
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda x: True)
+    
+        test_input = test.test_input()
+        expected_pager = test.expected_pager
+        expected_stdout = test.expected_stdout
+        expected_stderr = test.expected_stderr
+        expected_error = test.expected_error
+    
+        check_raise = pytest.raises(expected_error) if expected_error else nullcontext()
+    
+        pager_out_tmp = tmp_path / "pager_out.txt"
+        with pager_out_tmp.open("w") as f:
+            force_subprocess_stdout = patch.object(
+                subprocess,
+                "Popen",
+                partial(subprocess.Popen, stdout=f),
+            )
+            with force_subprocess_stdout:
+                with check_raise:
+                    click.echo_via_pager(test_input)
+    
+        out, err = capfd.readouterr()
+    
+        pager = pager_out_tmp.read_text()
+    
+>       assert pager == expected_pager, (
+            f"Unexpected pager output in test case '{test.description}'"
+        )
+E       AssertionError: Unexpected pager output in test case 'String generator argument'
+E       assert '' == 'abcabc\n'
+E         
+E         - abcabc
+
+tests/test_utils/test_echo_via_pager.py:182: AssertionError
+_______________________ test_echo_via_pager[test4-less] ________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd144a26d20>
+capfd = <_pytest.capture.CaptureFixture object at 0x7fd144a27fb0>
+pager_cmd = 'less'
+test = EchoViaPagerTest(description='Number generator expression argument', test_input=<function <lambda> at 0x7fd1453851c0>, expected_pager='012345\n', expected_stdout='', expected_stderr='', expected_error=None)
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_echo_via_pager_test4_less0')
+
+    @pytest.mark.skipif(WIN, reason="Different behavior on windows.")
+    @pytest.mark.parametrize(
+        "pager_cmd", ["cat", "cat ", " cat ", "less", " less", " less "]
+    )
+    @pytest.mark.parametrize(
+        "test",
+        [
+            # We need to pass a parameter function instead of a plain param
+            # as pytest.mark.parametrize will reuse the parameters causing the
+            # generators to be used up so they will not yield anymore
+            EchoViaPagerTest(
+                description="Plain string argument",
+                test_input=lambda: "just text",
+                expected_pager="just text\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Iterable argument",
+                test_input=lambda: ["itera", "ble"],
+                expected_pager="iterable\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Generator function argument",
+                test_input=lambda: _test_gen_func,
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="String generator argument",
+                test_input=lambda: _test_gen_func(),
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Number generator expression argument",
+                test_input=lambda: (c for c in range(6)),
+                expected_pager="012345\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator function argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have
+                # a chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have a
+                # chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Keyboard interrupt should not terminate the pager",
+                test_input=lambda: _test_simulate_keyboard_interrupt(),
+                # Due to the keyboard interrupt during pager execution, click program
+                # should abort, but the pager should stay open.
+                # This allows users to cancel the program and search in the pager
+                # output, before they decide to terminate the pager.
+                expected_pager="output_before_keyboard_interrupt",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=KeyboardInterrupt,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stdout during generator execution",
+                test_input=lambda: _test_gen_func_echo(),
+                expected_pager="testtest\n",
+                expected_stdout="hello\n",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stderr during generator execution",
+                test_input=lambda: _test_gen_func_echo(file=sys.stderr),
+                expected_pager="testtest\n",
+                expected_stdout="",
+                expected_stderr="hello\n",
+                expected_error=None,
+            ),
+        ],
+    )
+    def test_echo_via_pager(monkeypatch, capfd, pager_cmd, test, tmp_path):
+        monkeypatch.setitem(os.environ, "PAGER", pager_cmd)
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda x: True)
+    
+        test_input = test.test_input()
+        expected_pager = test.expected_pager
+        expected_stdout = test.expected_stdout
+        expected_stderr = test.expected_stderr
+        expected_error = test.expected_error
+    
+        check_raise = pytest.raises(expected_error) if expected_error else nullcontext()
+    
+        pager_out_tmp = tmp_path / "pager_out.txt"
+        with pager_out_tmp.open("w") as f:
+            force_subprocess_stdout = patch.object(
+                subprocess,
+                "Popen",
+                partial(subprocess.Popen, stdout=f),
+            )
+            with force_subprocess_stdout:
+                with check_raise:
+                    click.echo_via_pager(test_input)
+    
+        out, err = capfd.readouterr()
+    
+        pager = pager_out_tmp.read_text()
+    
+>       assert pager == expected_pager, (
+            f"Unexpected pager output in test case '{test.description}'"
+        )
+E       AssertionError: Unexpected pager output in test case 'Number generator expression argument'
+E       assert '' == '012345\n'
+E         
+E         - 012345
+
+tests/test_utils/test_echo_via_pager.py:182: AssertionError
+_______________________ test_echo_via_pager[test4- less] _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd144a27b90>
+capfd = <_pytest.capture.CaptureFixture object at 0x7fd144a254f0>
+pager_cmd = ' less'
+test = EchoViaPagerTest(description='Number generator expression argument', test_input=<function <lambda> at 0x7fd1453851c0>, expected_pager='012345\n', expected_stdout='', expected_stderr='', expected_error=None)
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_echo_via_pager_test4__les0')
+
+    @pytest.mark.skipif(WIN, reason="Different behavior on windows.")
+    @pytest.mark.parametrize(
+        "pager_cmd", ["cat", "cat ", " cat ", "less", " less", " less "]
+    )
+    @pytest.mark.parametrize(
+        "test",
+        [
+            # We need to pass a parameter function instead of a plain param
+            # as pytest.mark.parametrize will reuse the parameters causing the
+            # generators to be used up so they will not yield anymore
+            EchoViaPagerTest(
+                description="Plain string argument",
+                test_input=lambda: "just text",
+                expected_pager="just text\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Iterable argument",
+                test_input=lambda: ["itera", "ble"],
+                expected_pager="iterable\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Generator function argument",
+                test_input=lambda: _test_gen_func,
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="String generator argument",
+                test_input=lambda: _test_gen_func(),
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Number generator expression argument",
+                test_input=lambda: (c for c in range(6)),
+                expected_pager="012345\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator function argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have
+                # a chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have a
+                # chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Keyboard interrupt should not terminate the pager",
+                test_input=lambda: _test_simulate_keyboard_interrupt(),
+                # Due to the keyboard interrupt during pager execution, click program
+                # should abort, but the pager should stay open.
+                # This allows users to cancel the program and search in the pager
+                # output, before they decide to terminate the pager.
+                expected_pager="output_before_keyboard_interrupt",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=KeyboardInterrupt,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stdout during generator execution",
+                test_input=lambda: _test_gen_func_echo(),
+                expected_pager="testtest\n",
+                expected_stdout="hello\n",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stderr during generator execution",
+                test_input=lambda: _test_gen_func_echo(file=sys.stderr),
+                expected_pager="testtest\n",
+                expected_stdout="",
+                expected_stderr="hello\n",
+                expected_error=None,
+            ),
+        ],
+    )
+    def test_echo_via_pager(monkeypatch, capfd, pager_cmd, test, tmp_path):
+        monkeypatch.setitem(os.environ, "PAGER", pager_cmd)
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda x: True)
+    
+        test_input = test.test_input()
+        expected_pager = test.expected_pager
+        expected_stdout = test.expected_stdout
+        expected_stderr = test.expected_stderr
+        expected_error = test.expected_error
+    
+        check_raise = pytest.raises(expected_error) if expected_error else nullcontext()
+    
+        pager_out_tmp = tmp_path / "pager_out.txt"
+        with pager_out_tmp.open("w") as f:
+            force_subprocess_stdout = patch.object(
+                subprocess,
+                "Popen",
+                partial(subprocess.Popen, stdout=f),
+            )
+            with force_subprocess_stdout:
+                with check_raise:
+                    click.echo_via_pager(test_input)
+    
+        out, err = capfd.readouterr()
+    
+        pager = pager_out_tmp.read_text()
+    
+>       assert pager == expected_pager, (
+            f"Unexpected pager output in test case '{test.description}'"
+        )
+E       AssertionError: Unexpected pager output in test case 'Number generator expression argument'
+E       assert '' == '012345\n'
+E         
+E         - 012345
+
+tests/test_utils/test_echo_via_pager.py:182: AssertionError
+______________________ test_echo_via_pager[test4- less ] _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd144a27200>
+capfd = <_pytest.capture.CaptureFixture object at 0x7fd144a26a20>
+pager_cmd = ' less '
+test = EchoViaPagerTest(description='Number generator expression argument', test_input=<function <lambda> at 0x7fd1453851c0>, expected_pager='012345\n', expected_stdout='', expected_stderr='', expected_error=None)
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_echo_via_pager_test4__les1')
+
+    @pytest.mark.skipif(WIN, reason="Different behavior on windows.")
+    @pytest.mark.parametrize(
+        "pager_cmd", ["cat", "cat ", " cat ", "less", " less", " less "]
+    )
+    @pytest.mark.parametrize(
+        "test",
+        [
+            # We need to pass a parameter function instead of a plain param
+            # as pytest.mark.parametrize will reuse the parameters causing the
+            # generators to be used up so they will not yield anymore
+            EchoViaPagerTest(
+                description="Plain string argument",
+                test_input=lambda: "just text",
+                expected_pager="just text\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Iterable argument",
+                test_input=lambda: ["itera", "ble"],
+                expected_pager="iterable\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Generator function argument",
+                test_input=lambda: _test_gen_func,
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="String generator argument",
+                test_input=lambda: _test_gen_func(),
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Number generator expression argument",
+                test_input=lambda: (c for c in range(6)),
+                expected_pager="012345\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator function argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have
+                # a chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have a
+                # chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Keyboard interrupt should not terminate the pager",
+                test_input=lambda: _test_simulate_keyboard_interrupt(),
+                # Due to the keyboard interrupt during pager execution, click program
+                # should abort, but the pager should stay open.
+                # This allows users to cancel the program and search in the pager
+                # output, before they decide to terminate the pager.
+                expected_pager="output_before_keyboard_interrupt",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=KeyboardInterrupt,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stdout during generator execution",
+                test_input=lambda: _test_gen_func_echo(),
+                expected_pager="testtest\n",
+                expected_stdout="hello\n",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stderr during generator execution",
+                test_input=lambda: _test_gen_func_echo(file=sys.stderr),
+                expected_pager="testtest\n",
+                expected_stdout="",
+                expected_stderr="hello\n",
+                expected_error=None,
+            ),
+        ],
+    )
+    def test_echo_via_pager(monkeypatch, capfd, pager_cmd, test, tmp_path):
+        monkeypatch.setitem(os.environ, "PAGER", pager_cmd)
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda x: True)
+    
+        test_input = test.test_input()
+        expected_pager = test.expected_pager
+        expected_stdout = test.expected_stdout
+        expected_stderr = test.expected_stderr
+        expected_error = test.expected_error
+    
+        check_raise = pytest.raises(expected_error) if expected_error else nullcontext()
+    
+        pager_out_tmp = tmp_path / "pager_out.txt"
+        with pager_out_tmp.open("w") as f:
+            force_subprocess_stdout = patch.object(
+                subprocess,
+                "Popen",
+                partial(subprocess.Popen, stdout=f),
+            )
+            with force_subprocess_stdout:
+                with check_raise:
+                    click.echo_via_pager(test_input)
+    
+        out, err = capfd.readouterr()
+    
+        pager = pager_out_tmp.read_text()
+    
+>       assert pager == expected_pager, (
+            f"Unexpected pager output in test case '{test.description}'"
+        )
+E       AssertionError: Unexpected pager output in test case 'Number generator expression argument'
+E       assert '' == '012345\n'
+E         
+E         - 012345
+
+tests/test_utils/test_echo_via_pager.py:182: AssertionError
+_______________________ test_echo_via_pager[test7-less] ________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd144a492b0>
+capfd = <_pytest.capture.CaptureFixture object at 0x7fd144a491c0>
+pager_cmd = 'less'
+test = EchoViaPagerTest(description='Keyboard interrupt should not terminate the pager', test_input=<function <lambda> at 0x7...'output_before_keyboard_interrupt', expected_stdout='', expected_stderr='', expected_error=<class 'KeyboardInterrupt'>)
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_echo_via_pager_test7_less0')
+
+    @pytest.mark.skipif(WIN, reason="Different behavior on windows.")
+    @pytest.mark.parametrize(
+        "pager_cmd", ["cat", "cat ", " cat ", "less", " less", " less "]
+    )
+    @pytest.mark.parametrize(
+        "test",
+        [
+            # We need to pass a parameter function instead of a plain param
+            # as pytest.mark.parametrize will reuse the parameters causing the
+            # generators to be used up so they will not yield anymore
+            EchoViaPagerTest(
+                description="Plain string argument",
+                test_input=lambda: "just text",
+                expected_pager="just text\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Iterable argument",
+                test_input=lambda: ["itera", "ble"],
+                expected_pager="iterable\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Generator function argument",
+                test_input=lambda: _test_gen_func,
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="String generator argument",
+                test_input=lambda: _test_gen_func(),
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Number generator expression argument",
+                test_input=lambda: (c for c in range(6)),
+                expected_pager="012345\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator function argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have
+                # a chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have a
+                # chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Keyboard interrupt should not terminate the pager",
+                test_input=lambda: _test_simulate_keyboard_interrupt(),
+                # Due to the keyboard interrupt during pager execution, click program
+                # should abort, but the pager should stay open.
+                # This allows users to cancel the program and search in the pager
+                # output, before they decide to terminate the pager.
+                expected_pager="output_before_keyboard_interrupt",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=KeyboardInterrupt,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stdout during generator execution",
+                test_input=lambda: _test_gen_func_echo(),
+                expected_pager="testtest\n",
+                expected_stdout="hello\n",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stderr during generator execution",
+                test_input=lambda: _test_gen_func_echo(file=sys.stderr),
+                expected_pager="testtest\n",
+                expected_stdout="",
+                expected_stderr="hello\n",
+                expected_error=None,
+            ),
+        ],
+    )
+    def test_echo_via_pager(monkeypatch, capfd, pager_cmd, test, tmp_path):
+        monkeypatch.setitem(os.environ, "PAGER", pager_cmd)
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda x: True)
+    
+        test_input = test.test_input()
+        expected_pager = test.expected_pager
+        expected_stdout = test.expected_stdout
+        expected_stderr = test.expected_stderr
+        expected_error = test.expected_error
+    
+        check_raise = pytest.raises(expected_error) if expected_error else nullcontext()
+    
+        pager_out_tmp = tmp_path / "pager_out.txt"
+        with pager_out_tmp.open("w") as f:
+            force_subprocess_stdout = patch.object(
+                subprocess,
+                "Popen",
+                partial(subprocess.Popen, stdout=f),
+            )
+            with force_subprocess_stdout:
+                with check_raise:
+                    click.echo_via_pager(test_input)
+    
+        out, err = capfd.readouterr()
+    
+        pager = pager_out_tmp.read_text()
+    
+>       assert pager == expected_pager, (
+            f"Unexpected pager output in test case '{test.description}'"
+        )
+E       AssertionError: Unexpected pager output in test case 'Keyboard interrupt should not terminate the pager'
+E       assert '' == 'output_befor...ard_interrupt'
+E         
+E         - output_before_keyboard_interrupt
+
+tests/test_utils/test_echo_via_pager.py:182: AssertionError
+_______________________ test_echo_via_pager[test7- less] _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd144a25820>
+capfd = <_pytest.capture.CaptureFixture object at 0x7fd144a48d10>
+pager_cmd = ' less'
+test = EchoViaPagerTest(description='Keyboard interrupt should not terminate the pager', test_input=<function <lambda> at 0x7...'output_before_keyboard_interrupt', expected_stdout='', expected_stderr='', expected_error=<class 'KeyboardInterrupt'>)
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_echo_via_pager_test7__les0')
+
+    @pytest.mark.skipif(WIN, reason="Different behavior on windows.")
+    @pytest.mark.parametrize(
+        "pager_cmd", ["cat", "cat ", " cat ", "less", " less", " less "]
+    )
+    @pytest.mark.parametrize(
+        "test",
+        [
+            # We need to pass a parameter function instead of a plain param
+            # as pytest.mark.parametrize will reuse the parameters causing the
+            # generators to be used up so they will not yield anymore
+            EchoViaPagerTest(
+                description="Plain string argument",
+                test_input=lambda: "just text",
+                expected_pager="just text\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Iterable argument",
+                test_input=lambda: ["itera", "ble"],
+                expected_pager="iterable\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Generator function argument",
+                test_input=lambda: _test_gen_func,
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="String generator argument",
+                test_input=lambda: _test_gen_func(),
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Number generator expression argument",
+                test_input=lambda: (c for c in range(6)),
+                expected_pager="012345\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator function argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have
+                # a chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have a
+                # chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Keyboard interrupt should not terminate the pager",
+                test_input=lambda: _test_simulate_keyboard_interrupt(),
+                # Due to the keyboard interrupt during pager execution, click program
+                # should abort, but the pager should stay open.
+                # This allows users to cancel the program and search in the pager
+                # output, before they decide to terminate the pager.
+                expected_pager="output_before_keyboard_interrupt",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=KeyboardInterrupt,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stdout during generator execution",
+                test_input=lambda: _test_gen_func_echo(),
+                expected_pager="testtest\n",
+                expected_stdout="hello\n",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stderr during generator execution",
+                test_input=lambda: _test_gen_func_echo(file=sys.stderr),
+                expected_pager="testtest\n",
+                expected_stdout="",
+                expected_stderr="hello\n",
+                expected_error=None,
+            ),
+        ],
+    )
+    def test_echo_via_pager(monkeypatch, capfd, pager_cmd, test, tmp_path):
+        monkeypatch.setitem(os.environ, "PAGER", pager_cmd)
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda x: True)
+    
+        test_input = test.test_input()
+        expected_pager = test.expected_pager
+        expected_stdout = test.expected_stdout
+        expected_stderr = test.expected_stderr
+        expected_error = test.expected_error
+    
+        check_raise = pytest.raises(expected_error) if expected_error else nullcontext()
+    
+        pager_out_tmp = tmp_path / "pager_out.txt"
+        with pager_out_tmp.open("w") as f:
+            force_subprocess_stdout = patch.object(
+                subprocess,
+                "Popen",
+                partial(subprocess.Popen, stdout=f),
+            )
+            with force_subprocess_stdout:
+                with check_raise:
+                    click.echo_via_pager(test_input)
+    
+        out, err = capfd.readouterr()
+    
+        pager = pager_out_tmp.read_text()
+    
+>       assert pager == expected_pager, (
+            f"Unexpected pager output in test case '{test.description}'"
+        )
+E       AssertionError: Unexpected pager output in test case 'Keyboard interrupt should not terminate the pager'
+E       assert '' == 'output_befor...ard_interrupt'
+E         
+E         - output_before_keyboard_interrupt
+
+tests/test_utils/test_echo_via_pager.py:182: AssertionError
+______________________ test_echo_via_pager[test7- less ] _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd144a4a5d0>
+capfd = <_pytest.capture.CaptureFixture object at 0x7fd144a4aea0>
+pager_cmd = ' less '
+test = EchoViaPagerTest(description='Keyboard interrupt should not terminate the pager', test_input=<function <lambda> at 0x7...'output_before_keyboard_interrupt', expected_stdout='', expected_stderr='', expected_error=<class 'KeyboardInterrupt'>)
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_echo_via_pager_test7__les1')
+
+    @pytest.mark.skipif(WIN, reason="Different behavior on windows.")
+    @pytest.mark.parametrize(
+        "pager_cmd", ["cat", "cat ", " cat ", "less", " less", " less "]
+    )
+    @pytest.mark.parametrize(
+        "test",
+        [
+            # We need to pass a parameter function instead of a plain param
+            # as pytest.mark.parametrize will reuse the parameters causing the
+            # generators to be used up so they will not yield anymore
+            EchoViaPagerTest(
+                description="Plain string argument",
+                test_input=lambda: "just text",
+                expected_pager="just text\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Iterable argument",
+                test_input=lambda: ["itera", "ble"],
+                expected_pager="iterable\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Generator function argument",
+                test_input=lambda: _test_gen_func,
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="String generator argument",
+                test_input=lambda: _test_gen_func(),
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Number generator expression argument",
+                test_input=lambda: (c for c in range(6)),
+                expected_pager="012345\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator function argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have
+                # a chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have a
+                # chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Keyboard interrupt should not terminate the pager",
+                test_input=lambda: _test_simulate_keyboard_interrupt(),
+                # Due to the keyboard interrupt during pager execution, click program
+                # should abort, but the pager should stay open.
+                # This allows users to cancel the program and search in the pager
+                # output, before they decide to terminate the pager.
+                expected_pager="output_before_keyboard_interrupt",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=KeyboardInterrupt,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stdout during generator execution",
+                test_input=lambda: _test_gen_func_echo(),
+                expected_pager="testtest\n",
+                expected_stdout="hello\n",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stderr during generator execution",
+                test_input=lambda: _test_gen_func_echo(file=sys.stderr),
+                expected_pager="testtest\n",
+                expected_stdout="",
+                expected_stderr="hello\n",
+                expected_error=None,
+            ),
+        ],
+    )
+    def test_echo_via_pager(monkeypatch, capfd, pager_cmd, test, tmp_path):
+        monkeypatch.setitem(os.environ, "PAGER", pager_cmd)
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda x: True)
+    
+        test_input = test.test_input()
+        expected_pager = test.expected_pager
+        expected_stdout = test.expected_stdout
+        expected_stderr = test.expected_stderr
+        expected_error = test.expected_error
+    
+        check_raise = pytest.raises(expected_error) if expected_error else nullcontext()
+    
+        pager_out_tmp = tmp_path / "pager_out.txt"
+        with pager_out_tmp.open("w") as f:
+            force_subprocess_stdout = patch.object(
+                subprocess,
+                "Popen",
+                partial(subprocess.Popen, stdout=f),
+            )
+            with force_subprocess_stdout:
+                with check_raise:
+                    click.echo_via_pager(test_input)
+    
+        out, err = capfd.readouterr()
+    
+        pager = pager_out_tmp.read_text()
+    
+>       assert pager == expected_pager, (
+            f"Unexpected pager output in test case '{test.description}'"
+        )
+E       AssertionError: Unexpected pager output in test case 'Keyboard interrupt should not terminate the pager'
+E       assert '' == 'output_befor...ard_interrupt'
+E         
+E         - output_before_keyboard_interrupt
+
+tests/test_utils/test_echo_via_pager.py:182: AssertionError
+_______________________ test_echo_via_pager[test8-less] ________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd144a4b110>
+capfd = <_pytest.capture.CaptureFixture object at 0x7fd144a49ca0>
+pager_cmd = 'less'
+test = EchoViaPagerTest(description='Writing to stdout during generator execution', test_input=<function <lambda> at 0x7fd145385440>, expected_pager='testtest\n', expected_stdout='hello\n', expected_stderr='', expected_error=None)
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_echo_via_pager_test8_less0')
+
+    @pytest.mark.skipif(WIN, reason="Different behavior on windows.")
+    @pytest.mark.parametrize(
+        "pager_cmd", ["cat", "cat ", " cat ", "less", " less", " less "]
+    )
+    @pytest.mark.parametrize(
+        "test",
+        [
+            # We need to pass a parameter function instead of a plain param
+            # as pytest.mark.parametrize will reuse the parameters causing the
+            # generators to be used up so they will not yield anymore
+            EchoViaPagerTest(
+                description="Plain string argument",
+                test_input=lambda: "just text",
+                expected_pager="just text\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Iterable argument",
+                test_input=lambda: ["itera", "ble"],
+                expected_pager="iterable\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Generator function argument",
+                test_input=lambda: _test_gen_func,
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="String generator argument",
+                test_input=lambda: _test_gen_func(),
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Number generator expression argument",
+                test_input=lambda: (c for c in range(6)),
+                expected_pager="012345\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator function argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have
+                # a chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have a
+                # chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Keyboard interrupt should not terminate the pager",
+                test_input=lambda: _test_simulate_keyboard_interrupt(),
+                # Due to the keyboard interrupt during pager execution, click program
+                # should abort, but the pager should stay open.
+                # This allows users to cancel the program and search in the pager
+                # output, before they decide to terminate the pager.
+                expected_pager="output_before_keyboard_interrupt",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=KeyboardInterrupt,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stdout during generator execution",
+                test_input=lambda: _test_gen_func_echo(),
+                expected_pager="testtest\n",
+                expected_stdout="hello\n",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stderr during generator execution",
+                test_input=lambda: _test_gen_func_echo(file=sys.stderr),
+                expected_pager="testtest\n",
+                expected_stdout="",
+                expected_stderr="hello\n",
+                expected_error=None,
+            ),
+        ],
+    )
+    def test_echo_via_pager(monkeypatch, capfd, pager_cmd, test, tmp_path):
+        monkeypatch.setitem(os.environ, "PAGER", pager_cmd)
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda x: True)
+    
+        test_input = test.test_input()
+        expected_pager = test.expected_pager
+        expected_stdout = test.expected_stdout
+        expected_stderr = test.expected_stderr
+        expected_error = test.expected_error
+    
+        check_raise = pytest.raises(expected_error) if expected_error else nullcontext()
+    
+        pager_out_tmp = tmp_path / "pager_out.txt"
+        with pager_out_tmp.open("w") as f:
+            force_subprocess_stdout = patch.object(
+                subprocess,
+                "Popen",
+                partial(subprocess.Popen, stdout=f),
+            )
+            with force_subprocess_stdout:
+                with check_raise:
+                    click.echo_via_pager(test_input)
+    
+        out, err = capfd.readouterr()
+    
+        pager = pager_out_tmp.read_text()
+    
+>       assert pager == expected_pager, (
+            f"Unexpected pager output in test case '{test.description}'"
+        )
+E       AssertionError: Unexpected pager output in test case 'Writing to stdout during generator execution'
+E       assert '' == 'testtest\n'
+E         
+E         - testtest
+
+tests/test_utils/test_echo_via_pager.py:182: AssertionError
+_______________________ test_echo_via_pager[test8- less] _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd144a49730>
+capfd = <_pytest.capture.CaptureFixture object at 0x7fd144a4aa20>
+pager_cmd = ' less'
+test = EchoViaPagerTest(description='Writing to stdout during generator execution', test_input=<function <lambda> at 0x7fd145385440>, expected_pager='testtest\n', expected_stdout='hello\n', expected_stderr='', expected_error=None)
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_echo_via_pager_test8__les0')
+
+    @pytest.mark.skipif(WIN, reason="Different behavior on windows.")
+    @pytest.mark.parametrize(
+        "pager_cmd", ["cat", "cat ", " cat ", "less", " less", " less "]
+    )
+    @pytest.mark.parametrize(
+        "test",
+        [
+            # We need to pass a parameter function instead of a plain param
+            # as pytest.mark.parametrize will reuse the parameters causing the
+            # generators to be used up so they will not yield anymore
+            EchoViaPagerTest(
+                description="Plain string argument",
+                test_input=lambda: "just text",
+                expected_pager="just text\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Iterable argument",
+                test_input=lambda: ["itera", "ble"],
+                expected_pager="iterable\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Generator function argument",
+                test_input=lambda: _test_gen_func,
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="String generator argument",
+                test_input=lambda: _test_gen_func(),
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Number generator expression argument",
+                test_input=lambda: (c for c in range(6)),
+                expected_pager="012345\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator function argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have
+                # a chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have a
+                # chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Keyboard interrupt should not terminate the pager",
+                test_input=lambda: _test_simulate_keyboard_interrupt(),
+                # Due to the keyboard interrupt during pager execution, click program
+                # should abort, but the pager should stay open.
+                # This allows users to cancel the program and search in the pager
+                # output, before they decide to terminate the pager.
+                expected_pager="output_before_keyboard_interrupt",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=KeyboardInterrupt,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stdout during generator execution",
+                test_input=lambda: _test_gen_func_echo(),
+                expected_pager="testtest\n",
+                expected_stdout="hello\n",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stderr during generator execution",
+                test_input=lambda: _test_gen_func_echo(file=sys.stderr),
+                expected_pager="testtest\n",
+                expected_stdout="",
+                expected_stderr="hello\n",
+                expected_error=None,
+            ),
+        ],
+    )
+    def test_echo_via_pager(monkeypatch, capfd, pager_cmd, test, tmp_path):
+        monkeypatch.setitem(os.environ, "PAGER", pager_cmd)
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda x: True)
+    
+        test_input = test.test_input()
+        expected_pager = test.expected_pager
+        expected_stdout = test.expected_stdout
+        expected_stderr = test.expected_stderr
+        expected_error = test.expected_error
+    
+        check_raise = pytest.raises(expected_error) if expected_error else nullcontext()
+    
+        pager_out_tmp = tmp_path / "pager_out.txt"
+        with pager_out_tmp.open("w") as f:
+            force_subprocess_stdout = patch.object(
+                subprocess,
+                "Popen",
+                partial(subprocess.Popen, stdout=f),
+            )
+            with force_subprocess_stdout:
+                with check_raise:
+                    click.echo_via_pager(test_input)
+    
+        out, err = capfd.readouterr()
+    
+        pager = pager_out_tmp.read_text()
+    
+>       assert pager == expected_pager, (
+            f"Unexpected pager output in test case '{test.description}'"
+        )
+E       AssertionError: Unexpected pager output in test case 'Writing to stdout during generator execution'
+E       assert '' == 'testtest\n'
+E         
+E         - testtest
+
+tests/test_utils/test_echo_via_pager.py:182: AssertionError
+______________________ test_echo_via_pager[test8- less ] _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd144a498e0>
+capfd = <_pytest.capture.CaptureFixture object at 0x7fd144a49310>
+pager_cmd = ' less '
+test = EchoViaPagerTest(description='Writing to stdout during generator execution', test_input=<function <lambda> at 0x7fd145385440>, expected_pager='testtest\n', expected_stdout='hello\n', expected_stderr='', expected_error=None)
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_echo_via_pager_test8__les1')
+
+    @pytest.mark.skipif(WIN, reason="Different behavior on windows.")
+    @pytest.mark.parametrize(
+        "pager_cmd", ["cat", "cat ", " cat ", "less", " less", " less "]
+    )
+    @pytest.mark.parametrize(
+        "test",
+        [
+            # We need to pass a parameter function instead of a plain param
+            # as pytest.mark.parametrize will reuse the parameters causing the
+            # generators to be used up so they will not yield anymore
+            EchoViaPagerTest(
+                description="Plain string argument",
+                test_input=lambda: "just text",
+                expected_pager="just text\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Iterable argument",
+                test_input=lambda: ["itera", "ble"],
+                expected_pager="iterable\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Generator function argument",
+                test_input=lambda: _test_gen_func,
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="String generator argument",
+                test_input=lambda: _test_gen_func(),
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Number generator expression argument",
+                test_input=lambda: (c for c in range(6)),
+                expected_pager="012345\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator function argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have
+                # a chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have a
+                # chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Keyboard interrupt should not terminate the pager",
+                test_input=lambda: _test_simulate_keyboard_interrupt(),
+                # Due to the keyboard interrupt during pager execution, click program
+                # should abort, but the pager should stay open.
+                # This allows users to cancel the program and search in the pager
+                # output, before they decide to terminate the pager.
+                expected_pager="output_before_keyboard_interrupt",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=KeyboardInterrupt,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stdout during generator execution",
+                test_input=lambda: _test_gen_func_echo(),
+                expected_pager="testtest\n",
+                expected_stdout="hello\n",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stderr during generator execution",
+                test_input=lambda: _test_gen_func_echo(file=sys.stderr),
+                expected_pager="testtest\n",
+                expected_stdout="",
+                expected_stderr="hello\n",
+                expected_error=None,
+            ),
+        ],
+    )
+    def test_echo_via_pager(monkeypatch, capfd, pager_cmd, test, tmp_path):
+        monkeypatch.setitem(os.environ, "PAGER", pager_cmd)
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda x: True)
+    
+        test_input = test.test_input()
+        expected_pager = test.expected_pager
+        expected_stdout = test.expected_stdout
+        expected_stderr = test.expected_stderr
+        expected_error = test.expected_error
+    
+        check_raise = pytest.raises(expected_error) if expected_error else nullcontext()
+    
+        pager_out_tmp = tmp_path / "pager_out.txt"
+        with pager_out_tmp.open("w") as f:
+            force_subprocess_stdout = patch.object(
+                subprocess,
+                "Popen",
+                partial(subprocess.Popen, stdout=f),
+            )
+            with force_subprocess_stdout:
+                with check_raise:
+                    click.echo_via_pager(test_input)
+    
+        out, err = capfd.readouterr()
+    
+        pager = pager_out_tmp.read_text()
+    
+>       assert pager == expected_pager, (
+            f"Unexpected pager output in test case '{test.description}'"
+        )
+E       AssertionError: Unexpected pager output in test case 'Writing to stdout during generator execution'
+E       assert '' == 'testtest\n'
+E         
+E         - testtest
+
+tests/test_utils/test_echo_via_pager.py:182: AssertionError
+_______________________ test_echo_via_pager[test9-less] ________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd144a25cd0>
+capfd = <_pytest.capture.CaptureFixture object at 0x7fd144a26e40>
+pager_cmd = 'less'
+test = EchoViaPagerTest(description='Writing to stderr during generator execution', test_input=<function <lambda> at 0x7fd1453854e0>, expected_pager='testtest\n', expected_stdout='', expected_stderr='hello\n', expected_error=None)
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_echo_via_pager_test9_less0')
+
+    @pytest.mark.skipif(WIN, reason="Different behavior on windows.")
+    @pytest.mark.parametrize(
+        "pager_cmd", ["cat", "cat ", " cat ", "less", " less", " less "]
+    )
+    @pytest.mark.parametrize(
+        "test",
+        [
+            # We need to pass a parameter function instead of a plain param
+            # as pytest.mark.parametrize will reuse the parameters causing the
+            # generators to be used up so they will not yield anymore
+            EchoViaPagerTest(
+                description="Plain string argument",
+                test_input=lambda: "just text",
+                expected_pager="just text\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Iterable argument",
+                test_input=lambda: ["itera", "ble"],
+                expected_pager="iterable\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Generator function argument",
+                test_input=lambda: _test_gen_func,
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="String generator argument",
+                test_input=lambda: _test_gen_func(),
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Number generator expression argument",
+                test_input=lambda: (c for c in range(6)),
+                expected_pager="012345\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator function argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have
+                # a chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have a
+                # chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Keyboard interrupt should not terminate the pager",
+                test_input=lambda: _test_simulate_keyboard_interrupt(),
+                # Due to the keyboard interrupt during pager execution, click program
+                # should abort, but the pager should stay open.
+                # This allows users to cancel the program and search in the pager
+                # output, before they decide to terminate the pager.
+                expected_pager="output_before_keyboard_interrupt",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=KeyboardInterrupt,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stdout during generator execution",
+                test_input=lambda: _test_gen_func_echo(),
+                expected_pager="testtest\n",
+                expected_stdout="hello\n",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stderr during generator execution",
+                test_input=lambda: _test_gen_func_echo(file=sys.stderr),
+                expected_pager="testtest\n",
+                expected_stdout="",
+                expected_stderr="hello\n",
+                expected_error=None,
+            ),
+        ],
+    )
+    def test_echo_via_pager(monkeypatch, capfd, pager_cmd, test, tmp_path):
+        monkeypatch.setitem(os.environ, "PAGER", pager_cmd)
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda x: True)
+    
+        test_input = test.test_input()
+        expected_pager = test.expected_pager
+        expected_stdout = test.expected_stdout
+        expected_stderr = test.expected_stderr
+        expected_error = test.expected_error
+    
+        check_raise = pytest.raises(expected_error) if expected_error else nullcontext()
+    
+        pager_out_tmp = tmp_path / "pager_out.txt"
+        with pager_out_tmp.open("w") as f:
+            force_subprocess_stdout = patch.object(
+                subprocess,
+                "Popen",
+                partial(subprocess.Popen, stdout=f),
+            )
+            with force_subprocess_stdout:
+                with check_raise:
+                    click.echo_via_pager(test_input)
+    
+        out, err = capfd.readouterr()
+    
+        pager = pager_out_tmp.read_text()
+    
+>       assert pager == expected_pager, (
+            f"Unexpected pager output in test case '{test.description}'"
+        )
+E       AssertionError: Unexpected pager output in test case 'Writing to stderr during generator execution'
+E       assert '' == 'testtest\n'
+E         
+E         - testtest
+
+tests/test_utils/test_echo_via_pager.py:182: AssertionError
+_______________________ test_echo_via_pager[test9- less] _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd143da1a30>
+capfd = <_pytest.capture.CaptureFixture object at 0x7fd143da3350>
+pager_cmd = ' less'
+test = EchoViaPagerTest(description='Writing to stderr during generator execution', test_input=<function <lambda> at 0x7fd1453854e0>, expected_pager='testtest\n', expected_stdout='', expected_stderr='hello\n', expected_error=None)
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_echo_via_pager_test9__les0')
+
+    @pytest.mark.skipif(WIN, reason="Different behavior on windows.")
+    @pytest.mark.parametrize(
+        "pager_cmd", ["cat", "cat ", " cat ", "less", " less", " less "]
+    )
+    @pytest.mark.parametrize(
+        "test",
+        [
+            # We need to pass a parameter function instead of a plain param
+            # as pytest.mark.parametrize will reuse the parameters causing the
+            # generators to be used up so they will not yield anymore
+            EchoViaPagerTest(
+                description="Plain string argument",
+                test_input=lambda: "just text",
+                expected_pager="just text\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Iterable argument",
+                test_input=lambda: ["itera", "ble"],
+                expected_pager="iterable\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Generator function argument",
+                test_input=lambda: _test_gen_func,
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="String generator argument",
+                test_input=lambda: _test_gen_func(),
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Number generator expression argument",
+                test_input=lambda: (c for c in range(6)),
+                expected_pager="012345\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator function argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have
+                # a chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have a
+                # chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Keyboard interrupt should not terminate the pager",
+                test_input=lambda: _test_simulate_keyboard_interrupt(),
+                # Due to the keyboard interrupt during pager execution, click program
+                # should abort, but the pager should stay open.
+                # This allows users to cancel the program and search in the pager
+                # output, before they decide to terminate the pager.
+                expected_pager="output_before_keyboard_interrupt",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=KeyboardInterrupt,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stdout during generator execution",
+                test_input=lambda: _test_gen_func_echo(),
+                expected_pager="testtest\n",
+                expected_stdout="hello\n",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stderr during generator execution",
+                test_input=lambda: _test_gen_func_echo(file=sys.stderr),
+                expected_pager="testtest\n",
+                expected_stdout="",
+                expected_stderr="hello\n",
+                expected_error=None,
+            ),
+        ],
+    )
+    def test_echo_via_pager(monkeypatch, capfd, pager_cmd, test, tmp_path):
+        monkeypatch.setitem(os.environ, "PAGER", pager_cmd)
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda x: True)
+    
+        test_input = test.test_input()
+        expected_pager = test.expected_pager
+        expected_stdout = test.expected_stdout
+        expected_stderr = test.expected_stderr
+        expected_error = test.expected_error
+    
+        check_raise = pytest.raises(expected_error) if expected_error else nullcontext()
+    
+        pager_out_tmp = tmp_path / "pager_out.txt"
+        with pager_out_tmp.open("w") as f:
+            force_subprocess_stdout = patch.object(
+                subprocess,
+                "Popen",
+                partial(subprocess.Popen, stdout=f),
+            )
+            with force_subprocess_stdout:
+                with check_raise:
+                    click.echo_via_pager(test_input)
+    
+        out, err = capfd.readouterr()
+    
+        pager = pager_out_tmp.read_text()
+    
+>       assert pager == expected_pager, (
+            f"Unexpected pager output in test case '{test.description}'"
+        )
+E       AssertionError: Unexpected pager output in test case 'Writing to stderr during generator execution'
+E       assert '' == 'testtest\n'
+E         
+E         - testtest
+
+tests/test_utils/test_echo_via_pager.py:182: AssertionError
+______________________ test_echo_via_pager[test9- less ] _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd143da3e60>
+capfd = <_pytest.capture.CaptureFixture object at 0x7fd143da3b30>
+pager_cmd = ' less '
+test = EchoViaPagerTest(description='Writing to stderr during generator execution', test_input=<function <lambda> at 0x7fd1453854e0>, expected_pager='testtest\n', expected_stdout='', expected_stderr='hello\n', expected_error=None)
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_echo_via_pager_test9__les1')
+
+    @pytest.mark.skipif(WIN, reason="Different behavior on windows.")
+    @pytest.mark.parametrize(
+        "pager_cmd", ["cat", "cat ", " cat ", "less", " less", " less "]
+    )
+    @pytest.mark.parametrize(
+        "test",
+        [
+            # We need to pass a parameter function instead of a plain param
+            # as pytest.mark.parametrize will reuse the parameters causing the
+            # generators to be used up so they will not yield anymore
+            EchoViaPagerTest(
+                description="Plain string argument",
+                test_input=lambda: "just text",
+                expected_pager="just text\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Iterable argument",
+                test_input=lambda: ["itera", "ble"],
+                expected_pager="iterable\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Generator function argument",
+                test_input=lambda: _test_gen_func,
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="String generator argument",
+                test_input=lambda: _test_gen_func(),
+                expected_pager="abcabc\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Number generator expression argument",
+                test_input=lambda: (c for c in range(6)),
+                expected_pager="012345\n",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator function argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have
+                # a chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Exception in generator argument",
+                test_input=lambda: _test_gen_func_fails,
+                # Because generator throws early on, the pager did not have a
+                # chance yet to write the file.
+                expected_pager="",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=RuntimeError,
+            ),
+            EchoViaPagerTest(
+                description="Keyboard interrupt should not terminate the pager",
+                test_input=lambda: _test_simulate_keyboard_interrupt(),
+                # Due to the keyboard interrupt during pager execution, click program
+                # should abort, but the pager should stay open.
+                # This allows users to cancel the program and search in the pager
+                # output, before they decide to terminate the pager.
+                expected_pager="output_before_keyboard_interrupt",
+                expected_stdout="",
+                expected_stderr="",
+                expected_error=KeyboardInterrupt,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stdout during generator execution",
+                test_input=lambda: _test_gen_func_echo(),
+                expected_pager="testtest\n",
+                expected_stdout="hello\n",
+                expected_stderr="",
+                expected_error=None,
+            ),
+            EchoViaPagerTest(
+                description="Writing to stderr during generator execution",
+                test_input=lambda: _test_gen_func_echo(file=sys.stderr),
+                expected_pager="testtest\n",
+                expected_stdout="",
+                expected_stderr="hello\n",
+                expected_error=None,
+            ),
+        ],
+    )
+    def test_echo_via_pager(monkeypatch, capfd, pager_cmd, test, tmp_path):
+        monkeypatch.setitem(os.environ, "PAGER", pager_cmd)
+        monkeypatch.setattr(click._termui_impl, "isatty", lambda x: True)
+    
+        test_input = test.test_input()
+        expected_pager = test.expected_pager
+        expected_stdout = test.expected_stdout
+        expected_stderr = test.expected_stderr
+        expected_error = test.expected_error
+    
+        check_raise = pytest.raises(expected_error) if expected_error else nullcontext()
+    
+        pager_out_tmp = tmp_path / "pager_out.txt"
+        with pager_out_tmp.open("w") as f:
+            force_subprocess_stdout = patch.object(
+                subprocess,
+                "Popen",
+                partial(subprocess.Popen, stdout=f),
+            )
+            with force_subprocess_stdout:
+                with check_raise:
+                    click.echo_via_pager(test_input)
+    
+        out, err = capfd.readouterr()
+    
+        pager = pager_out_tmp.read_text()
+    
+>       assert pager == expected_pager, (
+            f"Unexpected pager output in test case '{test.description}'"
+        )
+E       AssertionError: Unexpected pager output in test case 'Writing to stderr during generator execution'
+E       assert '' == 'testtest\n'
+E         
+E         - testtest
+
+tests/test_utils/test_echo_via_pager.py:182: AssertionError
+33 failed, 2416 passed, 24 skipped, 31000 deselected, 1 xfailed, 1 error in 8.93s
+pytest exit code: 1

@@ -1,0 +1,355 @@
+[
+ {
+  "title": "Option Value Separator Support",
+  "slug": "option-value-separator",
+  "subsystem": "option_argument_parsing",
+  "change_kind": "opt_in_behaviour_change",
+  "user_story": "As a CLI developer using click, I want to configure an Option with a value separator string so that user inputs containing delimited strings (such as '--tags python,cli,web') are automatically split into separate elements before type conversion.",
+  "behaviour_delta": "When 'value_separator' is specified on an Option, command-line value strings for that option are split by the separator string into individual tokens prior to ParamType conversion and accumulated into a tuple.",
+  "rules": [
+   "If value_separator is None (the default), option arguments are parsed as single strings without splitting, maintaining existing behavior.",
+   "When value_separator is a string (e.g., ','), any option argument string passed on CLI is split using str.split(value_separator).",
+   "Each resulting split string is passed individually to the option parameter type's convert method.",
+   "When multiple=True and value_separator is set, values from multiple option occurrences and split elements are concatenated into a single flat tuple.",
+   "When multiple=False and value_separator is set, the parsed parameter result is returned as a tuple of converted items."
+  ],
+  "interactions": [
+   "Works seamlessly with any ParamType subclass (e.g., click.INT, click.Choice) for per-token conversion.",
+   "Interacts with option nargs: splitting is performed per nargs argument string.",
+   "Does not alter default parsing when value_separator is None."
+  ],
+  "api_surface": [
+   "click.Option(..., value_separator: str | None = None)",
+   "click.option(..., value_separator: str | None = None)"
+  ],
+  "new_identifiers": [
+   "value_separator"
+  ],
+  "touched_modules": [
+   "core.py",
+   "parser.py"
+  ],
+  "why_realistic": "CLI tools frequently accept comma-separated list values for options (e.g. --include py,sh,md). Adding value_separator directly to Option eliminates boilerplate custom types or callbacks.",
+  "difficulty": "medium"
+ },
+ {
+  "title": "Prompt Maximum Retry Limit",
+  "slug": "prompt-max-attempts",
+  "subsystem": "prompts_termui",
+  "change_kind": "opt_in_behaviour_change",
+  "user_story": "As a CLI developer using click, I want to specify a maximum number of retry attempts for interactive prompt() calls so that non-interactive or invalid input loops terminate with a clear error instead of prompting endlessly.",
+  "behaviour_delta": "When 'max_attempts' is set to a positive integer on prompt(), the interactive loop will re-prompt the user up to 'max_attempts' times upon invalid input. If all attempts fail, prompt() raises a UsageError.",
+  "rules": [
+   "Default max_attempts is None, preserving existing infinite prompt retry behavior.",
+   "If max_attempts is an integer > 0, prompt() tracks failed validation/conversion attempts.",
+   "On failing the max_attempts-th attempt, prompt() stops prompting and raises click.UsageError('Exceeded maximum prompt attempts.').",
+   "If max_attempts is provided as an integer <= 0, prompt() raises a ValueError immediately."
+  ],
+  "interactions": [
+   "Compatible with all existing prompt() parameters including default, type, value_proc, and confirmation_prompt.",
+   "Applies to each prompt phase independently if confirmation_prompt is enabled."
+  ],
+  "api_surface": [
+   "click.prompt(text: str, default: t.Any | None = None, hide_input: bool = False, confirmation_prompt: bool | str = False, type: ParamType | type | None = None, value_proc: t.Callable[[str], t.Any] | None = None, prompt_suffix: str = ': ', show_default: bool | str = True, err: bool = False, show_choices: bool = True, max_attempts: int | None = None) -> t.Any"
+  ],
+  "new_identifiers": [
+   "max_attempts"
+  ],
+  "touched_modules": [
+   "termui.py"
+  ],
+  "why_realistic": "In automated execution environments or scripts receiving invalid redirected input, infinite prompt loops hang processes indefinitely. A retry limit ensures clean failure.",
+  "difficulty": "easy"
+ },
+ {
+  "title": "Ignore Empty Environment Variables Parameter Flag",
+  "slug": "ignore-empty-envvar",
+  "subsystem": "envvar_default_resolution",
+  "change_kind": "opt_in_behaviour_change",
+  "user_story": "As a CLI developer using click, I want parameters to ignore environment variables set to empty strings so that empty environment variables in container or CI environments do not override configured parameter default values.",
+  "behaviour_delta": "When 'ignore_empty_envvar=True' is set on an Option or Argument, an environment variable value of empty string ('') is ignored as if the variable were unset, allowing the parameter to fall back to its default value.",
+  "rules": [
+   "Default ignore_empty_envvar is False, preserving existing behavior where an empty string in an environment variable is parsed as the parameter value.",
+   "When ignore_empty_envvar=True and the resolved environment variable value is '', Parameter.consume_value treats the environment variable as not present.",
+   "When an empty envvar is ignored under ignore_empty_envvar=True, Context.get_parameter_source reports ParameterSource.DEFAULT instead of ParameterSource.ENVIRONMENT.",
+   "Non-empty environment variable values are processed and assigned normally."
+  ],
+  "interactions": [
+   "Applies to explicitly specified envvar parameters as well as auto_envvar_prefix resolution.",
+   "Compatible with both Option and Argument objects."
+  ],
+  "api_surface": [
+   "click.Option(..., ignore_empty_envvar: bool = False)",
+   "click.Argument(..., ignore_empty_envvar: bool = False)",
+   "click.option(..., ignore_empty_envvar: bool = False)",
+   "click.argument(..., ignore_empty_envvar: bool = False)"
+  ],
+  "new_identifiers": [
+   "ignore_empty_envvar"
+  ],
+  "touched_modules": [
+   "core.py"
+  ],
+  "why_realistic": "CI runners and Docker Compose environments frequently export unset options as empty strings (e.g. MY_APP_PORT=\"\"). Without this flag, Click attempts to parse empty strings or overrides default settings with empty strings.",
+  "difficulty": "medium"
+ },
+ {
+  "title": "Choice Parameter Type Aliases",
+  "slug": "choice-type-aliases",
+  "subsystem": "parameter_types",
+  "change_kind": "opt_in_behaviour_change",
+  "user_story": "As a CLI developer using click, I want to define alias mappings on click.Choice so that users can input shorthand or alternative names that resolve to canonical choice values.",
+  "behaviour_delta": "When 'aliases' is provided to Choice, input strings matching an alias key are resolved to the target canonical choice value during convert().",
+  "rules": [
+   "Default aliases is None, preserving existing Choice matching behavior.",
+   "aliases accepts a mapping of alias string to target canonical choice string (e.g. {'yml': 'yaml', 'j': 'json'}).",
+   "Target values in aliases must be valid choices present in the choices iterable; passing an unknown target choice raises ValueError during Choice.__init__.",
+   "Input matching an alias key (respecting case_sensitive) converts to the corresponding canonical choice string.",
+   "Choice.get_invalid_choice_message and help text formatting continue to display canonical choices."
+  ],
+  "interactions": [
+   "Alias lookup respects the case_sensitive setting of the Choice instance.",
+   "Integrates with Choice.convert and shell_complete."
+  ],
+  "api_surface": [
+   "click.Choice(choices: cabc.Iterable[_ValueT_co], case_sensitive: bool = True, aliases: cabc.Mapping[str, _ValueT_co] | None = None)"
+  ],
+  "new_identifiers": [
+   "aliases"
+  ],
+  "touched_modules": [
+   "types.py"
+  ],
+  "why_realistic": "Command line tools frequently support shortcuts or legacy synonyms for choices (such as 'yml' for 'yaml' or 'v' for 'verbose') without needing custom ParamType classes.",
+  "difficulty": "easy"
+ },
+ {
+  "title": "CliRunner Output Recording Interceptor",
+  "slug": "clirunner-output-recording-interceptor",
+  "subsystem": "testing_utilities",
+  "change_kind": "new_capability",
+  "user_story": "As a CLI developer using click, I want to attach live stream interceptors to CliRunner so that I can assert on chunk-by-chunk output generation and real-time streaming behavior during test execution.",
+  "behaviour_delta": "CliRunner now accepts an optional `stream_callback` callable parameter on initialization or invocation, which receives each chunk of bytes written to stdout or stderr as they are produced.",
+  "rules": [
+   "The `stream_callback` callable must accept two positional arguments: `stream_name` (a string, either 'stdout' or 'stderr') and `chunk` (bytes).",
+   "The callback is invoked synchronously whenever `write` or `flush` operations occur on the captured output streams.",
+   "Exceptions raised inside `stream_callback` are propagated immediately and abort the test run, exactly like command execution errors.",
+   "The final Result object returned by `CliRunner.invoke()` remains fully populated with the complete captured output regardless of whether a callback was provided."
+  ],
+  "interactions": [
+   "Works seamlessly with `mix_stderr=True`, passing 'stdout' as the stream name for combined output.",
+   "Interacts with `CliRunner(charset=...)` by passing raw bytes to the callback before any string decoding occurs.",
+   "Compatible with isolated filesystems and custom environment variables."
+  ],
+  "api_surface": [
+   "CliRunner.__init__(self, charset: str = 'utf-8', env: cabc.Mapping[str, str | None] | None = None, echo_stdin: bool = False, catch_exceptions: bool = True, capture: CaptureMode = 'sys', stream_callback: t.Callable[[str, bytes], None] | None = None) -> None"
+  ],
+  "new_identifiers": [],
+  "touched_modules": [
+   "testing.py"
+  ],
+  "why_realistic": "CLI tools that stream progress or logs chunk-by-chunk need test assertions on real-time rendering order rather than just final buffer contents.",
+  "difficulty": "medium"
+ },
+ {
+  "title": "Command Hook Pre-Post Execution Middleware",
+  "slug": "command-hook-pre-post-execution",
+  "subsystem": "commands_groups_context",
+  "change_kind": "new_capability",
+  "user_story": "As a CLI developer using click, I want to register pre-execution and post-execution hook functions on commands so that I can handle cross-cutting setup and teardown logic without duplicating code across callbacks.",
+  "behaviour_delta": "Commands and Groups now support registering `pre_run` and `post_run` callback lists that execute before and after the main command callback runs.",
+  "rules": [
+   "`pre_run` hooks are invoked after parameter parsing and validation complete, but before the main command callback is called, receiving the current `Context` as their sole argument.",
+   "`post_run` hooks are invoked immediately after the main command callback returns successfully, receiving the `Context` and the return value of the command callback.",
+   "If any `pre_run` hook raises an exception, the main callback and subsequent hooks are skipped, and the exception bubbles up normally.",
+   "`post_run` hooks execute in reverse order of registration (LIFO), while `pre_run` hooks execute in order of registration (FIFO)."
+  ],
+  "interactions": [
+   "Integrates with `Context` and `pass_context`, allowing hooks to mutate context objects or set shared states.",
+   "Works with command chaining and nested groups, where parent group hooks execute around subcommand invocations.",
+   "Compatible with standard error handling and `catch_exceptions` behavior in `CliRunner`."
+  ],
+  "api_surface": [
+   "Command.__init__(self, name: str | None, context_settings: cabc.MutableMapping[str, t.Any] | None = None, callback: t.Callable[..., t.Any] | None = None, params: list[Parameter] | None = None, help: str | None = None, epilog: str | None = None, short_help: str | None = None, options_metavar: str | None = '[OPTIONS]', add_help_option: bool = True, no_args_is_help: bool = False, hidden: bool = False, deprecated: bool | str = False, pre_run: list[t.Callable[[Context], None]] | None = None, post_run: list[t.Callable[[Context, t.Any], None]] | None = None) -> None"
+  ],
+  "new_identifiers": [],
+  "touched_modules": [
+   "core.py"
+  ],
+  "why_realistic": "Complex CLIs frequently require auditing, timing, or resource setup/teardown across multiple commands without manual boilerplate.",
+  "difficulty": "medium"
+ },
+ {
+  "title": "Cross-Parameter Mutually Exclusive Dependency Constraint",
+  "slug": "cross-parameter-mutually-exclusive-depen",
+  "subsystem": "parameter_types",
+  "change_kind": "new_rule_or_constraint",
+  "user_story": "As a CLI developer using click, I want to specify mutually exclusive or required-together rules across multiple options and arguments so that users receive precise validation errors when invalid option combinations are supplied.",
+  "behaviour_delta": "Commands can declare validation rules specifying that certain parameters are mutually exclusive or dependent on others, enforced automatically during argument parsing.",
+  "rules": [
+   "Parameters can be declared as mutually exclusive, raising a `BadParameter` or `UsageError` with exact message format: 'Parameters --foo and --bar cannot be used together.' when both are provided.",
+   "Parameters can be declared as mutually dependent, raising an error if one is provided without the other.",
+   "Validation runs only after all individual parameter types have successfully converted their values.",
+   "Built-in help output and usage generation remain unaffected by exclusivity rules."
+  ],
+  "interactions": [
+   "Interacts with `ParameterSource` to determine whether a parameter was explicitly provided by the user versus taking a default value.",
+   "Integrates with custom parameter types and option flag switches.",
+   "Triggers standard Click exit codes and error formatting."
+  ],
+  "api_surface": [
+   "Command.add_exclusive_group(self, *params: Parameter | str) -> None",
+   "Command.add_dependency_rule(self, primary: Parameter | str, required: Parameter | str) -> None"
+  ],
+  "new_identifiers": [],
+  "touched_modules": [
+   "core.py"
+  ],
+  "why_realistic": "CLI interfaces often feature complex flags where specifying both `--json` and `--yaml` at the same time is invalid and requires immediate validation.",
+  "difficulty": "hard"
+ },
+ {
+  "title": "Dynamic Shell Completion Provider Integration",
+  "slug": "dynamic-shell-completion-provider-integr",
+  "subsystem": "shell_completion",
+  "change_kind": "new_interaction",
+  "user_story": "As a CLI developer using click, I want parameter types and choices to dynamically consult context state and environment variables during shell completion generation so that completion items reflect real-time configuration.",
+  "behaviour_delta": "The shell completion subsystem now initializes a lightweight dummy Context when generating completions, allowing custom `ParamType.shell_complete` methods to inspect parent options, flags, and context objects.",
+  "rules": [
+   "When `ShellComplete.get_completions` runs, it builds a partial context populated with already-parsed preceding options and arguments.",
+   "If a parameter type's `shell_complete` method accesses `click.get_current_context(silent=True)`, it receives the completion context instead of raising a RuntimeError.",
+   "Environment variables active during completion instruction generation are respected by parameter types.",
+   "Fallback behavior for static choices and types remains fully backward compatible."
+  ],
+  "interactions": [
+   "Interacts with `Context` and `globals.get_current_context()` to expose execution state during tab completion.",
+   "Integrates with `ParamType.shell_complete` across all built-in and custom parameter types.",
+   "Works across Bash, Zsh, Fish, and PowerShell completion backends."
+  ],
+  "api_surface": [
+   "ShellComplete.get_completion_context(self, args: list[str], incomplete: str) -> Context"
+  ],
+  "new_identifiers": [],
+  "touched_modules": [
+   "shell_completion.py",
+   "globals.py"
+  ],
+  "why_realistic": "Dynamic completion often depends on global options like `--profile` or `--region` specified earlier on the command line before the incomplete parameter.",
+  "difficulty": "hard"
+ },
+ {
+  "title": "Parameter Cross-Validation Constraints",
+  "slug": "parameter-cross-validation",
+  "subsystem": "envvar_default_resolution",
+  "change_kind": "new_rule_or_constraint",
+  "user_story": "As a CLI developer using click, I want to declare validation constraints between multiple parameters so that users receive clear error messages when mutually dependent options are invalidly combined regardless of whether values came from flags, defaults, or environment variables.",
+  "behaviour_delta": "Parameters can now specify validation constraints (such as mutual exclusivity, required-together relationships, or conditional dependencies) via a new constraint validation hook or parameter attribute evaluated after all parameter sources (CLI args, envvars, default_map) are fully resolved.",
+  "rules": [
+   "Constraints are evaluated during parsing after all parameters and their sources (including envvars and default maps) are populated.",
+   "When a constraint fails, Click raises a BadParameter or UsageError with an exact descriptive message.",
+   "Constraints can inspect ParameterSource to tailor error messages or exempt default/envvar sources if desired."
+  ],
+  "interactions": [
+   "Interacts with ParameterSource to allow constraints to check whether values originated from user command-line invocation, envvars, or defaults.",
+   "Integrates with normal exception handling and augment_usage_errors context manager."
+  ],
+  "api_surface": [
+   "class Parameter(Parameter): def __init__(self, ..., constraint: t.Callable[[Context, dict[str, t.Any]], None] | None = None) -> None"
+  ],
+  "new_identifiers": [
+   "constraint"
+  ],
+  "touched_modules": [
+   "core.py"
+  ],
+  "why_realistic": "CLI tools frequently require complex validation logic where option A cannot be used without option B, or where two options are mutually exclusive. Developers currently have to write boilerplate validation inside the callback or command function rather than declarative parameter-level rules.",
+  "difficulty": "medium"
+ },
+ {
+  "title": "Subcommand Invocation Interceptor Hook",
+  "slug": "subcommand-invocation-interceptor",
+  "subsystem": "commands_groups_context",
+  "change_kind": "opt_in_behaviour_change",
+  "user_story": "As a CLI developer using click, I want an opt-in hook on Group to intercept or wrap subcommand invocations so that I can execute common setup or telemetry logic before any subcommand runs without duplicating code in every subcommand callback.",
+  "behaviour_delta": "Groups accept an optional interceptor callback that can wrap or inspect subcommand execution, receiving the context, the subcommand, and the invocation callback.",
+  "rules": [
+   "Enabled via a new parameter `subcommand_interceptor` on Group.__init__ and the @group decorator.",
+   "When set, calling a subcommand executes the interceptor instead of directly invoking the command callback, allowing the interceptor to invoke ctx.invoke(command) or perform pre/post actions.",
+   "Default behaviour when `subcommand_interceptor` is None remains completely unchanged."
+  ],
+  "interactions": [
+   "Interacts with Group.invoke and Context.invoke to wrap subcommand execution flow.",
+   "Preserves Context lifecycle, context passing, and error handling."
+  ],
+  "api_surface": [
+   "class Group(Group): def __init__(self, ..., subcommand_interceptor: t.Callable[[Context, Command, t.Callable[..., t.Any]], t.Any] | None = None) -> None",
+   "def group(name: str | _AnyCallable | None = None, cls: type[GrpType] | None = None, subcommand_interceptor: t.Callable[[Context, Command, t.Callable[..., t.Any]], t.Any] | None = None, **attrs: t.Any) -> Group | t.Callable[[_AnyCallable], Group | GrpType]"
+  ],
+  "new_identifiers": [
+   "subcommand_interceptor"
+  ],
+  "touched_modules": [
+   "core.py",
+   "decorators.py"
+  ],
+  "why_realistic": "Multi-command CLIs often need cross-cutting concerns like database connection management, timing, or authentication checks before running subcommands, and decorators on every subcommand or manual invocation overrides are cumbersome.",
+  "difficulty": "medium"
+ },
+ {
+  "title": "Dynamic Help Section Ordering and Filtering",
+  "slug": "dynamic-help-section-filtering",
+  "subsystem": "help_formatting",
+  "change_kind": "new_interaction",
+  "user_story": "As a CLI developer using click, I want to customize the order and visibility of help sections (options, arguments, subcommands) dynamically based on context so that complex CLI help pages adapt to the user's privilege level or subcommand mode.",
+  "behaviour_delta": "Commands and Groups can provide a section ordering or filtering callable via context settings or command attributes that controls which help sections are rendered and in what sequence.",
+  "rules": [
+   "Allows reordering or omitting standard sections ('Options', 'Arguments', 'Commands') during HelpFormatter rendering.",
+   "Default formatting order and content remain completely unchanged if no custom filter/sorter is provided.",
+   "Integrates cleanly with HelpFormatter and Command.format_help."
+  ],
+  "interactions": [
+   "Interacts with Command.format_options, Command.format_arguments, and Group.format_commands.",
+   "Uses HelpFormatter to write out sections in the specified customized sequence."
+  ],
+  "api_surface": [
+   "class Command(Command): def __init__(self, ..., help_sections_order: list[str] | t.Callable[[Context, list[str]], list[str]] | None = None) -> None"
+  ],
+  "new_identifiers": [
+   "help_sections_order"
+  ],
+  "touched_modules": [
+   "core.py"
+  ],
+  "why_realistic": "Large enterprise CLI applications often group parameters into logical tiers or hide advanced options from standard users in help screens, requiring dynamic control over the generated help documentation.",
+  "difficulty": "medium"
+ },
+ {
+  "title": "Interactive Prompt Validation Retry Limit",
+  "slug": "interactive-prompt-validation-limit",
+  "subsystem": "prompts_termui",
+  "change_kind": "new_interaction",
+  "user_story": "As a CLI developer using click, I want prompt() and confirm() to enforce a maximum retry limit on invalid input so that automated scripts or stuck interactive sessions do not loop infinitely when validation fails repeatedly.",
+  "behaviour_delta": "prompt() and confirm() accept a max_retries parameter that raises a UsageError or Abort when the user exceeds the allowed number of invalid input attempts.",
+  "rules": [
+   "When max_retries is specified (integer >= 1), prompt re-prompts on validation failure up to max_retries times.",
+   "If invalid input is provided on the final allowed attempt, Click raises Abort or BadParameter (or exits), rather than continuing indefinitely.",
+   "Default behaviour (infinite retries until valid input) remains unchanged when max_retries is not specified or None."
+  ],
+  "interactions": [
+   "Interacts with type validation and value processing inside prompt() and confirm().",
+   "Integrates with standard Click exception handling (Abort / UsageError)."
+  ],
+  "api_surface": [
+   "def prompt(text: str, default: V | str | None = None, hide_input: bool = False, confirmation_prompt: bool | str = False, type: ParamType[V, str] | type[V] | None = None, value_proc: t.Callable[[str], V] | None = None, prompt_suffix: str = ': ', show_default: bool | str = True, err: bool = False, show_choices: bool = True, max_retries: int | None = None) -> V",
+   "def confirm(text: str, default: bool | None = False, abort: bool = False, prompt_suffix: str = ': ', show_default: bool = True, err: bool = False, max_retries: int | None = None) -> bool"
+  ],
+  "new_identifiers": [
+   "max_retries"
+  ],
+  "touched_modules": [
+   "termui.py"
+  ],
+  "why_realistic": "In robust deployment scripts or CI environments where prompts might accidentally be triggered or non-interactive inputs fail, infinite retry loops hang the process indefinitely; bounding retries prevents hanging.",
+  "difficulty": "easy"
+ }
+]

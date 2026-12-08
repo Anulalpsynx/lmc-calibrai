@@ -1,0 +1,63 @@
+schema_version = "1.4"
+source = "lmc-calibrai 0.1.0 (lmc-calibrai)"
+artifacts = ["/app/src"]
+
+[task]
+name = "lmc/click-choice-type-aliases-cf19179"
+description = "As a CLI developer using click, I want to define alias mappings on click.Choice so that users can input shorthand or alternative names that resolve to canonical choice values."
+keywords = ["click", "python", "feature-development", "parameter_types", "opt_in_behaviour_change"]
+authors = [{ name = "Muhsin Villan" }, { name = "Anulal M G" }, { name = "Dhanya Soman" }]
+
+[metadata]
+acceptance_criteria = 6
+backcompat_tests = 5
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+base_tag = "8.5.1"
+change_kind = "opt_in_behaviour_change"
+difficulty = "easy"
+examples_checked = 3
+examples_corrected = 0
+examples_dropped = 0
+examples_unverified = 0
+fail_to_pass_count = 6
+generator = "lmc-calibrai"
+generator_version = "0.1.0"
+license = "BSD-3-Clause"
+manual_fixes = 0
+mutation_repair_rounds = 0
+mutation_score = 0.833
+pass_to_pass_count = 2415
+profile = "free"
+readiness_score = 0.677
+readiness_weight = 0.1348
+repo_url = "https://github.com/pallets/click"
+seed = 13
+subsystem = "parameter_types"
+task_family = "parameter_types"
+touched_modules = ["types.py"]
+variation_cell = "parameter_types/opt_in_behaviour_change"
+
+[metadata.models_by_stage]
+align = "gemini-3.5-flash-lite"
+backcompat = "gemini-3.5-flash-lite"
+filter_exists = "gemini-3.5-flash-lite"
+filter_probe = "gemini-3.5-flash-lite"
+implement = "gemini-3.5-flash-lite"
+instruct = "gemini-3.5-flash-lite"
+testgen = "gemini-3.5-flash-lite"
+
+[verifier]
+timeout_sec = 1200.0
+environment_mode = "separate"
+
+[verifier.environment]
+network_mode = "no-network"
+build_timeout_sec = 1800.0
+
+[agent]
+timeout_sec = 3600.0
+user = "agent"
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800.0

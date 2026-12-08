@@ -1,6 +1,6 @@
-/home/user/work/click-task-factory/.venv/bin/harbor run -p tasks/click-group-case-insensitive-cf19179 -a nop -k 1 -o evidence/harbor/click-group-case-insensitive-cf19179/nop-1 --no-delete -y
+/home/user/repo/.venv/bin/harbor run -p tasks/click-group-case-insensitive-cf19179 -a nop -k 1 -o evidence/harbor/click-group-case-insensitive-cf19179/nop-1 --no-delete -y
 rc=0
-  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:35 0:00:00
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:40 0:00:00
 adhoc • nop
 ┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
 ┃ Trials ┃ Exceptions ┃  Mean ┃
@@ -15,14 +15,13 @@ adhoc • nop
 └────────┴───────┘
 
 Job Info
-Total runtime: 35s
+Total runtime: 40s
 Results written to 
-evidence/harbor/click-group-case-insensitive-cf19179/nop-1/2026-12-04__22-28-24/
+evidence/harbor/click-group-case-insensitive-cf19179/nop-1/2026-12-08__19-32-25/
 result.json
 Inspect results by running `harbor view 
 evidence/harbor/click-group-case-insensitive-cf19179/nop-1`
 Share results by running `harbor upload 
-evidence/harbor/click-group-case-insensitive-cf19179/nop-1/2026-12-04__22-28-24`
+evidence/harbor/click-group-case-insensitive-cf19179/nop-1/2026-12-08__19-32-25`
 
 
-fatal: bad revision 'HEAD'

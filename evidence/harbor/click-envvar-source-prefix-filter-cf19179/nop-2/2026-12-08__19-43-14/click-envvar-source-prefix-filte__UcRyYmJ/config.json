@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "tasks-seed11/click-envvar-source-prefix-filter-cf19179"
+    },
+    "trial_name": "click-envvar-source-prefix-filte__UcRyYmJ",
+    "trials_dir": "evidence/harbor/click-envvar-source-prefix-filter-cf19179/nop-2/2026-12-08__19-43-14",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "fd1968ad-2312-4276-9086-4512b9ca076e"
+}

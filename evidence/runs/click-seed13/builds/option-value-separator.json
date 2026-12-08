@@ -1,0 +1,614 @@
+{
+ "slug": "option-value-separator",
+ "candidate": {
+  "title": "Option Value Separator Support",
+  "slug": "option-value-separator",
+  "subsystem": "option_argument_parsing",
+  "change_kind": "opt_in_behaviour_change",
+  "user_story": "As a CLI developer using click, I want to configure an Option with a value separator string so that user inputs containing delimited strings (such as '--tags python,cli,web') are automatically split into separate elements before type conversion.",
+  "behaviour_delta": "When 'value_separator' is specified on an Option, command-line value strings for that option are split by the separator string into individual tokens prior to ParamType conversion and accumulated into a tuple.",
+  "rules": [
+   "If value_separator is None (the default), option arguments are parsed as single strings without splitting, maintaining existing behavior.",
+   "When value_separator is a string (e.g., ','), any option argument string passed on CLI is split using str.split(value_separator).",
+   "Each resulting split string is passed individually to the option parameter type's convert method.",
+   "When multiple=True and value_separator is set, values from multiple option occurrences and split elements are concatenated into a single flat tuple.",
+   "When multiple=False and value_separator is set, the parsed parameter result is returned as a tuple of converted items."
+  ],
+  "interactions": [
+   "Works seamlessly with any ParamType subclass (e.g., click.INT, click.Choice) for per-token conversion.",
+   "Interacts with option nargs: splitting is performed per nargs argument string.",
+   "Does not alter default parsing when value_separator is None."
+  ],
+  "api_surface": [
+   "click.Option(..., value_separator: str | None = None)",
+   "click.option(..., value_separator: str | None = None)"
+  ],
+  "new_identifiers": [
+   "value_separator"
+  ],
+  "touched_modules": [
+   "core.py",
+   "parser.py"
+  ],
+  "why_realistic": "CLI tools frequently accept comma-separated list values for options (e.g. --include py,sh,md). Adding value_separator directly to Option eliminates boilerplate custom types or callbacks.",
+  "difficulty": "medium"
+ },
+ "status": "discarded",
+ "events": [
+  {
+   "stage": "instruction",
+   "criteria": 7,
+   "examples": 2
+  },
+  {
+   "stage": "implement",
+   "ok": true,
+   "iterations": 3
+  },
+  {
+   "stage": "testgen",
+   "tests": 7
+  },
+  {
+   "stage": "classify",
+   "round": 0,
+   "f2p": 6,
+   "fail_on_patch": 1,
+   "regressions": 0,
+   "already_passing": 0
+  },
+  {
+   "stage": "arbitrate",
+   "round": 0,
+   "implementation": [
+    "test_ac7_nargs_greater_than_one"
+   ],
+   "test": []
+  },
+  {
+   "stage": "repair_implementation",
+   "round": 0,
+   "ok": true
+  },
+  {
+   "stage": "classify",
+   "round": 1,
+   "f2p": 6,
+   "fail_on_patch": 1,
+   "regressions": 0,
+   "already_passing": 0
+  },
+  {
+   "stage": "arbitrate",
+   "round": 1,
+   "implementation": [
+    "test_ac7_nargs_greater_than_one"
+   ],
+   "test": []
+  },
+  {
+   "stage": "repair_implementation",
+   "round": 1,
+   "ok": true
+  },
+  {
+   "stage": "classify",
+   "round": 2,
+   "f2p": 6,
+   "fail_on_patch": 1,
+   "regressions": 0,
+   "already_passing": 0
+  },
+  {
+   "stage": "drop_tests_failing_reference",
+   "dropped": [
+    "test_ac7_nargs_greater_than_one"
+   ]
+  },
+  {
+   "stage": "G5_extra_tests",
+   "uncovered_after": [
+    "AC7"
+   ]
+  },
+  {
+   "stage": "G5_alignment",
+   "unfair": 0,
+   "uncovered": [
+    "AC7"
+   ],
+   "unknown_names": []
+  },
+  {
+   "stage": "backcompat_tests",
+   "generated": 4,
+   "kept": 4
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 0,
+   "mutants": 24,
+   "killed": 14,
+   "score": 0.583
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 1,
+   "mutants": 24,
+   "killed": 14,
+   "score": 0.583
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 2,
+   "mutants": 24,
+   "killed": 14,
+   "score": 0.583
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 3,
+   "mutants": 24,
+   "killed": 14,
+   "score": 0.583
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 4,
+   "mutants": 24,
+   "killed": 14,
+   "score": 0.583
+  },
+  {
+   "stage": "discarded",
+   "reason": "G4: mutation score 0.583 below 0.8 after 4 test-repair rounds"
+  }
+ ],
+ "manual_fixes": 0,
+ "implement": {
+  "ok": true,
+  "iterations": 3,
+  "history": [
+   {
+    "iteration": 0,
+    "status": "edit_apply_failed",
+    "problems": [
+     "src/click/core.py: symbol 'Option.type_cast_value' not found (use 'name' or 'Class.method' of an existing definition)"
+    ]
+   },
+   {
+    "iteration": 1,
+    "status": "edit_apply_failed",
+    "problems": [
+     "src/click/core.py: symbol 'Option.type_cast_value' not found (use 'name' or 'Class.method' of an existing definition)"
+    ]
+   },
+   {
+    "iteration": 2,
+    "status": "ok",
+    "feedback": ""
+   }
+  ]
+ },
+ "criteria_map_writer": {
+  "AC1": [
+   "test_ac1_none_separator"
+  ],
+  "AC2": [
+   "test_ac2_comma_separator_strings"
+  ],
+  "AC3": [
+   "test_ac3_comma_separator_ints"
+  ],
+  "AC4": [
+   "test_ac4_multiple_true_comma_separator"
+  ],
+  "AC5": [
+   "test_ac5_multiple_false_comma_separator"
+  ],
+  "AC6": [
+   "test_ac6_conversion_error"
+  ],
+  "AC7": [
+   "test_ac7_nargs_greater_than_one"
+  ]
+ },
+ "G5": {
+  "unknown_api_names": [],
+  "unfair_dropped": [],
+  "criteria": [
+   "AC1",
+   "AC2",
+   "AC3",
+   "AC4",
+   "AC5",
+   "AC6",
+   "AC7"
+  ],
+  "uncovered_criteria": [
+   "AC7"
+  ],
+  "coverage": {
+   "AC1": [
+    "test_ac1_none_separator"
+   ],
+   "AC2": [
+    "test_ac2_comma_separator_strings"
+   ],
+   "AC3": [
+    "test_ac3_comma_separator_ints"
+   ],
+   "AC4": [
+    "test_ac4_multiple_true_comma_separator"
+   ],
+   "AC5": [
+    "test_ac5_multiple_false_comma_separator"
+   ],
+   "AC6": [
+    "test_ac6_conversion_error"
+   ],
+   "AC7": []
+  },
+  "rationale": "All provided tests directly correspond to the specification requirements and acceptance criteria (AC1 through AC6). No tests assert behavior contradictory to or outside the specification.",
+  "passed": false
+ },
+ "backcompat": {
+  "generated": 4,
+  "kept": [
+   "test_backcompat_default_int_option",
+   "test_backcompat_default_multiple_option",
+   "test_backcompat_default_nargs_option",
+   "test_backcompat_default_string_option"
+  ]
+ },
+ "G4": {
+  "rounds": [
+   {
+    "round": 0,
+    "mutants": 24,
+    "killed": 14,
+    "score": 0.583
+   },
+   {
+    "round": 1,
+    "mutants": 24,
+    "killed": 14,
+    "score": 0.583
+   },
+   {
+    "round": 2,
+    "mutants": 24,
+    "killed": 14,
+    "score": 0.583
+   },
+   {
+    "round": 3,
+    "mutants": 24,
+    "killed": 14,
+    "score": 0.583
+   },
+   {
+    "round": 4,
+    "mutants": 24,
+    "killed": 14,
+    "score": 0.583
+   }
+  ],
+  "mutants": [
+   {
+    "id": 0,
+    "file": "src/click/core.py",
+    "line": 2587,
+    "operator": "change_constant",
+    "description": "constant 'value_separator' -> ''",
+    "reward": 0.25,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_option_value_separator.py::test_ac2_comma_separator_strings",
+     "tests/test_factory_option_value_separator.py::test_ac3_comma_separator_ints",
+     "tests/test_factory_option_value_separator.py::test_ac4_multiple_true_comma_separator",
+     "tests/test_factory_option_value_separator.py::test_ac5_multiple_false_comma_separator",
+     "tests/test_factory_option_value_separator.py::test_ac7_nargs_single_string_split",
+     "tests/test_factory_option_value_separator.py::test_custom_type_conversion"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 1,
+    "file": "src/click/core.py",
+    "line": 2594,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_option_value_separator.py::test_ac1_none_separator",
+     "tests/test_factory_option_value_separator.py::test_ac2_comma_separator_strings",
+     "tests/test_factory_option_value_separator.py::test_ac3_comma_separator_ints",
+     "tests/test_factory_option_value_separator.py::test_ac4_multiple_true_comma_separator",
+     "tests/test_factory_option_value_separator.py::test_ac5_multiple_false_comma_separator",
+     "tests/test_factory_option_value_separator.py::test_ac6_conversion_error",
+     "tests/test_factory_option_value_separator.py::test_ac7_nargs_single_string_split",
+     "tests/test_factory_option_value_separator.py::test_custom_type_conversion"
+    ],
+    "p2p_failed": 1163
+   },
+   {
+    "id": 2,
+    "file": "src/click/core.py",
+    "line": 2594,
+    "operator": "swap_boolean",
+    "description": "And -> Or",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_option_value_separator.py::test_ac1_none_separator"
+    ],
+    "p2p_failed": 304
+   },
+   {
+    "id": 3,
+    "file": "src/click/core.py",
+    "line": 2594,
+    "operator": "swap_comparison",
+    "description": "IsNot -> Is",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_option_value_separator.py::test_ac1_none_separator"
+    ],
+    "p2p_failed": 304
+   },
+   {
+    "id": 4,
+    "file": "src/click/core.py",
+    "line": 2602,
+    "operator": "swap_boolean",
+    "description": "And -> Or",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 5,
+    "file": "src/click/core.py",
+    "line": 2602,
+    "operator": "swap_comparison",
+    "description": "IsNot -> Is",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 6,
+    "file": "src/click/core.py",
+    "line": 2604,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 7,
+    "file": "src/click/core.py",
+    "line": 2610,
+    "operator": "swap_comparison",
+    "description": "IsNot -> Is",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 8,
+    "file": "src/click/core.py",
+    "line": 2611,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 9,
+    "file": "src/click/core.py",
+    "line": 2614,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 10,
+    "file": "src/click/core.py",
+    "line": 2618,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [],
+    "p2p_failed": 50
+   },
+   {
+    "id": 11,
+    "file": "src/click/core.py",
+    "line": 2620,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [],
+    "p2p_failed": 40
+   },
+   {
+    "id": 12,
+    "file": "src/click/core.py",
+    "line": 2631,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [],
+    "p2p_failed": 21
+   },
+   {
+    "id": 13,
+    "file": "src/click/core.py",
+    "line": 2634,
+    "operator": "swap_comparison",
+    "description": "IsNot -> Is",
+    "reward": 0.875,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_option_value_separator.py::test_ac4_multiple_true_comma_separator"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 14,
+    "file": "src/click/core.py",
+    "line": 2637,
+    "operator": "change_constant",
+    "description": "constant 1 -> 2",
+    "reward": 0.875,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_option_value_separator.py::test_ac4_multiple_true_comma_separator"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 15,
+    "file": "src/click/core.py",
+    "line": 2637,
+    "operator": "swap_boolean",
+    "description": "And -> Or",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 16,
+    "file": "src/click/core.py",
+    "line": 2643,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 0.875,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_option_value_separator.py::test_ac4_multiple_true_comma_separator"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 17,
+    "file": "src/click/core.py",
+    "line": 2646,
+    "operator": "change_constant",
+    "description": "constant 1 -> 2",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 18,
+    "file": "src/click/core.py",
+    "line": 2646,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_option_value_separator.py::test_ac1_none_separator"
+    ],
+    "p2p_failed": 301
+   },
+   {
+    "id": 19,
+    "file": "src/click/core.py",
+    "line": 2646,
+    "operator": "swap_boolean",
+    "description": "And -> Or",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_option_value_separator.py::test_ac1_none_separator"
+    ],
+    "p2p_failed": 301
+   },
+   {
+    "id": 20,
+    "file": "src/click/core.py",
+    "line": 2646,
+    "operator": "swap_comparison",
+    "description": "Eq -> NotEq",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 21,
+    "file": "src/click/core.py",
+    "line": 2647,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 22,
+    "file": "src/click/core.py",
+    "line": 2648,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.25,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_option_value_separator.py::test_ac2_comma_separator_strings",
+     "tests/test_factory_option_value_separator.py::test_ac3_comma_separator_ints",
+     "tests/test_factory_option_value_separator.py::test_ac5_multiple_false_comma_separator",
+     "tests/test_factory_option_value_separator.py::test_ac6_conversion_error",
+     "tests/test_factory_option_value_separator.py::test_ac7_nargs_single_string_split",
+     "tests/test_factory_option_value_separator.py::test_custom_type_conversion"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 23,
+    "file": "src/click/core.py",
+    "line": 2649,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 0.25,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_option_value_separator.py::test_ac2_comma_separator_strings",
+     "tests/test_factory_option_value_separator.py::test_ac3_comma_separator_ints",
+     "tests/test_factory_option_value_separator.py::test_ac5_multiple_false_comma_separator",
+     "tests/test_factory_option_value_separator.py::test_ac6_conversion_error",
+     "tests/test_factory_option_value_separator.py::test_ac7_nargs_single_string_split",
+     "tests/test_factory_option_value_separator.py::test_custom_type_conversion"
+    ],
+    "p2p_failed": 0
+   }
+  ],
+  "threshold": 0.8,
+  "score": 0.583,
+  "passed": false
+ },
+ "discard_reason": "G4: mutation score 0.583 below 0.8 after 4 test-repair rounds",
+ "seconds": 1977.4,
+ "model_calls": 116
+}

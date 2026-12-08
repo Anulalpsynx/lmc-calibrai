@@ -1,0 +1,39 @@
+{
+ "config": "click",
+ "seed": 13,
+ "profile": "profiles/free.yaml",
+ "replay": false,
+ "candidates": 12,
+ "selected": 7,
+ "built": 1,
+ "shipped": 1,
+ "discarded": [
+  {
+   "slug": "option-value-separator",
+   "reason": "G4: mutation score 0.583 below 0.8 after 4 test-repair rounds"
+  },
+  {
+   "slug": "command-hook-pre-post-execution",
+   "reason": "G5: 2 of 7 acceptance criteria have no passing test (['AC5', 'AC6'])"
+  },
+  {
+   "slug": "dynamic-help-section-filtering",
+   "reason": "reference implementation did not pass click's existing suite within the iteration limit"
+  },
+  {
+   "slug": "prompt-max-attempts",
+   "reason": "G5: 4 of 5 acceptance criteria have no passing test (['AC1', 'AC2', 'AC3', 'AC4'])"
+  },
+  {
+   "slug": "cross-parameter-mutually-exclusive-depen",
+   "reason": "G4: mutation score 0.667 below 0.8 after 4 test-repair rounds"
+  },
+  {
+   "slug": "subcommand-invocation-interceptor",
+   "reason": "G4: mutation score 0.6 below 0.8 after 4 test-repair rounds"
+  }
+ ],
+ "failed_gates": [],
+ "model_calls_this_run": 0,
+ "seconds": 282.6
+}

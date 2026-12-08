@@ -31,7 +31,9 @@ repair_rounds: 2
 mutation_threshold: 0.8
 max_uncovered_ratio: 0.25
 max_mutants: 24
-mutation_rounds: 2
+mutation_rounds: 4
+mutation_blocking: true
+backcompat_tests: true
 gate_repeats: 3
 similarity_threshold: 0.45
 interactive: false
@@ -39,7 +41,7 @@ parallel: 3
 work_dir: .work
 tasks_dir: tasks-seed11
 evidence_dir: evidence
-team: Thattippu Team
+team: LMC Team
 authors:
 - Muhsin Villan
 - Anulal M G

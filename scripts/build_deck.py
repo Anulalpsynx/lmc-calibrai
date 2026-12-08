@@ -161,6 +161,18 @@ def stat(slide, x, y, w, big, small, col, bg, h=0.7):
 s_tasks = new_content_slide()
 s_val = new_content_slide()
 s_road = new_content_slide()
+s_hard = new_content_slide()
+SHIPPED = sorted(d.name[len("click-"):-len("-cf19179")] for d in ROOT.glob("tasks*/click-*"))
+N = len(SHIPPED)
+
+
+def f2p_count(slug):
+    for base in ("tasks", "tasks-seed11", "tasks-seed13"):
+        f = ROOT / base / f"click-{slug}-cf19179" / "tests" / "fail_to_pass.json"
+        if f.exists():
+            return str(len(json.loads(f.read_text())))
+    return "?"
+
 s_prob = new_content_slide()
 s_ex = new_content_slide()
 BRAND = "LMC CalibrAI"
@@ -210,7 +222,7 @@ tb(s, 0.34, 1.6, 5.6, 3.7, [
      ("pallets/click 8.5.1 (Python), one of the three repositories allowed in Track 1.", {})],
 ], size=10.5)
 for i, (big, small, col, bg) in enumerate([
-    ("12 tasks", "validated Harbor task packages, no manual fixes", BLUE, LBLUE),
+    (f"{N} tasks", "validated Harbor task packages, no manual fixes", BLUE, LBLUE),
     ("0.0 / 1.0", "untouched / reference solution, on every task, 3 runs each", GREEN, LGREEN),
     ("2,410", "existing click tests must stay green in every task", INK, GREY),
     ("$0", "model cost: free Gemini tier only; fully reproducible", ORANGE, LORANGE)]):
@@ -257,7 +269,7 @@ feats = [
     ("Spec writer", "Exact API, errors, worked examples, numbered acceptance criteria, constraints."),
     ("Reference implementation", "Model-agnostic whole-symbol edit loop, checked against click's full suite in Docker."),
     ("Hidden tests", "Separate context; automatic fail-to-pass / pass-to-pass split; arbitration repair loop."),
-    ("Gates G0–G5", "Lint, nop 0.0, oracle 1.0, repeat ×3, mutation testing, spec-to-test alignment."),
+    ("Gates G0–G6", "Lint, nop 0.0, oracle 1.0, repeat ×3, blocking mutation check, spec-to-test alignment, spec examples executed."),
     ("Multi-backend model layer", "Free Gemini, Claude Code, Anthropic API, Ollama; fallbacks, cache, usage cap, replay."),
     ("Evidence report", "Markdown + HTML: funnel, per-task metrics, variation matrix, heatmap, failures."),
     ("Repo adapters", "RepoAdapter protocol: click done; zod and jsoncpp stubs document the extension."),
@@ -270,7 +282,7 @@ for i, (k, v) in enumerate(feats):
     tb(s, x + 0.42, y - 0.04, 4.15, 0.62, [[(k, {"bold": True, "size": 9.5, "color": INK})], [(v, {"size": 8.5})]])
 
 # ---------------- NEW: the 12 tasks ----------------
-title(s_tasks, "12 validated tasks on pallets/click 8.5.1",
+title(s_tasks, f"{N} validated tasks on pallets/click 8.5.1",
       "Each: plain-English feature request, reference solution, hidden tests, Dockerfiles, task.toml")
 tasks = [
     ("choice-prefix-matching", "parameter types", "Choice(match_prefix=True): accept an unambiguous prefix", "7"),
@@ -285,7 +297,9 @@ tasks = [
     ("interactive-default-option", "option parsing", "Option(interactive=True): ask for a missing value", "13"),
     ("parameter-cross-validation", "parameter types", "mutually_exclusive_with / required_with constraints", "6"),
     ("runner-output-filter", "testing utilities", "CliRunner.invoke(): filter captured output", "14"),
+    ("choice-type-aliases", "parameter types", "Choice(aliases={...}): shorthand names resolve to a choice", "6"),
 ]
+tasks = [(a, b, c, f2p_count(a)) for a, b, c, _ in tasks if a in SHIPPED]
 hdr = ["task", "area", "what the agent must build", "hidden tests"]
 widths = [2.75, 1.45, 4.25, 0.85]
 y0 = 1.5
@@ -300,7 +314,7 @@ for r, row in enumerate(tasks):
         box(s_tasks, x, y, w - 0.04, 0.25, LBLUE if r % 2 == 0 else GREY, text=[val], size=7.5,
             bold_first=False, color=INK, anchor=MSO_ANCHOR.MIDDLE, font=MONO if c == 0 else BF)
         x += w
-tb(s_tasks, 0.34, 5.1, 9.3, 0.3, ["All 12: harbor lint clean, nop 0.0 and oracle 1.0 on three runs each, 0 manual fixes."],
+tb(s_tasks, 0.34, 5.1, 9.3, 0.3, [f"All {N}: harbor lint clean, nop 0.0 and oracle 1.0 on three runs each, mutation score ≥ 0.8, 0 manual fixes."],
    size=9)
 
 # ---------------- Slide 5: process flow ----------------
@@ -351,11 +365,8 @@ for i, (k, v, col, bg) in enumerate(checks):
     box(s_val, 0.34, y, 1.45, 0.56, col, text=[k], size=9.5, color=WHITE, anchor=MSO_ANCHOR.MIDDLE)
     box(s_val, 1.84, y, 3.0, 0.56, bg, text=[v], size=8.5, color=INK, bold_first=False, anchor=MSO_ANCHOR.MIDDLE)
 box(s_val, 5.05, 1.55, 4.6, 3.75, TERM)
-lines = ["$ make validate   # all 12 tasks", "", f"{'TASK':<50}LINT NOP ORACLE"]
-for t in ("choice-prefix-matching", "get-envvar-name", "group-case-insensitive", "pass-root-context-decorator",
-          "validate-help-headings", "ansi-stripped-confirmation-prompts", "context-default-provider",
-          "envvar-source-prefix-filter", "help-page-footer-banner", "interactive-default-option",
-          "parameter-cross-validation", "runner-output-filter"):
+lines = [f"$ make validate   # all {N} tasks", "", f"{'TASK':<50}LINT NOP ORACLE"]
+for t in SHIPPED:
     lines.append(f"{'click-' + t + '-cf19179':<50}ok   0.0 1.0")
 lines += ["", "ALL TASKS VALID (nop=0.0, oracle=1.0, lint clean)."]
 tb(s_val, 5.12, 1.62, 4.5, 3.6, [(ln, {"font": MONO, "size": 6.5, "color": GREEN if "VALID" in ln else TERMTXT})
@@ -512,7 +523,7 @@ tb(s_ex, 0.34, 4.2, 9.3, 1.1, [
 # ---------------- NEW: CalibrAI roadmap ----------------
 title(s_road, "LMC CalibrAI roadmap",
       "Built today: the task factory on Python. Next steps scale it to more code and more of the business.")
-stages = [("Today", "built", ["Python repositories", "12 validated tasks", "$0 model cost"], GREEN, LGREEN),
+stages = [("Today", "built", ["Python repositories", f"{N} validated tasks", "$0 model cost"], GREEN, LGREEN),
           ("Next", "planned", ["TypeScript and C++ repositories", "full-stack repos: UI, API, database",
                                "task difficulty from agent solve rates"], BLUE, LBLUE),
           ("Enterprise", "planned", ["runs on private code; nothing leaves", "domain-specific task sets",
@@ -528,6 +539,36 @@ for i, (k, tag, items, col, bg) in enumerate(stages):
     if i < 3:
         arrow(s_road, x + 2.2, 1.81, x + 2.36, 1.81, col)
 
+
+# ---------------- NEW: validation hardening after independent review ----------------
+title(s_hard, "Hardened after an independent review",
+      "We had the prototype attacked, found real gaps, and closed them. Before and after, same attacks:")
+rows = [("Attack", "Submitted", "Now"),
+        ("Reward hack: agent code rewrites pytest results", "1.0", "0.0  tampering detected"),
+        ("Same hack, disguised to pass the code check", "n/a", "0.0  canary tests catch it"),
+        ("Wrong fix: parent context instead of root", "1.0", "0.83"),
+        ("Wrong fix: exact match skipped (choice prefix)", "1.0", "0.88"),
+        ("Bad run in browser poisons later runs", "yes", "fresh sandbox per run")]
+cw = [4.3, 1.4, 2.6]
+for r, row in enumerate(rows):
+    x = 0.34
+    for c, (val, w) in enumerate(zip(row, cw)):
+        fill = INK if r == 0 else (LRED if c == 1 and val == "1.0" else LGREEN if c == 2 else GREY)
+        box(s_hard, x, 1.5 + r * 0.33, w - 0.04, 0.3, fill, text=[val], size=8.5, bold_first=False,
+            color=WHITE if r == 0 else INK, anchor=MSO_ANCHOR.MIDDLE)
+        x += w
+tb(s_hard, 0.34, 3.6, 9.3, 1.7, [
+    [("What changed. ", {"bold": True, "color": INK}),
+     ("The agent's code now runs in a separate, unprivileged process; a source guard rejects code that hooks into the "
+      "test framework; canary tests that must fail run under random names; mutation testing blocks shipping below 0.8; "
+      "backward-compatibility tests pin default behaviour; every example in a task description is executed against "
+      "the reference (G6 corrected 8 wrong outputs).", {})],
+    [("Reproduce it. ", {"bold": True, "color": INK}),
+     ("make attack  ·  make demo-live  ·  evidence/review-hardening.md", {"font": MONO})],
+], size=9)
+notes(s_hard, "Say it openly: an independent review broke the first version with a reward hack and two weak tests. "
+              "We closed all of them and the same attacks now fail. Live: make attack.")
+
 # ---------------- reorder ----------------
 def el_for(slide):
     for el in prs.slides._sldIdLst:
@@ -535,7 +576,7 @@ def el_for(slide):
             return el
 
 
-for sl, anchor in ((s_prob, S[1]), (s_ex, S[4]), (s_tasks, s_ex), (s_val, s_tasks), (s_road, S[8])):
+for sl, anchor in ((s_prob, S[1]), (s_ex, S[4]), (s_tasks, s_ex), (s_val, s_tasks), (s_hard, s_val), (s_road, S[8])):
     e = el_for(sl)
     prs.slides._sldIdLst.remove(e)
     el_for(anchor).addnext(e)

@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "tasks-seed11/click-envvar-source-prefix-filter-cf19179"
+    },
+    "trial_name": "click-envvar-source-prefix-filte__NVsMv5h",
+    "trials_dir": "evidence/harbor/click-envvar-source-prefix-filter-cf19179/oracle-2/2026-12-08__19-44-05",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "27285311-9d3a-4e31-9b30-b86f808d23e8"
+}

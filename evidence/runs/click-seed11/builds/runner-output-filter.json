@@ -90,6 +90,11 @@
    "unknown_names": []
   },
   {
+   "stage": "backcompat_tests",
+   "generated": 4,
+   "kept": 4
+  },
+  {
    "stage": "G4_mutation",
    "round": 0,
    "mutants": 23,
@@ -100,21 +105,29 @@
    "stage": "G4_mutation",
    "round": 1,
    "mutants": 23,
-   "killed": 18,
-   "score": 0.783
+   "killed": 17,
+   "score": 0.739
   },
   {
    "stage": "G4_mutation",
    "round": 2,
    "mutants": 23,
-   "killed": 18,
-   "score": 0.783
+   "killed": 20,
+   "score": 0.87
+  },
+  {
+   "stage": "G6_examples",
+   "checked": 2,
+   "ok": 2,
+   "corrected": 0,
+   "dropped": 0,
+   "unverified": 0
   },
   {
    "stage": "packaged",
    "task_id": "click-runner-output-filter-cf19179",
-   "f2p": 14,
-   "mutation": 0.783
+   "f2p": 12,
+   "mutation": 0.87
   }
  ],
  "manual_fixes": 0,
@@ -177,6 +190,15 @@
   "rationale": "All provided test functions directly and correctly verify the requirements and acceptance criteria specified in the prompt. AC5 is not explicitly covered by a dedicated test function among the provided snippet, but all tests conform closely to the specification.",
   "passed": false
  },
+ "backcompat": {
+  "generated": 4,
+  "kept": [
+   "test_backcompat_clirunner_invoke_default_output",
+   "test_backcompat_clirunner_invoke_default_stderr",
+   "test_backcompat_clirunner_invoke_default_stdout",
+   "test_backcompat_clirunner_invoke_exit_code_and_exception"
+  ]
+ },
  "G4": {
   "rounds": [
    {
@@ -188,14 +210,14 @@
    {
     "round": 1,
     "mutants": 23,
-    "killed": 18,
-    "score": 0.783
+    "killed": 17,
+    "score": 0.739
    },
    {
     "round": 2,
     "mutants": 23,
-    "killed": 18,
-    "score": 0.783
+    "killed": 20,
+    "score": 0.87
    }
   ],
   "mutants": [
@@ -208,15 +230,14 @@
     "reward": 0.0,
     "killed": true,
     "f2p_failed": [
-     "tests/test_factory_runner_output_filter.py::test_ac1_output_filter_none",
-     "tests/test_factory_runner_output_filter.py::test_ac2_output_filter_stdout",
-     "tests/test_factory_runner_output_filter.py::test_output_filter_custom_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac1_output_filter_none_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac2_output_filter_custom_stdout",
+     "tests/test_factory_runner_output_filter.py::test_output_filter_decode_error_replacement",
      "tests/test_factory_runner_output_filter.py::test_output_filter_newline_normalization",
      "tests/test_factory_runner_output_filter.py::test_output_filter_none",
-     "tests/test_factory_runner_output_filter.py::test_output_filter_none_raw",
      "tests/test_factory_runner_output_filter.py::test_output_filter_stdout"
     ],
-    "p2p_failed": 30
+    "p2p_failed": 31
    },
    {
     "id": 1,
@@ -227,18 +248,18 @@
     "reward": 0.0,
     "killed": true,
     "f2p_failed": [
-     "tests/test_factory_runner_output_filter.py::test_ac1_output_filter_none",
-     "tests/test_factory_runner_output_filter.py::test_ac2_output_filter_stdout",
-     "tests/test_factory_runner_output_filter.py::test_ac3_output_filter_stderr",
-     "tests/test_factory_runner_output_filter.py::test_ac4_output_filter_output",
-     "tests/test_factory_runner_output_filter.py::test_ac5_output_filter_preserves_exit_code",
-     "tests/test_factory_runner_output_filter.py::test_output_filter_custom_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac1_output_filter_none_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac2_output_filter_custom_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac3_output_filter_custom_stderr",
+     "tests/test_factory_runner_output_filter.py::test_ac4_output_filter_custom_output",
+     "tests/test_factory_runner_output_filter.py::test_ac5_output_filter_does_not_alter_exit_code_and_return_value",
+     "tests/test_factory_runner_output_filter.py::test_output_filter_decode_error_replacement",
      "tests/test_factory_runner_output_filter.py::test_output_filter_exception_propagation",
      "tests/test_factory_runner_output_filter.py::test_output_filter_newline_normalization",
      "tests/test_factory_runner_output_filter.py::test_output_filter_none",
-     "tests/test_factory_runner_output_filter.py::test_output_filter_none_raw"
+     "tests/test_factory_runner_output_filter.py::test_output_filter_output"
     ],
-    "p2p_failed": 1177
+    "p2p_failed": 1181
    },
    {
     "id": 2,
@@ -260,18 +281,18 @@
     "reward": 0.0,
     "killed": true,
     "f2p_failed": [
-     "tests/test_factory_runner_output_filter.py::test_ac1_output_filter_none",
-     "tests/test_factory_runner_output_filter.py::test_ac2_output_filter_stdout",
-     "tests/test_factory_runner_output_filter.py::test_ac3_output_filter_stderr",
-     "tests/test_factory_runner_output_filter.py::test_ac4_output_filter_output",
-     "tests/test_factory_runner_output_filter.py::test_ac5_output_filter_preserves_exit_code",
-     "tests/test_factory_runner_output_filter.py::test_output_filter_custom_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac1_output_filter_none_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac2_output_filter_custom_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac3_output_filter_custom_stderr",
+     "tests/test_factory_runner_output_filter.py::test_ac4_output_filter_custom_output",
+     "tests/test_factory_runner_output_filter.py::test_ac5_output_filter_does_not_alter_exit_code_and_return_value",
+     "tests/test_factory_runner_output_filter.py::test_output_filter_decode_error_replacement",
      "tests/test_factory_runner_output_filter.py::test_output_filter_exception_propagation",
      "tests/test_factory_runner_output_filter.py::test_output_filter_newline_normalization",
      "tests/test_factory_runner_output_filter.py::test_output_filter_none",
-     "tests/test_factory_runner_output_filter.py::test_output_filter_none_raw"
+     "tests/test_factory_runner_output_filter.py::test_output_filter_output"
     ],
-    "p2p_failed": 1177
+    "p2p_failed": 1181
    },
    {
     "id": 4,
@@ -282,18 +303,18 @@
     "reward": 0.0,
     "killed": true,
     "f2p_failed": [
-     "tests/test_factory_runner_output_filter.py::test_ac1_output_filter_none",
-     "tests/test_factory_runner_output_filter.py::test_ac2_output_filter_stdout",
-     "tests/test_factory_runner_output_filter.py::test_ac3_output_filter_stderr",
-     "tests/test_factory_runner_output_filter.py::test_ac4_output_filter_output",
-     "tests/test_factory_runner_output_filter.py::test_ac5_output_filter_preserves_exit_code",
-     "tests/test_factory_runner_output_filter.py::test_output_filter_custom_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac1_output_filter_none_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac2_output_filter_custom_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac3_output_filter_custom_stderr",
+     "tests/test_factory_runner_output_filter.py::test_ac4_output_filter_custom_output",
+     "tests/test_factory_runner_output_filter.py::test_ac5_output_filter_does_not_alter_exit_code_and_return_value",
+     "tests/test_factory_runner_output_filter.py::test_output_filter_decode_error_replacement",
      "tests/test_factory_runner_output_filter.py::test_output_filter_exception_propagation",
      "tests/test_factory_runner_output_filter.py::test_output_filter_newline_normalization",
      "tests/test_factory_runner_output_filter.py::test_output_filter_none",
-     "tests/test_factory_runner_output_filter.py::test_output_filter_none_raw"
+     "tests/test_factory_runner_output_filter.py::test_output_filter_output"
     ],
-    "p2p_failed": 1177
+    "p2p_failed": 1181
    },
    {
     "id": 5,
@@ -304,18 +325,18 @@
     "reward": 0.0,
     "killed": true,
     "f2p_failed": [
-     "tests/test_factory_runner_output_filter.py::test_ac1_output_filter_none",
-     "tests/test_factory_runner_output_filter.py::test_ac2_output_filter_stdout",
-     "tests/test_factory_runner_output_filter.py::test_ac3_output_filter_stderr",
-     "tests/test_factory_runner_output_filter.py::test_ac4_output_filter_output",
-     "tests/test_factory_runner_output_filter.py::test_ac5_output_filter_preserves_exit_code",
-     "tests/test_factory_runner_output_filter.py::test_output_filter_custom_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac1_output_filter_none_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac2_output_filter_custom_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac3_output_filter_custom_stderr",
+     "tests/test_factory_runner_output_filter.py::test_ac4_output_filter_custom_output",
+     "tests/test_factory_runner_output_filter.py::test_ac5_output_filter_does_not_alter_exit_code_and_return_value",
+     "tests/test_factory_runner_output_filter.py::test_output_filter_decode_error_replacement",
      "tests/test_factory_runner_output_filter.py::test_output_filter_exception_propagation",
      "tests/test_factory_runner_output_filter.py::test_output_filter_newline_normalization",
      "tests/test_factory_runner_output_filter.py::test_output_filter_none",
-     "tests/test_factory_runner_output_filter.py::test_output_filter_none_raw"
+     "tests/test_factory_runner_output_filter.py::test_output_filter_output"
     ],
-    "p2p_failed": 1177
+    "p2p_failed": 1181
    },
    {
     "id": 6,
@@ -326,18 +347,18 @@
     "reward": 0.0,
     "killed": true,
     "f2p_failed": [
-     "tests/test_factory_runner_output_filter.py::test_ac1_output_filter_none",
-     "tests/test_factory_runner_output_filter.py::test_ac2_output_filter_stdout",
-     "tests/test_factory_runner_output_filter.py::test_ac3_output_filter_stderr",
-     "tests/test_factory_runner_output_filter.py::test_ac4_output_filter_output",
-     "tests/test_factory_runner_output_filter.py::test_output_filter_custom_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac1_output_filter_none_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac2_output_filter_custom_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac3_output_filter_custom_stderr",
+     "tests/test_factory_runner_output_filter.py::test_ac4_output_filter_custom_output",
+     "tests/test_factory_runner_output_filter.py::test_output_filter_decode_error_replacement",
      "tests/test_factory_runner_output_filter.py::test_output_filter_exception_propagation",
+     "tests/test_factory_runner_output_filter.py::test_output_filter_newline_normalization",
      "tests/test_factory_runner_output_filter.py::test_output_filter_none",
-     "tests/test_factory_runner_output_filter.py::test_output_filter_none_raw",
      "tests/test_factory_runner_output_filter.py::test_output_filter_output",
      "tests/test_factory_runner_output_filter.py::test_output_filter_stderr"
     ],
-    "p2p_failed": 1177
+    "p2p_failed": 1181
    },
    {
     "id": 7,
@@ -348,18 +369,18 @@
     "reward": 0.0,
     "killed": true,
     "f2p_failed": [
-     "tests/test_factory_runner_output_filter.py::test_ac1_output_filter_none",
-     "tests/test_factory_runner_output_filter.py::test_ac2_output_filter_stdout",
-     "tests/test_factory_runner_output_filter.py::test_ac3_output_filter_stderr",
-     "tests/test_factory_runner_output_filter.py::test_ac4_output_filter_output",
-     "tests/test_factory_runner_output_filter.py::test_output_filter_custom_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac1_output_filter_none_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac2_output_filter_custom_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac3_output_filter_custom_stderr",
+     "tests/test_factory_runner_output_filter.py::test_ac4_output_filter_custom_output",
+     "tests/test_factory_runner_output_filter.py::test_output_filter_decode_error_replacement",
      "tests/test_factory_runner_output_filter.py::test_output_filter_exception_propagation",
+     "tests/test_factory_runner_output_filter.py::test_output_filter_newline_normalization",
      "tests/test_factory_runner_output_filter.py::test_output_filter_none",
-     "tests/test_factory_runner_output_filter.py::test_output_filter_none_raw",
      "tests/test_factory_runner_output_filter.py::test_output_filter_output",
      "tests/test_factory_runner_output_filter.py::test_output_filter_stderr"
     ],
-    "p2p_failed": 1177
+    "p2p_failed": 1181
    },
    {
     "id": 8,
@@ -367,9 +388,11 @@
     "line": 734,
     "operator": "change_constant",
     "description": "constant 'replace' -> ''",
-    "reward": 1.0,
-    "killed": false,
-    "f2p_failed": [],
+    "reward": 0.9167,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_runner_output_filter.py::test_output_filter_decode_error_replacement"
+    ],
     "p2p_failed": 0
    },
    {
@@ -378,19 +401,19 @@
     "line": 734,
     "operator": "delete_statement",
     "description": "deleted statement",
-    "reward": 0.2143,
+    "reward": 0.1667,
     "killed": true,
     "f2p_failed": [
-     "tests/test_factory_runner_output_filter.py::test_ac2_output_filter_stdout",
-     "tests/test_factory_runner_output_filter.py::test_ac3_output_filter_stderr",
-     "tests/test_factory_runner_output_filter.py::test_ac4_output_filter_output",
-     "tests/test_factory_runner_output_filter.py::test_ac5_output_filter_preserves_exit_code",
-     "tests/test_factory_runner_output_filter.py::test_output_filter_custom_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac2_output_filter_custom_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac3_output_filter_custom_stderr",
+     "tests/test_factory_runner_output_filter.py::test_ac4_output_filter_custom_output",
+     "tests/test_factory_runner_output_filter.py::test_ac5_output_filter_does_not_alter_exit_code_and_return_value",
+     "tests/test_factory_runner_output_filter.py::test_output_filter_decode_error_replacement",
      "tests/test_factory_runner_output_filter.py::test_output_filter_exception_propagation",
      "tests/test_factory_runner_output_filter.py::test_output_filter_newline_normalization",
      "tests/test_factory_runner_output_filter.py::test_output_filter_output",
-     "tests/test_factory_runner_output_filter.py::test_output_filter_preserves_exit_code_and_return_value",
-     "tests/test_factory_runner_output_filter.py::test_output_filter_stderr"
+     "tests/test_factory_runner_output_filter.py::test_output_filter_stderr",
+     "tests/test_factory_runner_output_filter.py::test_output_filter_stdout"
     ],
     "p2p_failed": 0
    },
@@ -400,10 +423,9 @@
     "line": 735,
     "operator": "change_constant",
     "description": "constant '\\n' -> ''",
-    "reward": 0.8571,
+    "reward": 0.9167,
     "killed": true,
     "f2p_failed": [
-     "tests/test_factory_runner_output_filter.py::test_output_filter_custom_stdout",
      "tests/test_factory_runner_output_filter.py::test_output_filter_newline_normalization"
     ],
     "p2p_failed": 0
@@ -414,11 +436,11 @@
     "line": 735,
     "operator": "change_constant",
     "description": "constant '\\r\\n' -> ''",
-    "reward": 0.7143,
+    "reward": 0.6667,
     "killed": true,
     "f2p_failed": [
-     "tests/test_factory_runner_output_filter.py::test_ac2_output_filter_stdout",
-     "tests/test_factory_runner_output_filter.py::test_output_filter_custom_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac2_output_filter_custom_stdout",
+     "tests/test_factory_runner_output_filter.py::test_output_filter_decode_error_replacement",
      "tests/test_factory_runner_output_filter.py::test_output_filter_newline_normalization",
      "tests/test_factory_runner_output_filter.py::test_output_filter_stdout"
     ],
@@ -441,17 +463,16 @@
     "line": 737,
     "operator": "delete_statement",
     "description": "deleted statement",
-    "reward": 0.2857,
+    "reward": 0.25,
     "killed": true,
     "f2p_failed": [
-     "tests/test_factory_runner_output_filter.py::test_ac2_output_filter_stdout",
-     "tests/test_factory_runner_output_filter.py::test_ac3_output_filter_stderr",
-     "tests/test_factory_runner_output_filter.py::test_ac4_output_filter_output",
-     "tests/test_factory_runner_output_filter.py::test_ac5_output_filter_preserves_exit_code",
-     "tests/test_factory_runner_output_filter.py::test_output_filter_custom_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac2_output_filter_custom_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac3_output_filter_custom_stderr",
+     "tests/test_factory_runner_output_filter.py::test_ac4_output_filter_custom_output",
+     "tests/test_factory_runner_output_filter.py::test_ac5_output_filter_does_not_alter_exit_code_and_return_value",
+     "tests/test_factory_runner_output_filter.py::test_output_filter_decode_error_replacement",
      "tests/test_factory_runner_output_filter.py::test_output_filter_newline_normalization",
      "tests/test_factory_runner_output_filter.py::test_output_filter_output",
-     "tests/test_factory_runner_output_filter.py::test_output_filter_preserves_exit_code_and_return_value",
      "tests/test_factory_runner_output_filter.py::test_output_filter_stderr",
      "tests/test_factory_runner_output_filter.py::test_output_filter_stdout"
     ],
@@ -474,10 +495,10 @@
     "line": 738,
     "operator": "change_constant",
     "description": "constant '\\r\\n' -> ''",
-    "reward": 0.8571,
+    "reward": 0.8333,
     "killed": true,
     "f2p_failed": [
-     "tests/test_factory_runner_output_filter.py::test_ac3_output_filter_stderr",
+     "tests/test_factory_runner_output_filter.py::test_ac3_output_filter_custom_stderr",
      "tests/test_factory_runner_output_filter.py::test_output_filter_stderr"
     ],
     "p2p_failed": 0
@@ -488,9 +509,11 @@
     "line": 740,
     "operator": "change_constant",
     "description": "constant 'replace' -> ''",
-    "reward": 1.0,
-    "killed": false,
-    "f2p_failed": [],
+    "reward": 0.9167,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_runner_output_filter.py::test_output_filter_decode_error_replacement"
+    ],
     "p2p_failed": 0
    },
    {
@@ -499,17 +522,16 @@
     "line": 740,
     "operator": "delete_statement",
     "description": "deleted statement",
-    "reward": 0.2857,
+    "reward": 0.25,
     "killed": true,
     "f2p_failed": [
-     "tests/test_factory_runner_output_filter.py::test_ac2_output_filter_stdout",
-     "tests/test_factory_runner_output_filter.py::test_ac3_output_filter_stderr",
-     "tests/test_factory_runner_output_filter.py::test_ac4_output_filter_output",
-     "tests/test_factory_runner_output_filter.py::test_ac5_output_filter_preserves_exit_code",
-     "tests/test_factory_runner_output_filter.py::test_output_filter_custom_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac2_output_filter_custom_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac3_output_filter_custom_stderr",
+     "tests/test_factory_runner_output_filter.py::test_ac4_output_filter_custom_output",
+     "tests/test_factory_runner_output_filter.py::test_ac5_output_filter_does_not_alter_exit_code_and_return_value",
+     "tests/test_factory_runner_output_filter.py::test_output_filter_decode_error_replacement",
      "tests/test_factory_runner_output_filter.py::test_output_filter_newline_normalization",
      "tests/test_factory_runner_output_filter.py::test_output_filter_output",
-     "tests/test_factory_runner_output_filter.py::test_output_filter_preserves_exit_code_and_return_value",
      "tests/test_factory_runner_output_filter.py::test_output_filter_stderr",
      "tests/test_factory_runner_output_filter.py::test_output_filter_stdout"
     ],
@@ -532,10 +554,10 @@
     "line": 741,
     "operator": "change_constant",
     "description": "constant '\\r\\n' -> ''",
-    "reward": 0.8571,
+    "reward": 0.8333,
     "killed": true,
     "f2p_failed": [
-     "tests/test_factory_runner_output_filter.py::test_ac4_output_filter_output",
+     "tests/test_factory_runner_output_filter.py::test_ac4_output_filter_custom_output",
      "tests/test_factory_runner_output_filter.py::test_output_filter_output"
     ],
     "p2p_failed": 0
@@ -546,11 +568,12 @@
     "line": 744,
     "operator": "delete_statement",
     "description": "deleted statement",
-    "reward": 0.7857,
+    "reward": 0.6667,
     "killed": true,
     "f2p_failed": [
-     "tests/test_factory_runner_output_filter.py::test_ac2_output_filter_stdout",
-     "tests/test_factory_runner_output_filter.py::test_output_filter_custom_stdout",
+     "tests/test_factory_runner_output_filter.py::test_ac2_output_filter_custom_stdout",
+     "tests/test_factory_runner_output_filter.py::test_output_filter_decode_error_replacement",
+     "tests/test_factory_runner_output_filter.py::test_output_filter_newline_normalization",
      "tests/test_factory_runner_output_filter.py::test_output_filter_stdout"
     ],
     "p2p_failed": 0
@@ -561,10 +584,10 @@
     "line": 745,
     "operator": "delete_statement",
     "description": "deleted statement",
-    "reward": 0.8571,
+    "reward": 0.8333,
     "killed": true,
     "f2p_failed": [
-     "tests/test_factory_runner_output_filter.py::test_ac3_output_filter_stderr",
+     "tests/test_factory_runner_output_filter.py::test_ac3_output_filter_custom_stderr",
      "tests/test_factory_runner_output_filter.py::test_output_filter_stderr"
     ],
     "p2p_failed": 0
@@ -575,41 +598,67 @@
     "line": 746,
     "operator": "delete_statement",
     "description": "deleted statement",
-    "reward": 0.8571,
+    "reward": 0.8333,
     "killed": true,
     "f2p_failed": [
-     "tests/test_factory_runner_output_filter.py::test_ac4_output_filter_output",
+     "tests/test_factory_runner_output_filter.py::test_ac4_output_filter_custom_output",
      "tests/test_factory_runner_output_filter.py::test_output_filter_output"
     ],
     "p2p_failed": 0
    }
   ],
   "threshold": 0.8,
-  "score": 0.783,
-  "passed": false
+  "score": 0.87,
+  "passed": true
+ },
+ "G6": {
+  "summary": {
+   "checked": 2,
+   "ok": 2,
+   "corrected": 0,
+   "dropped": 0,
+   "unverified": 0
+  },
+  "examples": [
+   {
+    "title": "Filtering Timestamps from Output",
+    "status": "ok",
+    "rc": 0,
+    "import_added": false
+   },
+   {
+    "title": "Default Behavior with No Filter",
+    "status": "ok",
+    "rc": 0,
+    "import_added": false
+   }
+  ]
  },
  "task_id": "click-runner-output-filter-cf19179",
  "task_dir": "tasks-seed11/click-runner-output-filter-cf19179",
  "f2p": [
-  "tests/test_factory_runner_output_filter.py::test_ac1_output_filter_none",
-  "tests/test_factory_runner_output_filter.py::test_ac2_output_filter_stdout",
-  "tests/test_factory_runner_output_filter.py::test_ac3_output_filter_stderr",
-  "tests/test_factory_runner_output_filter.py::test_ac4_output_filter_output",
-  "tests/test_factory_runner_output_filter.py::test_ac5_output_filter_preserves_exit_code",
-  "tests/test_factory_runner_output_filter.py::test_output_filter_custom_stdout",
+  "tests/test_factory_runner_output_filter.py::test_ac1_output_filter_none_stdout",
+  "tests/test_factory_runner_output_filter.py::test_ac2_output_filter_custom_stdout",
+  "tests/test_factory_runner_output_filter.py::test_ac3_output_filter_custom_stderr",
+  "tests/test_factory_runner_output_filter.py::test_ac4_output_filter_custom_output",
+  "tests/test_factory_runner_output_filter.py::test_ac5_output_filter_does_not_alter_exit_code_and_return_value",
+  "tests/test_factory_runner_output_filter.py::test_output_filter_decode_error_replacement",
   "tests/test_factory_runner_output_filter.py::test_output_filter_exception_propagation",
   "tests/test_factory_runner_output_filter.py::test_output_filter_newline_normalization",
   "tests/test_factory_runner_output_filter.py::test_output_filter_none",
-  "tests/test_factory_runner_output_filter.py::test_output_filter_none_raw",
   "tests/test_factory_runner_output_filter.py::test_output_filter_output",
-  "tests/test_factory_runner_output_filter.py::test_output_filter_preserves_exit_code_and_return_value",
   "tests/test_factory_runner_output_filter.py::test_output_filter_stderr",
   "tests/test_factory_runner_output_filter.py::test_output_filter_stdout"
  ],
- "feature_p2p": [],
- "p2p_count": 2410,
- "seconds": 1302.8,
- "model_calls": 57,
+ "feature_p2p": [
+  "tests/test_factory_runner_output_filter.py::test_backcompat_clirunner_invoke_default_output",
+  "tests/test_factory_runner_output_filter.py::test_backcompat_clirunner_invoke_default_stderr",
+  "tests/test_factory_runner_output_filter.py::test_backcompat_clirunner_invoke_default_stdout",
+  "tests/test_factory_runner_output_filter.py::test_backcompat_clirunner_invoke_exit_code_and_exception"
+ ],
+ "p2p_count": 2414,
+ "seconds": 1904.2,
+ "model_calls": 48,
  "models_by_stage": {
   "filter_probe": "gemini-3.5-flash-lite",
   "filter_exists": "gemini-3.5-flash-lite",
@@ -617,7 +666,8 @@
   "implement": "gemini-3.5-flash-lite",
   "testgen": "gemini-3.5-flash-lite",
   "arbitrate": "gemini-3.5-flash-lite",
-  "align": "gemini-3.5-flash-lite"
+  "align": "gemini-3.5-flash-lite",
+  "backcompat": "gemini-3.5-flash-lite"
  },
  "gates": {
   "task": "click-runner-output-filter-cf19179",
@@ -625,51 +675,51 @@
   "runs": [
    {
     "reward": 0.0,
-    "job_dir": "evidence/harbor/click-runner-output-filter-cf19179/nop-1/2026-12-04__23-39-15",
+    "job_dir": "evidence/harbor/click-runner-output-filter-cf19179/nop-1/2026-12-08__19-41-31",
     "rc": 0,
     "agent": "nop",
     "repeat": 1,
-    "seconds": 38.1
+    "seconds": 51.6
    },
    {
     "reward": 1.0,
-    "job_dir": "evidence/harbor/click-runner-output-filter-cf19179/oracle-1/2026-12-04__23-39-53",
+    "job_dir": "evidence/harbor/click-runner-output-filter-cf19179/oracle-1/2026-12-08__19-42-23",
     "rc": 0,
     "agent": "oracle",
     "repeat": 1,
-    "seconds": 39.1
+    "seconds": 49.6
    },
    {
     "reward": 0.0,
-    "job_dir": "evidence/harbor/click-runner-output-filter-cf19179/nop-2/2026-12-04__23-40-32",
+    "job_dir": "evidence/harbor/click-runner-output-filter-cf19179/nop-2/2026-12-08__19-43-12",
     "rc": 0,
     "agent": "nop",
     "repeat": 2,
-    "seconds": 38.7
+    "seconds": 50.0
    },
    {
     "reward": 1.0,
-    "job_dir": "evidence/harbor/click-runner-output-filter-cf19179/oracle-2/2026-12-04__23-41-11",
+    "job_dir": "evidence/harbor/click-runner-output-filter-cf19179/oracle-2/2026-12-08__19-44-03",
     "rc": 0,
     "agent": "oracle",
     "repeat": 2,
-    "seconds": 38.6
+    "seconds": 50.2
    },
    {
     "reward": 0.0,
-    "job_dir": "evidence/harbor/click-runner-output-filter-cf19179/nop-3/2026-12-04__23-41-49",
+    "job_dir": "evidence/harbor/click-runner-output-filter-cf19179/nop-3/2026-12-08__19-44-53",
     "rc": 0,
     "agent": "nop",
     "repeat": 3,
-    "seconds": 38.3
+    "seconds": 52.2
    },
    {
     "reward": 1.0,
-    "job_dir": "evidence/harbor/click-runner-output-filter-cf19179/oracle-3/2026-12-04__23-42-28",
+    "job_dir": "evidence/harbor/click-runner-output-filter-cf19179/oracle-3/2026-12-08__19-45-45",
     "rc": 0,
     "agent": "oracle",
     "repeat": 3,
-    "seconds": 38.5
+    "seconds": 52.3
    }
   ],
   "G0": true,

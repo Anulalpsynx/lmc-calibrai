@@ -5,19 +5,35 @@
  "replay": false,
  "candidates": 12,
  "selected": 9,
- "built": 7,
- "shipped": 7,
+ "built": 3,
+ "shipped": 3,
  "discarded": [
+  {
+   "slug": "context-default-provider",
+   "reason": "G4: mutation score 0.292 below 0.8 after 4 test-repair rounds"
+  },
   {
    "slug": "multi-select-prompt",
    "reason": "reference implementation breaks 1763 existing tests"
   },
   {
+   "slug": "interactive-default-option",
+   "reason": "G4: mutation score 0.792 below 0.8 after 4 test-repair rounds"
+  },
+  {
    "slug": "context-aware-help-section-sorting",
    "reason": "reference implementation did not pass click's existing suite within the iteration limit"
+  },
+  {
+   "slug": "ansi-stripped-confirmation-prompts",
+   "reason": "G4: mutation score 0.5 below 0.8 after 4 test-repair rounds"
+  },
+  {
+   "slug": "help-page-footer-banner",
+   "reason": "G4: mutation score 0.667 below 0.8 after 4 test-repair rounds"
   }
  ],
  "failed_gates": [],
- "model_calls_this_run": 147,
- "seconds": 2657.6
+ "model_calls_this_run": 0,
+ "seconds": 320.9
 }

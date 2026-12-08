@@ -43,6 +43,8 @@ make setup                      # uv sync: installs harbor==0.25.0 and the facto
 make validate                   # judges' exact nop/oracle commands on every task in tasks/ (no keys needed)
 make test                       # factory unit tests
 make replay                     # rebuild all tasks from the committed model cache (no keys needed)
+make attack                     # reward hacks and wrong fixes graded by the tasks' own verifiers (all must fail)
+make demo-live                  # safe live demo: replay one task, nop/oracle, attacks (recorded video is the fallback)
 ```
 
 To **generate** new tasks you need one model backend (see Profiles):
@@ -61,17 +63,17 @@ make report                     # evidence/report.md + evidence/report.html
 | **F2P** (fail to pass) | hidden feature tests: fail on the untouched code, must pass once the feature is built |
 | **P2P** (pass to pass) | click's existing tests (2,410): every one must keep passing, otherwise the reward is 0.0 |
 | **nop / oracle** | reference agents: nop changes nothing (must score 0.0), oracle applies the reference solution (must score 1.0) |
-| **G0–G6** | the automatic gates every task passes before it ships (lint, nop, oracle, repeat, mutation, alignment, spec examples); see [`TECHNICAL.md`](TECHNICAL.md) §4 |
+| **G0–G6** | the automatic gates every task passes before it ships (lint, nop, oracle, repeat, mutation ≥ 0.8 (blocking), alignment, spec examples); see [`TECHNICAL.md`](TECHNICAL.md) §4 |
 | **Anti-tamper** | the verifier rejects agent code that hooks into pytest, and canary tests that must fail catch forged results (§4) |
 
 ## What is in this repository
 
 | path | contents |
 |---|---|
-| `tasks/` | **the submission set**: 5 tasks from the definitive run (seed 7), each nop 0.0 / oracle 1.0 ×3, lint clean |
-| `tasks-seed11/` | 7 more tasks from a second seed (11), same gates passed; shows the factory keeps producing distinct tasks |
+| `tasks/` | **the submission set**: 5 tasks from the definitive run (seed 7), each nop 0.0 / oracle 1.0 ×3, lint clean, mutation score ≥ 0.8 |
+| `tasks-seed11/`, `tasks-seed13/` | 3 + 1 more tasks from seeds 11 and 13, same gates passed (the stricter mutation gate dropped 4 of the 7 earlier seed-11 tasks; seed 13 was run to add more) |
 | `evidence/report.md`, `report.html` | definitive run: funnel, per-task table, mutation, readiness, variation, failures, repeatability |
-| `evidence/report-seed11.md`, `.html` | the same for the second seed |
+| `evidence/report-seed11.md`, `report-seed13.md` | the same for seeds 11 and 13 |
 | `evidence/harbor/` | raw Harbor job outputs of the judges' commands for every task in `tasks/` |
 | `hardening/` | review-hardening hidden tests (added after an independent review; see TECHNICAL.md §4) |
 | `web/` | source of the live in-browser prototype (GitHub Pages `/app/`); `scripts/build_web_tasks.py` builds its task data |

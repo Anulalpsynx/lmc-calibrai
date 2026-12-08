@@ -71,3 +71,39 @@ def test_parameter_sources_default_fallback(runner):
 
     result = runner.invoke(cli, [], standalone_mode=False)
     assert result.exit_code == 0
+
+
+def test_backcompat_option_basic(runner):
+    @click.command()
+    @click.option("--foo")
+    @click.option("--bar")
+    def cli(foo, bar):
+        click.echo(f"{foo}-{bar}")
+
+    result = runner.invoke(cli, ["--foo", "1", "--bar", "2"], standalone_mode=False)
+    assert result.exit_code == 0
+    assert result.output == "1-2\n"
+
+
+def test_backcompat_argument_basic(runner):
+    @click.command()
+    @click.argument("foo")
+    @click.argument("bar")
+    def cli(foo, bar):
+        click.echo(f"{foo}-{bar}")
+
+    result = runner.invoke(cli, ["a", "b"], standalone_mode=False)
+    assert result.exit_code == 0
+    assert result.output == "a-b\n"
+
+
+def test_backcompat_parameter_source(runner):
+    @click.command()
+    @click.option("--foo", default="default_val")
+    def cli(foo):
+        ctx = click.get_current_context()
+        click.echo(ctx.get_parameter_source("foo").name)
+
+    result = runner.invoke(cli, [], standalone_mode=False)
+    assert result.exit_code == 0
+    assert result.output.strip() == "DEFAULT"

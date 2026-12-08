@@ -4,51 +4,51 @@
  "runs": [
   {
    "reward": 0.0,
-   "job_dir": "evidence/harbor/click-runner-output-filter-cf19179/nop-1/2026-12-04__23-39-15",
+   "job_dir": "evidence/harbor/click-runner-output-filter-cf19179/nop-1/2026-12-08__19-41-31",
    "rc": 0,
    "agent": "nop",
    "repeat": 1,
-   "seconds": 38.1
+   "seconds": 51.6
   },
   {
    "reward": 1.0,
-   "job_dir": "evidence/harbor/click-runner-output-filter-cf19179/oracle-1/2026-12-04__23-39-53",
+   "job_dir": "evidence/harbor/click-runner-output-filter-cf19179/oracle-1/2026-12-08__19-42-23",
    "rc": 0,
    "agent": "oracle",
    "repeat": 1,
-   "seconds": 39.1
+   "seconds": 49.6
   },
   {
    "reward": 0.0,
-   "job_dir": "evidence/harbor/click-runner-output-filter-cf19179/nop-2/2026-12-04__23-40-32",
+   "job_dir": "evidence/harbor/click-runner-output-filter-cf19179/nop-2/2026-12-08__19-43-12",
    "rc": 0,
    "agent": "nop",
    "repeat": 2,
-   "seconds": 38.7
+   "seconds": 50.0
   },
   {
    "reward": 1.0,
-   "job_dir": "evidence/harbor/click-runner-output-filter-cf19179/oracle-2/2026-12-04__23-41-11",
+   "job_dir": "evidence/harbor/click-runner-output-filter-cf19179/oracle-2/2026-12-08__19-44-03",
    "rc": 0,
    "agent": "oracle",
    "repeat": 2,
-   "seconds": 38.6
+   "seconds": 50.2
   },
   {
    "reward": 0.0,
-   "job_dir": "evidence/harbor/click-runner-output-filter-cf19179/nop-3/2026-12-04__23-41-49",
+   "job_dir": "evidence/harbor/click-runner-output-filter-cf19179/nop-3/2026-12-08__19-44-53",
    "rc": 0,
    "agent": "nop",
    "repeat": 3,
-   "seconds": 38.3
+   "seconds": 52.2
   },
   {
    "reward": 1.0,
-   "job_dir": "evidence/harbor/click-runner-output-filter-cf19179/oracle-3/2026-12-04__23-42-28",
+   "job_dir": "evidence/harbor/click-runner-output-filter-cf19179/oracle-3/2026-12-08__19-45-45",
    "rc": 0,
    "agent": "oracle",
    "repeat": 3,
-   "seconds": 38.5
+   "seconds": 52.3
   }
  ],
  "G0": true,

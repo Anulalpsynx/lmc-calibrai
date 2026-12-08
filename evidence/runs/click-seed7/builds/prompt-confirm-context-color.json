@@ -219,6 +219,6 @@
   "passed": false
  },
  "discard_reason": "too few fail-to-pass tests after repair (2 < 4)",
- "seconds": 110.5,
- "model_calls": 6
+ "seconds": 216.8,
+ "model_calls": 0
 }

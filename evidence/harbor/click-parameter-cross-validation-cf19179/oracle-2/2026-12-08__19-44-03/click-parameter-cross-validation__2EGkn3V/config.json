@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "tasks-seed11/click-parameter-cross-validation-cf19179"
+    },
+    "trial_name": "click-parameter-cross-validation__2EGkn3V",
+    "trials_dir": "evidence/harbor/click-parameter-cross-validation-cf19179/oracle-2/2026-12-08__19-44-03",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "9157ff25-5b07-498f-9667-d4766b904251"
+}

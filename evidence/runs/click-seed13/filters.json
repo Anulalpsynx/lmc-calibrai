@@ -1,0 +1,440 @@
+{
+ "selected": [
+  3,
+  0,
+  5,
+  10,
+  1,
+  6,
+  9
+ ],
+ "log": [
+  {
+   "index": 0,
+   "slug": "option-value-separator",
+   "title": "Option Value Separator Support",
+   "cell": [
+    "option_argument_parsing",
+    "opt_in_behaviour_change"
+   ],
+   "quality": 4,
+   "rejected": false,
+   "reasons": [],
+   "selected": true
+  },
+  {
+   "index": 1,
+   "slug": "prompt-max-attempts",
+   "title": "Prompt Maximum Retry Limit",
+   "cell": [
+    "prompts_termui",
+    "opt_in_behaviour_change"
+   ],
+   "quality": 4,
+   "rejected": false,
+   "reasons": [],
+   "selected": true
+  },
+  {
+   "index": 2,
+   "slug": "ignore-empty-envvar",
+   "title": "Ignore Empty Environment Variables Parameter Flag",
+   "cell": [
+    "envvar_default_resolution",
+    "opt_in_behaviour_change"
+   ],
+   "quality": 4,
+   "rejected": true,
+   "reasons": [
+    "b: already supported at base (probe output already contains 'val=fallback': val=fallback)"
+   ],
+   "selected": false
+  },
+  {
+   "index": 3,
+   "slug": "choice-type-aliases",
+   "title": "Choice Parameter Type Aliases",
+   "cell": [
+    "parameter_types",
+    "opt_in_behaviour_change"
+   ],
+   "quality": 5,
+   "rejected": false,
+   "reasons": [],
+   "selected": true
+  },
+  {
+   "index": 4,
+   "slug": "clirunner-output-recording-interceptor",
+   "title": "CliRunner Output Recording Interceptor",
+   "cell": [
+    "testing_utilities",
+    "new_capability"
+   ],
+   "quality": 4,
+   "rejected": true,
+   "reasons": [
+    "b: already supported at base (probe output already contains 'Supported': Supported)"
+   ],
+   "selected": false
+  },
+  {
+   "index": 5,
+   "slug": "command-hook-pre-post-execution",
+   "title": "Command Hook Pre-Post Execution Middleware",
+   "cell": [
+    "commands_groups_context",
+    "new_capability"
+   ],
+   "quality": 4,
+   "rejected": false,
+   "reasons": [],
+   "selected": true
+  },
+  {
+   "index": 6,
+   "slug": "cross-parameter-mutually-exclusive-depen",
+   "title": "Cross-Parameter Mutually Exclusive Dependency Constraint",
+   "cell": [
+    "parameter_types",
+    "new_rule_or_constraint"
+   ],
+   "quality": 5,
+   "rejected": false,
+   "reasons": [],
+   "selected": true
+  },
+  {
+   "index": 7,
+   "slug": "dynamic-shell-completion-provider-integr",
+   "title": "Dynamic Shell Completion Provider Integration",
+   "cell": [
+    "shell_completion",
+    "new_interaction"
+   ],
+   "quality": 4,
+   "rejected": true,
+   "reasons": [
+    "b: already supported at base (probe output already contains 'fast': File \"/probe/probe.py\", line 20\n    os_env_val = {\"_CLI_COMPLETE\": \"complete_zsh\", \"COMP_WORDS\": \"cli\", \"--mode\", \"fast\", \"\"}\n                                                                               ^\nSyntaxError: ':' expected after dictionary key)"
+   ],
+   "selected": false
+  },
+  {
+   "index": 8,
+   "slug": "parameter-cross-validation",
+   "title": "Parameter Cross-Validation Constraints",
+   "cell": [
+    "envvar_default_resolution",
+    "new_rule_or_constraint"
+   ],
+   "quality": 4,
+   "rejected": true,
+   "reasons": [
+    "e: same task as [6] reworded (Both tasks describe parameter cross-validation constraints for mutually exclusive and dependent parameters, with Task 8 being a slightly more generalized or reworded version of Task 6.)"
+   ],
+   "selected": false
+  },
+  {
+   "index": 9,
+   "slug": "subcommand-invocation-interceptor",
+   "title": "Subcommand Invocation Interceptor Hook",
+   "cell": [
+    "commands_groups_context",
+    "opt_in_behaviour_change"
+   ],
+   "quality": 4,
+   "rejected": false,
+   "reasons": [],
+   "selected": true
+  },
+  {
+   "index": 10,
+   "slug": "dynamic-help-section-filtering",
+   "title": "Dynamic Help Section Ordering and Filtering",
+   "cell": [
+    "help_formatting",
+    "new_interaction"
+   ],
+   "quality": 4,
+   "rejected": false,
+   "reasons": [],
+   "selected": true
+  },
+  {
+   "index": 11,
+   "slug": "interactive-prompt-validation-limit",
+   "title": "Interactive Prompt Validation Retry Limit",
+   "cell": [
+    "prompts_termui",
+    "new_interaction"
+   ],
+   "quality": 4,
+   "rejected": false,
+   "reasons": [
+    "e: not selected (too similar to a selected task, or budget reached)"
+   ],
+   "selected": false
+  }
+ ],
+ "similarity": {
+  "0,1": 0.075,
+  "0,2": 0.2,
+  "0,3": 0.111,
+  "0,4": 0.053,
+  "0,5": 0.09,
+  "0,6": 0.126,
+  "0,7": 0.065,
+  "0,8": 0.108,
+  "0,9": 0.092,
+  "0,10": 0.11,
+  "0,11": 0.046,
+  "1,2": 0.071,
+  "1,3": 0.111,
+  "1,4": 0.06,
+  "1,5": 0.059,
+  "1,6": 0.043,
+  "1,7": 0.021,
+  "1,8": 0.066,
+  "1,9": 0.055,
+  "1,10": 0.044,
+  "1,11": 0.457,
+  "2,3": 0.094,
+  "2,4": 0.034,
+  "2,5": 0.149,
+  "2,6": 0.116,
+  "2,7": 0.044,
+  "2,8": 0.129,
+  "2,9": 0.091,
+  "2,10": 0.113,
+  "2,11": 0.035,
+  "3,4": 0.083,
+  "3,5": 0.052,
+  "3,6": 0.049,
+  "3,7": 0.03,
+  "3,8": 0.049,
+  "3,9": 0.04,
+  "3,10": 0.057,
+  "3,11": 0.075,
+  "4,5": 0.1,
+  "4,6": 0.045,
+  "4,7": 0.053,
+  "4,8": 0.074,
+  "4,9": 0.093,
+  "4,10": 0.081,
+  "4,11": 0.079,
+  "5,6": 0.203,
+  "5,7": 0.056,
+  "5,8": 0.208,
+  "5,9": 0.15,
+  "5,10": 0.205,
+  "5,11": 0.057,
+  "6,7": 0.066,
+  "6,8": 0.259,
+  "6,9": 0.113,
+  "6,10": 0.204,
+  "6,11": 0.047,
+  "7,8": 0.09,
+  "7,9": 0.074,
+  "7,10": 0.106,
+  "7,11": 0.026,
+  "8,9": 0.199,
+  "8,10": 0.288,
+  "8,11": 0.082,
+  "9,10": 0.239,
+  "9,11": 0.091,
+  "10,11": 0.059
+ },
+ "screen": {
+  "results": [
+   {
+    "index": 0,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "Adds a new feature for configuring option value separators rather than fixing existing incorrect behavior.",
+    "in_scope": true,
+    "scope_rationale": "Purely parsing and argument-processing feature, fully testable offline.",
+    "upstream_overlap": false,
+    "upstream_evidence": "No upstream commits touch option value separator support.",
+    "testable_offline": true,
+    "quality": 4
+   },
+   {
+    "index": 1,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "Adds a new opt-in parameter for maximum retry limits on prompts.",
+    "in_scope": true,
+    "scope_rationale": "Self-contained termui feature, testable offline.",
+    "upstream_overlap": false,
+    "upstream_evidence": "No upstream commit adds max_attempts for prompt().",
+    "testable_offline": true,
+    "quality": 4
+   },
+   {
+    "index": 2,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "Introduces a new flag to ignore empty environment variables.",
+    "in_scope": true,
+    "scope_rationale": "Modifies envvar parsing logic, testable offline.",
+    "upstream_overlap": false,
+    "upstream_evidence": "No upstream commits cover ignoring empty environment variables.",
+    "testable_offline": true,
+    "quality": 4
+   },
+   {
+    "index": 3,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "Adds alias support to click.Choice as a new capability.",
+    "in_scope": true,
+    "scope_rationale": "ParamType enhancement, fully testable offline.",
+    "upstream_overlap": false,
+    "upstream_evidence": "No upstream commits add choice alias mapping.",
+    "testable_offline": true,
+    "quality": 5
+   },
+   {
+    "index": 4,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "Adds a live stream interception capability to CliRunner.",
+    "in_scope": true,
+    "scope_rationale": "Testing utility enhancement, testable offline.",
+    "upstream_overlap": false,
+    "upstream_evidence": "Upstream changes add context_settings and stdin printing, but no stream callback interceptor.",
+    "testable_offline": true,
+    "quality": 4
+   },
+   {
+    "index": 5,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "Adds command pre- and post-execution hooks.",
+    "in_scope": true,
+    "scope_rationale": "Command execution lifecycle modification, testable offline.",
+    "upstream_overlap": false,
+    "upstream_evidence": "No upstream commits add command pre_run/post_run middleware.",
+    "testable_offline": true,
+    "quality": 4
+   },
+   {
+    "index": 6,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "Adds cross-parameter validation constraints and exclusive groups.",
+    "in_scope": true,
+    "scope_rationale": "Parser constraint feature, testable offline.",
+    "upstream_overlap": false,
+    "upstream_evidence": "No upstream commits cover exclusive parameter groups or dependency rules.",
+    "testable_offline": true,
+    "quality": 5
+   },
+   {
+    "index": 7,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "Integrates dynamic completion contexts into shell completion generation.",
+    "in_scope": true,
+    "scope_rationale": "Shell completion enhancement, testable offline.",
+    "upstream_overlap": false,
+    "upstream_evidence": "No upstream commits address dynamic context for shell completion providers.",
+    "testable_offline": true,
+    "quality": 4
+   },
+   {
+    "index": 8,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "Adds a parameter cross-validation constraint callback mechanism.",
+    "in_scope": true,
+    "scope_rationale": "Parameter validation enhancement, testable offline.",
+    "upstream_overlap": false,
+    "upstream_evidence": "No upstream commits add constraint hooks to Parameter.",
+    "testable_offline": true,
+    "quality": 4
+   },
+   {
+    "index": 9,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "Adds an opt-in subcommand interceptor hook on Group.",
+    "in_scope": true,
+    "scope_rationale": "Group invocation modification, testable offline.",
+    "upstream_overlap": false,
+    "upstream_evidence": "No upstream commits add a subcommand_interceptor to Group.",
+    "testable_offline": true,
+    "quality": 4
+   },
+   {
+    "index": 10,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "Adds dynamic help section ordering and filtering.",
+    "in_scope": true,
+    "scope_rationale": "Help formatting enhancement, testable offline.",
+    "upstream_overlap": false,
+    "upstream_evidence": "Upstream changes touch help line wrapping, but not section ordering/filtering.",
+    "testable_offline": true,
+    "quality": 4
+   },
+   {
+    "index": 11,
+    "is_bug_fix": false,
+    "bug_fix_rationale": "Adds a retry limit parameter to prompt and confirm.",
+    "in_scope": true,
+    "scope_rationale": "Termui enhancement, testable offline.",
+    "upstream_overlap": false,
+    "upstream_evidence": "No upstream commits add max_retries to prompt or confirm.",
+    "testable_offline": true,
+    "quality": 4
+   }
+  ]
+ },
+ "exists_checks": {
+  "3": {
+   "already_supported": false,
+   "evidence": "Choice.__init__ currently only accepts choices and case_sensitive, and there is no alias mapping logic in normalize_choice or convert.",
+   "is_bug_fix": false
+  },
+  "0": {
+   "already_supported": false,
+   "evidence": "Click's Option class and parameter type-casting do not support a `value_separator` attribute or string-splitting behavior prior to conversion as described in the proposal. Options with `multiple=True` collect individual CLI occurrences into a tuple (e.g., `('foo,bar', 'baz')`), whereas the proposed feature splits individual option arguments by `value_separator` into separate tokens before type conversion.",
+   "is_bug_fix": false
+  },
+  "2": {
+   "already_supported": true,
+   "evidence": "probe output already contains 'val=fallback': val=fallback",
+   "is_bug_fix": false
+  },
+  "8": {
+   "already_supported": false,
+   "evidence": "The codebase does not contain any parameter-level `constraint` attribute or validation hook evaluated after all parameter sources are resolved.",
+   "is_bug_fix": false
+  },
+  "5": {
+   "already_supported": false,
+   "evidence": "Click does not natively support pre_run/post_run middleware hooks out of the box. Examining Command.__init__ in core.py shows no parameters or attributes for pre_run or post_run callback execution.",
+   "is_bug_fix": false
+  },
+  "10": {
+   "already_supported": false,
+   "evidence": "Click currently hardcodes the rendering order and inclusion of help sections in Command.format_help and Group.format_options (e.g., format_usage, format_help_text, format_arguments, format_options, format_epilog, format_commands) without any mechanism for custom section ordering or filtering via attributes or context settings.",
+   "is_bug_fix": false
+  },
+  "1": {
+   "already_supported": false,
+   "evidence": "The prompt() function currently loops infinitely with `while True:` and contains no logic to track attempts, accept a `max_attempts` parameter, raise ValueError for non-positive values, or raise UsageError when max attempts are exceeded.",
+   "is_bug_fix": false
+  },
+  "4": {
+   "already_supported": true,
+   "evidence": "probe output already contains 'Supported': Supported",
+   "is_bug_fix": false
+  },
+  "7": {
+   "already_supported": true,
+   "evidence": "probe output already contains 'fast': File \"/probe/probe.py\", line 20\n    os_env_val = {\"_CLI_COMPLETE\": \"complete_zsh\", \"COMP_WORDS\": \"cli\", \"--mode\", \"fast\", \"\"}\n                                                                               ^\nSyntaxError: ':' expected after dictionary key",
+   "is_bug_fix": false
+  },
+  "6": {
+   "already_supported": false,
+   "evidence": "The proposed methods `add_exclusive_group` and `add_dependency_rule` do not exist on `Command` in `core.py`, and there is no automatic enforcement of cross-parameter mutual exclusivity or dependency constraints during argument parsing without manual checks inside the command callback or individual parameter callbacks.",
+   "is_bug_fix": false
+  },
+  "9": {
+   "already_supported": false,
+   "evidence": "There is currently no `subcommand_interceptor` parameter on `Group.__init__` or the `@group` decorator, and group subcommands are invoked directly via `sub_ctx.command.invoke(sub_ctx)` or `_process_result(sub_ctx.command.invoke(sub_ctx))` rather than through an optional interceptor callback wrapper.",
+   "is_bug_fix": false
+  }
+ }
+}

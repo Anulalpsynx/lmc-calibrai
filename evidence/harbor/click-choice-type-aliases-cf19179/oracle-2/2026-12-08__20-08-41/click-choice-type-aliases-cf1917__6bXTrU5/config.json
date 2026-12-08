@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "tasks-seed13/click-choice-type-aliases-cf19179"
+    },
+    "trial_name": "click-choice-type-aliases-cf1917__6bXTrU5",
+    "trials_dir": "evidence/harbor/click-choice-type-aliases-cf19179/oracle-2/2026-12-08__20-08-41",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "9ac5b7e2-15f6-4e86-880d-daecff8597f6"
+}

@@ -1,0 +1,54 @@
+{
+ "key": "972fa847225c26b6b8a7d6cf189f5488160fea7e066e2729e93583bae9d1f28d",
+ "stage": "filter_probe_parameter-cross-validation",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 457,
+  "output_tokens": 189
+ },
+ "request": {
+  "stage": "filter_probe_parameter-cross-validation",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Write a short Python script that uses ONLY click's existing public API\n(click 8.5.1; nothing the proposal adds) to print the CURRENT behaviour most relevant to this proposal, so we can see\nwhether click already does it. Use click.testing.CliRunner for commands and print the output. No network, no TTY.\nExercise the user-visible behaviour the proposal describes WITHOUT using any new parameter or name (for example: if it\nadds a flag to show something in help, print the help without the flag; if it adds a lookup rule, try the lookup).\nAlso give marker_if_already_supported: a substring the output would contain only if click already behaves that way.\n\nProposed feature: Parameter Cross-Validation Constraints\nBehaviour change: Parameters can now specify validation constraints (such as mutual exclusivity, required-together relationships, or conditional dependencies) via a new constraint validation hook or parameter attribute evaluated after all parameter sources (CLI args, envvars, default_map) are fully resolved.\nRules: ['Constraints are evaluated during parsing after all parameters and their sources (including envvars and default maps) are populated.', 'When a constraint fails, Click raises a BadParameter or UsageError with an exact descriptive message.', 'Constraints can inspect ParameterSource to tailor error messages or exempt default/envvar sources if desired.']"
+   }
+  ],
+  "schema": "Probe",
+  "schema_def": {
+   "properties": {
+    "code": {
+     "description": "a short Python script using ONLY click's existing API that prints the current behaviour most relevant to the proposal (e.g. help output, a resolved value, an error message)",
+     "title": "Code",
+     "type": "string"
+    },
+    "what_it_shows": {
+     "title": "What It Shows",
+     "type": "string"
+    },
+    "marker_if_already_supported": {
+     "description": "a short exact substring the probe output WOULD contain if click already had the proposed behaviour, and would NOT contain otherwise (e.g. '[required]', 'hello ran'); empty if no such marker",
+     "title": "Marker If Already Supported",
+     "type": "string"
+    }
+   },
+   "required": [
+    "code",
+    "what_it_shows",
+    "marker_if_already_supported"
+   ],
+   "title": "Probe",
+   "type": "object"
+  }
+ },
+ "response_text": "{\"code\":\"import click\\nfrom click.testing import CliRunner\\n\\n@click.command()\\n@click.option('--foo', type=int)\\n@click.option('--bar', type=int)\\ndef cli(foo, bar):\\n    if foo is not None and bar is not None:\\n        raise click.BadParameter('foo and bar are mutually exclusive')\\n    click.echo(f'foo={foo} bar={bar}')\\n\\nrunner = CliRunner()\\nresult = runner.invoke(cli, ['--foo', '1', '--bar', '2'])\\nprint(result.output)\\n\",\"what_it_shows\":\"Click currently requires manual validation checks inside the command callback or custom parameter types to enforce cross-parameter constraints like mutual exclusivity, resulting in a BadParameter exception.\",\"marker_if_already_supported\":\"\"}",
+ "parsed": {
+  "code": "import click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option('--foo', type=int)\n@click.option('--bar', type=int)\ndef cli(foo, bar):\n    if foo is not None and bar is not None:\n        raise click.BadParameter('foo and bar are mutually exclusive')\n    click.echo(f'foo={foo} bar={bar}')\n\nrunner = CliRunner()\nresult = runner.invoke(cli, ['--foo', '1', '--bar', '2'])\nprint(result.output)\n",
+  "what_it_shows": "Click currently requires manual validation checks inside the command callback or custom parameter types to enforce cross-parameter constraints like mutual exclusivity, resulting in a BadParameter exception.",
+  "marker_if_already_supported": ""
+ }
+}

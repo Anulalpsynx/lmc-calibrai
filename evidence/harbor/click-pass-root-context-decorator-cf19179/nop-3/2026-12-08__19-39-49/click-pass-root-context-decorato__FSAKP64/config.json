@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "tasks/click-pass-root-context-decorator-cf19179"
+    },
+    "trial_name": "click-pass-root-context-decorato__FSAKP64",
+    "trials_dir": "evidence/harbor/click-pass-root-context-decorator-cf19179/nop-3/2026-12-08__19-39-49",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "aba29185-841e-4fdf-81c2-7c8a520a8907"
+}

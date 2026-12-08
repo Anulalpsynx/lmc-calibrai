@@ -1,6 +1,6 @@
-/home/user/work/click-task-factory/.venv/bin/harbor run -p tasks/click-validate-help-headings-cf19179 -a oracle -k 1 -o evidence/harbor/click-validate-help-headings-cf19179/oracle-3 --no-delete -y
+/home/user/repo/.venv/bin/harbor run -p tasks/click-validate-help-headings-cf19179 -a oracle -k 1 -o evidence/harbor/click-validate-help-headings-cf19179/oracle-3 --no-delete -y
 rc=0
-  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:34 0:00:00
+  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:43 0:00:00
 adhoc • oracle
 ┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
 ┃ Trials ┃ Exceptions ┃  Mean ┃
@@ -15,15 +15,14 @@ adhoc • oracle
 └────────┴───────┘
 
 Job Info
-Total runtime: 34s
+Total runtime: 43s
 Results written to 
-evidence/harbor/click-validate-help-headings-cf19179/oracle-3/2026-12-04__22-36-
-57/result.json
+evidence/harbor/click-validate-help-headings-cf19179/oracle-3/2026-12-08__19-36-
+11/result.json
 Inspect results by running `harbor view 
 evidence/harbor/click-validate-help-headings-cf19179/oracle-3`
 Share results by running `harbor upload 
-evidence/harbor/click-validate-help-headings-cf19179/oracle-3/2026-12-04__22-36-
-57`
+evidence/harbor/click-validate-help-headings-cf19179/oracle-3/2026-12-08__19-36-
+11`
 
 
-fatal: bad revision 'HEAD'

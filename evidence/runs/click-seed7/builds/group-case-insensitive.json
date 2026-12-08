@@ -64,11 +64,24 @@
    "unknown_names": []
   },
   {
+   "stage": "backcompat_tests",
+   "generated": 4,
+   "kept": 4
+  },
+  {
    "stage": "G4_mutation",
    "round": 0,
    "mutants": 18,
    "killed": 18,
    "score": 1.0
+  },
+  {
+   "stage": "G6_examples",
+   "checked": 3,
+   "ok": 1,
+   "corrected": 2,
+   "dropped": 0,
+   "unverified": 0
   },
   {
    "stage": "packaged",
@@ -158,6 +171,15 @@
   "rationale": "All provided tests directly correspond to and verify the 8 acceptance criteria outlined in the specification without introducing out-of-scope or unstated requirements. The test assertions correctly check public attributes, error messages, exit codes, and integration scenarios (such as chained and nested groups) as described in the public API and examples sections.",
   "passed": true
  },
+ "backcompat": {
+  "generated": 4,
+  "kept": [
+   "test_backcompat_chained_commands_casing",
+   "test_backcompat_default_group_resolution",
+   "test_backcompat_get_command_and_list_commands",
+   "test_backcompat_nested_groups_casing"
+  ]
+ },
  "G4": {
   "rounds": [
    {
@@ -184,7 +206,7 @@
      "tests/test_factory_group_case_insensitive.py::test_exact_match_priority",
      "tests/test_factory_group_case_insensitive.py::test_nested_group_independence"
     ],
-    "p2p_failed": 88
+    "p2p_failed": 92
    },
    {
     "id": 1,
@@ -200,7 +222,7 @@
      "tests/test_factory_group_case_insensitive.py::test_chained_commands_case_insensitive",
      "tests/test_factory_group_case_insensitive.py::test_nested_group_independence"
     ],
-    "p2p_failed": 1
+    "p2p_failed": 5
    },
    {
     "id": 2,
@@ -213,7 +235,7 @@
     "f2p_failed": [
      "tests/test_factory_group_case_insensitive.py::test_nested_group_independence"
     ],
-    "p2p_failed": 73
+    "p2p_failed": 77
    },
    {
     "id": 3,
@@ -445,6 +467,35 @@
   "score": 1.0,
   "passed": true
  },
+ "G6": {
+  "summary": {
+   "checked": 3,
+   "ok": 1,
+   "corrected": 2,
+   "dropped": 0,
+   "unverified": 0
+  },
+  "examples": [
+   {
+    "title": "Basic Case-Insensitive Subcommand Invocation",
+    "status": "ok",
+    "rc": 0,
+    "import_added": false
+   },
+   {
+    "title": "Exact Match Priority and Ambiguous Match Error",
+    "status": "corrected",
+    "rc": 0,
+    "import_added": false
+   },
+   {
+    "title": "Nested Groups with Independent Case Sensitivity",
+    "status": "corrected",
+    "rc": 0,
+    "import_added": false
+   }
+  ]
+ },
  "task_id": "click-group-case-insensitive-cf19179",
  "task_dir": "tasks/click-group-case-insensitive-cf19179",
  "f2p": [
@@ -457,18 +508,23 @@
   "tests/test_factory_group_case_insensitive.py::test_nested_group_independence"
  ],
  "feature_p2p": [
+  "tests/test_factory_group_case_insensitive.py::test_backcompat_chained_commands_casing",
+  "tests/test_factory_group_case_insensitive.py::test_backcompat_default_group_resolution",
+  "tests/test_factory_group_case_insensitive.py::test_backcompat_get_command_and_list_commands",
+  "tests/test_factory_group_case_insensitive.py::test_backcompat_nested_groups_casing",
   "tests/test_factory_group_case_insensitive.py::test_case_sensitive_default_behavior"
  ],
- "p2p_count": 2411,
- "seconds": 141.2,
- "model_calls": 11,
+ "p2p_count": 2415,
+ "seconds": 361.5,
+ "model_calls": 0,
  "models_by_stage": {
+  "filter_probe": "gemini-3.5-flash-lite",
+  "filter_exists": "gemini-3.5-flash-lite",
   "instruct": "gemini-3.5-flash",
   "implement": "gemini-3.5-flash-lite",
   "testgen": "gemma-4-31b-it",
   "align": "gemini-3.5-flash-lite",
-  "filter_exists": "gemini-3.5-flash-lite",
-  "filter_probe": "gemini-3.5-flash-lite"
+  "backcompat": "gemini-3.5-flash"
  },
  "gates": {
   "task": "click-group-case-insensitive-cf19179",
@@ -476,51 +532,51 @@
   "runs": [
    {
     "reward": 0.0,
-    "job_dir": "evidence/harbor/click-group-case-insensitive-cf19179/nop-1/2026-12-04__22-28-24",
+    "job_dir": "evidence/harbor/click-group-case-insensitive-cf19179/nop-1/2026-12-08__19-32-25",
     "rc": 0,
     "agent": "nop",
     "repeat": 1,
-    "seconds": 38.9
+    "seconds": 45.6
    },
    {
     "reward": 1.0,
-    "job_dir": "evidence/harbor/click-group-case-insensitive-cf19179/oracle-1/2026-12-04__22-29-03",
+    "job_dir": "evidence/harbor/click-group-case-insensitive-cf19179/oracle-1/2026-12-08__19-33-11",
     "rc": 0,
     "agent": "oracle",
     "repeat": 1,
-    "seconds": 37.9
+    "seconds": 44.7
    },
    {
     "reward": 0.0,
-    "job_dir": "evidence/harbor/click-group-case-insensitive-cf19179/nop-2/2026-12-04__22-29-40",
+    "job_dir": "evidence/harbor/click-group-case-insensitive-cf19179/nop-2/2026-12-08__19-33-55",
     "rc": 0,
     "agent": "nop",
     "repeat": 2,
-    "seconds": 38.6
+    "seconds": 48.0
    },
    {
     "reward": 1.0,
-    "job_dir": "evidence/harbor/click-group-case-insensitive-cf19179/oracle-2/2026-12-04__22-30-19",
+    "job_dir": "evidence/harbor/click-group-case-insensitive-cf19179/oracle-2/2026-12-08__19-34-44",
     "rc": 0,
     "agent": "oracle",
     "repeat": 2,
-    "seconds": 38.3
+    "seconds": 48.2
    },
    {
     "reward": 0.0,
-    "job_dir": "evidence/harbor/click-group-case-insensitive-cf19179/nop-3/2026-12-04__22-30-57",
+    "job_dir": "evidence/harbor/click-group-case-insensitive-cf19179/nop-3/2026-12-08__19-35-32",
     "rc": 0,
     "agent": "nop",
     "repeat": 3,
-    "seconds": 38.3
+    "seconds": 46.7
    },
    {
     "reward": 1.0,
-    "job_dir": "evidence/harbor/click-group-case-insensitive-cf19179/oracle-3/2026-12-04__22-31-36",
+    "job_dir": "evidence/harbor/click-group-case-insensitive-cf19179/oracle-3/2026-12-08__19-36-19",
     "rc": 0,
     "agent": "oracle",
     "repeat": 3,
-    "seconds": 39.6
+    "seconds": 47.2
    }
   ],
   "G0": true,

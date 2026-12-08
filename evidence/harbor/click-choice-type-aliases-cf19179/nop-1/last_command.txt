@@ -1,0 +1,27 @@
+/home/user/repo/.venv/bin/harbor run -p tasks-seed13/click-choice-type-aliases-cf19179 -a nop -k 1 -o evidence/harbor/click-choice-type-aliases-cf19179/nop-1 --no-delete -y
+rc=0
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:38 0:00:00
+adhoc • nop
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 38s
+Results written to 
+evidence/harbor/click-choice-type-aliases-cf19179/nop-1/2026-12-08__20-06-28/res
+ult.json
+Inspect results by running `harbor view 
+evidence/harbor/click-choice-type-aliases-cf19179/nop-1`
+Share results by running `harbor upload 
+evidence/harbor/click-choice-type-aliases-cf19179/nop-1/2026-12-08__20-06-28`
+
+

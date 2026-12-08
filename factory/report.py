@@ -154,9 +154,30 @@ def write_report(cfg: FactoryConfig) -> tuple[Path, Path]:
     if low:
         md.append(f"\nMutation threshold is {cfg.mutation_threshold}. Below it (reported, not hidden): "
                   + ", ".join(f"`{r['task_id']}` {r['mutation']} on {r['mutants']} mutants" for r in low)
-                  + ". G4 is advisory and does not block shipping. On very few mutants a low score means the patch has few mutable lines; "
-                  "on many mutants it means the hidden tests leave some changed lines unchecked (often a function the model rewrote "
-                  "in full while changing only part of it).")
+                  + (". G4 blocks shipping in this configuration, so this should not happen; check the run records."
+                     if cfg.mutation_blocking else ". G4 is advisory in this configuration (mutation_blocking: false)."))
+    elif cfg.mutation_blocking:
+        md.append(f"\nG4 blocks shipping: every shipped task reaches mutation score >= {cfg.mutation_threshold} "
+                  f"(up to {cfg.mutation_rounds} test-repair rounds; candidates that never reach it are discarded and listed below). "
+                  "Docstring changes are not generated as mutants (they cannot change behaviour).")
+    extra_rows = []
+    for r in rows:
+        if r["status"] != "packaged":
+            continue
+        tt = Path(cfg.tasks_dir) / r["task_id"] / "task.toml"
+        if tt.exists():
+            import tomllib
+            m = tomllib.loads(tt.read_text()).get("metadata", {})
+            extra_rows.append(f"| `{r['task_id']}` | {m.get('backcompat_tests', '-')} | {m.get('review_hardening_tests', 0)} | "
+                              f"{m.get('examples_checked', '-')} | {m.get('examples_corrected', '-')} | {m.get('examples_dropped', '-')} | "
+                              f"{m.get('examples_unverified', '-')} | {m.get('mutation_repair_rounds', '-')} |")
+    if extra_rows:
+        md.append("\n### Backward compatibility, review hardening and spec examples (G6)\n")
+        md.append("Backward-compatibility tests pass on the base commit and on the reference, so they are part of pass_to_pass: "
+                  "an implementation that changes click's default behaviour scores 0.0. G6 runs every spec example against the reference.\n")
+        md.append("| task | backward-compat tests | review-hardening tests | examples run | corrected | dropped | unverified | G4 repair rounds |")
+        md.append("|---|---|---|---|---|---|---|---|")
+        md += extra_rows
     md.append("\nModels per stage:\n")
     for r in rows:
         if r["status"] == "packaged":

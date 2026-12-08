@@ -4,51 +4,51 @@
  "runs": [
   {
    "reward": 0.0,
-   "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/nop-1/2026-12-04__22-33-46",
+   "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/nop-1/2026-12-08__19-32-25",
    "rc": 0,
    "agent": "nop",
    "repeat": 1,
-   "seconds": 37.9
+   "seconds": 46.1
   },
   {
    "reward": 1.0,
-   "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/oracle-1/2026-12-04__22-34-24",
+   "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/oracle-1/2026-12-08__19-33-11",
    "rc": 0,
    "agent": "oracle",
    "repeat": 1,
-   "seconds": 39.4
+   "seconds": 43.3
   },
   {
    "reward": 0.0,
-   "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/nop-2/2026-12-04__22-35-04",
+   "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/nop-2/2026-12-08__19-33-54",
    "rc": 0,
    "agent": "nop",
    "repeat": 2,
-   "seconds": 37.8
+   "seconds": 46.3
   },
   {
    "reward": 1.0,
-   "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/oracle-2/2026-12-04__22-35-41",
+   "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/oracle-2/2026-12-08__19-34-41",
    "rc": 0,
    "agent": "oracle",
    "repeat": 2,
-   "seconds": 37.5
+   "seconds": 44.6
   },
   {
    "reward": 0.0,
-   "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/nop-3/2026-12-04__22-36-19",
+   "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/nop-3/2026-12-08__19-35-25",
    "rc": 0,
    "agent": "nop",
    "repeat": 3,
-   "seconds": 38.3
+   "seconds": 45.2
   },
   {
    "reward": 1.0,
-   "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/oracle-3/2026-12-04__22-36-57",
+   "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/oracle-3/2026-12-08__19-36-11",
    "rc": 0,
    "agent": "oracle",
    "repeat": 3,
-   "seconds": 37.8
+   "seconds": 47.0
   }
  ],
  "G0": true,

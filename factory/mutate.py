@@ -114,10 +114,12 @@ class _Collector(ast.NodeVisitor):
         for field, value in ast.iter_fields(node):
             if isinstance(value, list):
                 for i, item in enumerate(value):
+                    # docstrings and other bare string statements: changing them cannot change behaviour, so a
+                    # mutant there is equivalent (it can never be killed) and is not generated
+                    if isinstance(item, ast.Expr) and isinstance(getattr(item, "value", None), ast.Constant):
+                        continue
                     if isinstance(item, (ast.Expr, ast.Assign, ast.AugAssign, ast.Raise, ast.AnnAssign)) and self._on(item):
-                        # skip docstrings
-                        if not (isinstance(item, ast.Expr) and isinstance(getattr(item, "value", None), ast.Constant)):
-                            self.sites.append(("delete_statement", item, ""))
+                        self.sites.append(("delete_statement", item, ""))
                     if isinstance(item, ast.AST):
                         self.visit(item)
             elif isinstance(value, ast.AST):

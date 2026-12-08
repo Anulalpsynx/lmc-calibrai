@@ -1,0 +1,85 @@
+{
+ "key": "e5313ee628b55bcadfad87c7c3bfdf1107fc309c7abe3c6f5e2e9a0eae50dee1",
+ "stage": "align_cross-parameter-mutually-exclusive-depen_10",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 2823,
+  "output_tokens": 216
+ },
+ "request": {
+  "stage": "align_cross-parameter-mutually-exclusive-depen_10",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "You review hidden tests for a coding task. The agent sees only the specification; the tests decide pass/fail.\n\nSPECIFICATION:\n# Cross-Parameter Mutually Exclusive and Dependency Constraints\n\n## Context\n\nCommand-line interfaces frequently require complex validation rules where certain options or arguments cannot be used together or where providing one parameter requires another. Developers currently must write custom validation logic inside command callbacks, duplicating boilerplate and leading to inconsistent error messages. Adding built-in cross-parameter constraint methods to the Command class lets developers declare these rules declaratively so that Click automatically validates them and raises standard, precise errors.\n\n## Required behaviour\n\n1. Commands provide an add_exclusive_group method to declare sets of parameters that are mutually exclusive.\n2. Commands provide an add_dependency_rule method to declare that a primary parameter requires a required parameter to also be provided.\n3. Parameter identifiers can be passed as Parameter instances or as string names to exclusivity and dependency methods.\n4. Cross-parameter validation executes only after all individual parameter types have successfully parsed and converted their values.\n5. Validation checks whether parameters were explicitly provided by the user using ParameterSource, ignoring default or unprovided values unless explicitly set.\n6. Built-in help output, usage generation, and completion remain unaffected by exclusivity and dependency rules.\n7. Violations of exclusivity rules raise a BadParameter or UsageError with exact message format Parameters --foo and --bar cannot be used together.\n8. Violations of dependency rules raise a BadParameter or UsageError with exact message format Parameter --foo requires parameter --bar.\n\n## Public API\n\n- `Command.add_exclusive_group(self, *params: Parameter | str) -> None`\n  Declares that the given parameters are mutually exclusive. If more than one of the specified parameters is explicitly provided, validation fails.\n- `Command.add_dependency_rule(self, primary: Parameter | str, required: Parameter | str) -> None`\n  Declares that the primary parameter requires the required parameter. If the primary parameter is explicitly provided but the required parameter is not, validation fails.\n\n## Errors\n\n- Raising click.BadParameter or click.UsageError when mutual exclusivity is violated, with message format: 'Parameters --foo and --bar cannot be used together.'\n- Raising click.BadParameter or click.UsageError when dependency rules are violated, with message format: 'Parameter --foo requires parameter --bar.'\n\n## Examples\n\n### Mutually Exclusive Options\n\n```python\nimport click\n\n@click.command()\n@click.option('--foo', is_flag=True)\n@click.option('--bar', is_flag=True)\ndef cli(foo, bar):\n    click.echo('Success')\n\ncli.add_exclusive_group('--foo', '--bar')\n\nfrom click.testing import CliRunner\nrunner = CliRunner()\nresult = runner.invoke(cli, ['--foo', '--bar'])\nprint(result.output)\nprint(result.exit_code)\n```\n\nExpected:\n\n```\nError: Parameters --foo and --bar cannot be used together.\n2\n```\n\n### Dependent Options\n\n```python\nimport click\n\n@click.command()\n@click.option('--foo', is_flag=True)\n@click.option('--bar', is_flag=True)\ndef cli(foo, bar):\n    click.echo('Success')\n\ncli.add_dependency_rule('--foo', '--bar')\n\nfrom click.testing import CliRunner\nrunner = CliRunner()\nresult = runner.invoke(cli, ['--foo'])\nprint(result.output)\nprint(result.exit_code)\n```\n\nExpected:\n\n```\nError: Parameter --foo requires parameter --bar.\n2\n```\n\n## Acceptance criteria\n\n- AC1: Invoking a command with two mutually exclusive options provided together raises an error with message 'Parameters --foo and --bar cannot be used together.' and exit code 2.\n- AC2: Invoking a command with only one of several mutually exclusive options succeeds without error.\n- AC3: Invoking a command with a primary parameter provided without its required dependency option raises an error with message 'Parameter --foo requires parameter --bar.' and exit code 2.\n- AC4: Invoking a command with both a primary parameter and its required dependency option succeeds without error.\n- AC5: Exclusivity and dependency constraints correctly recognize parameter names passed as strings or Parameter instances.\n- AC6: Validation checks respect parameter sources, ensuring parameters taking default values do not falsely trigger exclusivity or dependency failures unless explicitly supplied by the user.\n- AC7: Help messages and command usage strings generated via --help remain completely unaffected by the addition of exclusivity or dependency rules.\n\n## Backward compatibility\n\nFully backward compatible. Existing commands without exclusivity groups or dependency rules retain their exact current parsing and validation behavior.\nAll of click's existing tests must keep passing, and behaviour that this document does not mention must not change.\n\n## Constraints\n\n- The repository is click at commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, checked out in `/app`.\n- Make all changes inside `src/click/`. Changes anywhere else (including tests) are discarded before grading.\n- Do not add third-party dependencies.\n- Anything the Public API section names as `click.<name>` must be importable from the top-level `click` package.\n\n## Out of scope\n\n- Conditional dependency chains involving complex boolean expressions beyond simple pairwise requirements.\n- Automatic generation of help text documentation explaining parameter dependencies and exclusivity constraints.\n\n\nTESTS:\n```python\nimport click\nimport pytest\n\n\ndef test_exclusive_options_violation(runner):\n    @click.command()\n    @click.option('--foo', is_flag=True)\n    @click.option('--bar', is_flag=True)\n    def cli(foo, bar):\n        click.echo('Success')\n\n    cli.add_exclusive_group('--foo', '--bar')\n\n    result = runner.invoke(cli, ['--foo', '--bar'])\n    assert result.exit_code == 2\n    assert 'Parameters --foo and --bar cannot be used together.' in result.output\n\n\ndef test_exclusive_options_success(runner):\n    @click.command()\n    @click.option('--foo', is_flag=True)\n    @click.option('--bar', is_flag=True)\n    def cli(foo, bar):\n        click.echo('Success')\n\n    cli.add_exclusive_group('--foo', '--bar')\n\n    result = runner.invoke(cli, ['--foo'])\n    assert result.exit_code == 0\n    assert 'Success' in result.output\n\n\ndef test_dependency_rule_violation(runner):\n    @click.command()\n    @click.option('--foo', is_flag=True)\n    @click.option('--bar', is_flag=True)\n    def cli(foo, bar):\n        click.echo('Success')\n\n    cli.add_dependency_rule('--foo', '--bar')\n\n    result = runner.invoke(cli, ['--foo'])\n    assert result.exit_code == 2\n    assert 'Parameter --foo requires parameter --bar.' in result.output\n\n\ndef test_dependency_rule_success(runner):\n    @click.command()\n    @click.option('--foo', is_flag=True)\n    @click.option('--bar', is_flag=True)\n    def cli(foo, bar):\n        click.echo('Success')\n\n    cli.add_dependency_rule('--foo', '--bar')\n\n    result = runner.invoke(cli, ['--foo', '--bar'])\n    assert result.exit_code == 0\n    assert 'Success' in result.output\n\n\ndef test_parameter_identifiers_as_instances_and_strings(runner):\n    foo_opt = click.Option(['--foo'], is_flag=True)\n    bar_opt = click.Option(['--bar'], is_flag=True)\n    baz_opt = click.Option(['--baz'], is_flag=True)\n\n    @click.command(params=[foo_opt, bar_opt, baz_opt])\n    def cli(foo, bar, baz):\n        click.echo('Success')\n\n    cli.add_exclusive_group(foo_opt, '--bar')\n    cli.add_dependency_rule(baz_opt, foo_opt)\n\n    result1 = runner.invoke(cli, ['--foo', '--bar'])\n    assert result1.exit_code == 2\n\n    result2 = runner.invoke(cli, ['--baz'])\n    assert result2.exit_code == 2\n    assert 'Parameter --baz requires parameter --foo.' in result2.output\n\n\n\n\ndef test_help_output_unaffected(runner):\n    @click.command(help='A test command.')\n    @click.option('--foo', is_flag=True, help='Foo option.')\n    @click.option('--bar', is_flag=True, help='Bar option.')\n    def cli(foo, bar):\n        click.echo('Success')\n\n    cli.add_exclusive_group('--foo', '--bar')\n    cli.add_dependency_rule('--foo', '--bar')\n\n    result = runner.invoke(cli, ['--help'])\n    assert result.exit_code == 0\n    assert 'A test command.' in result.output\n    assert '--foo' in result.output\n    assert '--bar' in result.output\n\n\ndef test_parameter_source_respects_defaults(runner):\n    @click.command()\n    @click.option('--foo', default='default_foo', show_default=True)\n    @click.option('--bar', default='default_bar', show_default=True)\n    def cli(foo, bar):\n        click.echo('Success')\n\n    cli.add_exclusive_group('--foo', '--bar')\n    cli.add_dependency_rule('--foo', '--bar')\n\n    result = runner.invoke(cli, [])\n    assert result.exit_code == 0\n    assert 'Success' in result.output\n\n\ndef test_backcompat_basic_command(runner):\n    @click.command()\n    @click.option(\"--name\", default=\"world\")\n    def cli(name):\n        click.echo(f\"Hello {name}!\")\n\n    result = runner.invoke(cli, [\"--name\", \"click\"])\n    assert result.exit_code == 0\n    assert result.output == \"Hello click!\\n\"\n\n\ndef test_backcompat_help_output(runner):\n    @click.command()\n    @click.option(\"--version\", is_flag=True)\n    def cli(version):\n        pass\n\n    result = runner.invoke(cli, [\"--help\"])\n    assert result.exit_code == 0\n    assert \"--version\" in result.output\n\n\ndef test_backcompat_missing_argument(runner):\n    @click.command()\n    @click.argument(\"src\")\n    def cli(src):\n        click.echo(src)\n\n    result = runner.invoke(cli, [])\n    assert result.exit_code == 2\n    assert \"Missing argument\" in result.output\n\n\ndef test_backcompat_parameter_source(runner):\n    @click.command()\n    @click.option(\"--opt\", default=\"default_val\")\n    def cli(opt):\n        ctx = click.get_current_context()\n        click.echo(ctx.get_parameter_source(\"opt\").name)\n\n    result = runner.invoke(cli, [])\n    assert result.exit_code == 0\n    assert \"DEFAULT\" in result.output\n\n\n\n```\n\n1. criteria_coverage: for every acceptance criterion id (AC1, AC2, ...) list the test functions that check it.\n2. unfair_tests: list test functions that would fail a reasonable implementation which follows the specification\n   exactly, because they check behaviour, wording or formatting the specification does not state (or contradicts).\n   Tests of click's pre-existing behaviour are fair. Be strict but do not flag tests that follow the spec."
+   }
+  ],
+  "schema": "Alignment",
+  "schema_def": {
+   "properties": {
+    "criteria_coverage": {
+     "additionalProperties": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "description": "AC id -> test functions that check it (empty list if none)",
+     "title": "Criteria Coverage",
+     "type": "object"
+    },
+    "unfair_tests": {
+     "description": "test functions that check behaviour the instruction does not specify",
+     "items": {
+      "type": "string"
+     },
+     "title": "Unfair Tests",
+     "type": "array"
+    },
+    "rationale": {
+     "title": "Rationale",
+     "type": "string"
+    }
+   },
+   "required": [
+    "criteria_coverage",
+    "unfair_tests",
+    "rationale"
+   ],
+   "title": "Alignment",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"criteria_coverage\": {\n    \"AC1\": [\n      \"test_exclusive_options_violation\"\n    ],\n    \"AC2\": [\n      \"test_exclusive_options_success\"\n    ],\n    \"AC3\": [\n      \"test_dependency_rule_violation\"\n    ],\n    \"AC4\": [\n      \"test_dependency_rule_success\"\n    ],\n    \"AC5\": [\n      \"test_parameter_identifiers_as_instances_and_strings\"\n    ],\n    \"AC6\": [\n      \"test_parameter_source_respects_defaults\"\n    ],\n    \"AC7\": [\n      \"test_help_output_unaffected\"\n    ]\n  },\n  \"unfair_tests\": [],\n  \"rationale\": \"All provided tests directly correspond to the specification, public API requirements, and acceptance criteria. There are no tests checking unmentioned or contradictory behavior.\"\n}",
+ "parsed": {
+  "criteria_coverage": {
+   "AC1": [
+    "test_exclusive_options_violation"
+   ],
+   "AC2": [
+    "test_exclusive_options_success"
+   ],
+   "AC3": [
+    "test_dependency_rule_violation"
+   ],
+   "AC4": [
+    "test_dependency_rule_success"
+   ],
+   "AC5": [
+    "test_parameter_identifiers_as_instances_and_strings"
+   ],
+   "AC6": [
+    "test_parameter_source_respects_defaults"
+   ],
+   "AC7": [
+    "test_help_output_unaffected"
+   ]
+  },
+  "unfair_tests": [],
+  "rationale": "All provided tests directly correspond to the specification, public API requirements, and acceptance criteria. There are no tests checking unmentioned or contradictory behavior."
+ }
+}

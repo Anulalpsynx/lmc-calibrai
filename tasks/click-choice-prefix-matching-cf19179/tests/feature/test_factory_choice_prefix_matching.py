@@ -95,3 +95,55 @@ def test_choice_exact_match_wins_over_longer_prefix_match(runner):
     result = runner.invoke(cli, ["--color", "redd"])
     assert result.exit_code == 0, result.output
     assert result.output.strip() == "redder"
+
+
+def test_backcompat_choice_exact_match(runner):
+    @click.command()
+    @click.option("--color", type=click.Choice(["red", "green", "blue"]))
+    def cli(color):
+        click.echo(color)
+
+    result = runner.invoke(cli, ["--color", "green"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "green"
+
+
+def test_backcompat_choice_prefix_fails(runner):
+    @click.command()
+    @click.option("--color", type=click.Choice(["red", "green", "blue"]))
+    def cli(color):
+        click.echo(color)
+
+    result = runner.invoke(cli, ["--color", "gr"])
+    assert result.exit_code == 2
+    assert "Error: Invalid value for '--color': 'gr' is not one of 'red', 'green', 'blue'." in result.output
+
+
+def test_backcompat_choice_case_sensitive_default(runner):
+    @click.command()
+    @click.option("--color", type=click.Choice(["red", "green", "blue"]))
+    def cli(color):
+        click.echo(color)
+
+    result = runner.invoke(cli, ["--color", "GREEN"])
+    assert result.exit_code == 2
+    assert "Error: Invalid value for '--color': 'GREEN' is not one of 'red', 'green', 'blue'." in result.output
+
+
+def test_backcompat_choice_case_insensitive_exact(runner):
+    @click.command()
+    @click.option("--color", type=click.Choice(["red", "Green", "blue"], case_sensitive=False))
+    def cli(color):
+        click.echo(color)
+
+    result = runner.invoke(cli, ["--color", "green"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "Green"
+
+
+def test_backcompat_choice_convert_direct():
+    choice = click.Choice(["apple", "banana"])
+    assert choice.convert("apple", None, None) == "apple"
+    with pytest.raises(click.BadParameter) as exc_info:
+        choice.convert("app", None, None)
+    assert "'app' is not one of 'apple', 'banana'." in str(exc_info.value)

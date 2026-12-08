@@ -1,6 +1,6 @@
-/home/user/work/click-task-factory/.venv/bin/harbor run -p tasks-seed11/click-envvar-source-prefix-filter-cf19179 -a oracle -k 1 -o evidence/harbor/click-envvar-source-prefix-filter-cf19179/oracle-2 --no-delete -y
+/home/user/repo/.venv/bin/harbor run -p tasks-seed11/click-envvar-source-prefix-filter-cf19179 -a oracle -k 1 -o evidence/harbor/click-envvar-source-prefix-filter-cf19179/oracle-2 --no-delete -y
 rc=0
-  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:34 0:00:00
+  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:44 0:00:00
 adhoc • oracle
 ┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
 ┃ Trials ┃ Exceptions ┃  Mean ┃
@@ -15,15 +15,14 @@ adhoc • oracle
 └────────┴───────┘
 
 Job Info
-Total runtime: 34s
+Total runtime: 44s
 Results written to 
-evidence/harbor/click-envvar-source-prefix-filter-cf19179/oracle-2/2026-12-04__2
-3-27-39/result.json
+evidence/harbor/click-envvar-source-prefix-filter-cf19179/oracle-2/2026-12-08__1
+9-44-05/result.json
 Inspect results by running `harbor view 
 evidence/harbor/click-envvar-source-prefix-filter-cf19179/oracle-2`
 Share results by running `harbor upload 
-evidence/harbor/click-envvar-source-prefix-filter-cf19179/oracle-2/2026-12-04__2
-3-27-39`
+evidence/harbor/click-envvar-source-prefix-filter-cf19179/oracle-2/2026-12-08__1
+9-44-05`
 
 
-fatal: bad revision 'HEAD'

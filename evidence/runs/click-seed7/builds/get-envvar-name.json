@@ -91,17 +91,30 @@
    "unknown_names": []
   },
   {
+   "stage": "backcompat_tests",
+   "generated": 4,
+   "kept": 4
+  },
+  {
    "stage": "G4_mutation",
    "round": 0,
-   "mutants": 14,
+   "mutants": 13,
    "killed": 13,
-   "score": 0.929
+   "score": 1.0
+  },
+  {
+   "stage": "G6_examples",
+   "checked": 4,
+   "ok": 4,
+   "corrected": 0,
+   "dropped": 0,
+   "unverified": 0
   },
   {
    "stage": "packaged",
    "task_id": "click-get-envvar-name-cf19179",
    "f2p": 5,
-   "mutation": 0.929
+   "mutation": 1.0
   }
  ],
  "manual_fixes": 0,
@@ -178,33 +191,48 @@
   "rationale": "All tests provided directly map to and thoroughly test the acceptance criteria outlined in the specification without introducing unfair assertions or contradicting requirements. AC6 is not explicitly covered by the provided test suite, but all implemented tests are entirely fair and aligned with the spec.",
   "passed": false
  },
+ "backcompat": {
+  "generated": 4,
+  "kept": [
+   "test_backcompat_auto_envvar_prefix",
+   "test_backcompat_context_auto_envvar_prefix_attr",
+   "test_backcompat_option_envvar_list",
+   "test_backcompat_option_envvar_single"
+  ]
+ },
  "G4": {
   "rounds": [
    {
     "round": 0,
-    "mutants": 14,
+    "mutants": 13,
     "killed": 13,
-    "score": 0.929
+    "score": 1.0
    }
   ],
   "mutants": [
    {
     "id": 0,
     "file": "src/click/core.py",
-    "line": 214,
-    "operator": "change_constant",
-    "description": "constant 'Returns a list of environment variable names that Click inspects for the\\n    given parameter under the specified context.\\n\\n    :param param: The parameter to inspect.\\n    :param ctx: Optional context to check for an automatic environment variable prefix.\\n    ' -> ''",
-    "reward": 1.0,
-    "killed": false,
-    "f2p_failed": [],
+    "line": 220,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_get_envvar_name.py::test_envvar_auto_prefix",
+     "tests/test_factory_get_envvar_name.py::test_envvar_ctx_prefix_none",
+     "tests/test_factory_get_envvar_name.py::test_envvar_none",
+     "tests/test_factory_get_envvar_name.py::test_envvar_sequence",
+     "tests/test_factory_get_envvar_name.py::test_envvar_string"
+    ],
     "p2p_failed": 0
    },
    {
     "id": 1,
     "file": "src/click/core.py",
     "line": 220,
-    "operator": "negate_condition",
-    "description": "negated condition",
+    "operator": "swap_comparison",
+    "description": "IsNot -> Is",
     "reward": 0.0,
     "killed": true,
     "f2p_failed": [
@@ -219,23 +247,6 @@
    {
     "id": 2,
     "file": "src/click/core.py",
-    "line": 220,
-    "operator": "swap_comparison",
-    "description": "IsNot -> Is",
-    "reward": 0.0,
-    "killed": true,
-    "f2p_failed": [
-     "tests/test_factory_get_envvar_name.py::test_envvar_auto_prefix",
-     "tests/test_factory_get_envvar_name.py::test_envvar_ctx_prefix_none",
-     "tests/test_factory_get_envvar_name.py::test_envvar_none",
-     "tests/test_factory_get_envvar_name.py::test_envvar_sequence",
-     "tests/test_factory_get_envvar_name.py::test_envvar_string"
-    ],
-    "p2p_failed": 0
-   },
-   {
-    "id": 3,
-    "file": "src/click/core.py",
     "line": 221,
     "operator": "negate_condition",
     "description": "negated condition",
@@ -248,7 +259,7 @@
     "p2p_failed": 0
    },
    {
-    "id": 4,
+    "id": 3,
     "file": "src/click/core.py",
     "line": 222,
     "operator": "return_none",
@@ -261,7 +272,7 @@
     "p2p_failed": 0
    },
    {
-    "id": 5,
+    "id": 4,
     "file": "src/click/core.py",
     "line": 223,
     "operator": "return_none",
@@ -274,7 +285,7 @@
     "p2p_failed": 0
    },
    {
-    "id": 6,
+    "id": 5,
     "file": "src/click/core.py",
     "line": 225,
     "operator": "negate_condition",
@@ -289,7 +300,7 @@
     "p2p_failed": 0
    },
    {
-    "id": 7,
+    "id": 6,
     "file": "src/click/core.py",
     "line": 226,
     "operator": "swap_boolean",
@@ -303,7 +314,7 @@
     "p2p_failed": 0
    },
    {
-    "id": 8,
+    "id": 7,
     "file": "src/click/core.py",
     "line": 226,
     "operator": "swap_comparison",
@@ -317,7 +328,7 @@
     "p2p_failed": 0
    },
    {
-    "id": 9,
+    "id": 8,
     "file": "src/click/core.py",
     "line": 227,
     "operator": "swap_comparison",
@@ -331,7 +342,7 @@
     "p2p_failed": 0
    },
    {
-    "id": 10,
+    "id": 9,
     "file": "src/click/core.py",
     "line": 228,
     "operator": "swap_comparison",
@@ -344,7 +355,7 @@
     "p2p_failed": 0
    },
    {
-    "id": 11,
+    "id": 10,
     "file": "src/click/core.py",
     "line": 230,
     "operator": "change_constant",
@@ -357,7 +368,7 @@
     "p2p_failed": 0
    },
    {
-    "id": 12,
+    "id": 11,
     "file": "src/click/core.py",
     "line": 230,
     "operator": "return_none",
@@ -370,7 +381,7 @@
     "p2p_failed": 0
    },
    {
-    "id": 13,
+    "id": 12,
     "file": "src/click/core.py",
     "line": 232,
     "operator": "return_none",
@@ -385,8 +396,43 @@
    }
   ],
   "threshold": 0.8,
-  "score": 0.929,
+  "score": 1.0,
   "passed": true
+ },
+ "G6": {
+  "summary": {
+   "checked": 4,
+   "ok": 4,
+   "corrected": 0,
+   "dropped": 0,
+   "unverified": 0
+  },
+  "examples": [
+   {
+    "title": "Explicit string environment variable",
+    "status": "ok",
+    "rc": 0,
+    "import_added": false
+   },
+   {
+    "title": "Automatic environment variable prefix from context",
+    "status": "ok",
+    "rc": 0,
+    "import_added": false
+   },
+   {
+    "title": "Sequence of environment variables",
+    "status": "ok",
+    "rc": 0,
+    "import_added": false
+   },
+   {
+    "title": "No environment variable bound",
+    "status": "ok",
+    "rc": 0,
+    "import_added": false
+   }
+  ]
  },
  "task_id": "click-get-envvar-name-cf19179",
  "task_dir": "tasks/click-get-envvar-name-cf19179",
@@ -397,18 +443,24 @@
   "tests/test_factory_get_envvar_name.py::test_envvar_sequence",
   "tests/test_factory_get_envvar_name.py::test_envvar_string"
  ],
- "feature_p2p": [],
- "p2p_count": 2410,
- "seconds": 144.5,
- "model_calls": 11,
+ "feature_p2p": [
+  "tests/test_factory_get_envvar_name.py::test_backcompat_auto_envvar_prefix",
+  "tests/test_factory_get_envvar_name.py::test_backcompat_context_auto_envvar_prefix_attr",
+  "tests/test_factory_get_envvar_name.py::test_backcompat_option_envvar_list",
+  "tests/test_factory_get_envvar_name.py::test_backcompat_option_envvar_single"
+ ],
+ "p2p_count": 2414,
+ "seconds": 343.1,
+ "model_calls": 0,
  "models_by_stage": {
-  "filter_exists": "gemini-3.5-flash-lite",
   "filter_probe": "gemini-3.5-flash-lite",
+  "filter_exists": "gemini-3.5-flash-lite",
   "instruct": "gemini-3.5-flash-lite",
   "implement": "gemini-3.5-flash-lite",
   "testgen": "gemini-3.5-flash-lite",
   "arbitrate": "gemini-3.5-flash-lite",
-  "align": "gemini-3.5-flash-lite"
+  "align": "gemini-3.5-flash-lite",
+  "backcompat": "gemini-3.5-flash"
  },
  "gates": {
   "task": "click-get-envvar-name-cf19179",
@@ -416,51 +468,51 @@
   "runs": [
    {
     "reward": 0.0,
-    "job_dir": "evidence/harbor/click-get-envvar-name-cf19179/nop-1/2026-12-04__22-28-27",
+    "job_dir": "evidence/harbor/click-get-envvar-name-cf19179/nop-1/2026-12-08__19-32-25",
     "rc": 0,
     "agent": "nop",
     "repeat": 1,
-    "seconds": 38.4
+    "seconds": 45.3
    },
    {
     "reward": 1.0,
-    "job_dir": "evidence/harbor/click-get-envvar-name-cf19179/oracle-1/2026-12-04__22-29-05",
+    "job_dir": "evidence/harbor/click-get-envvar-name-cf19179/oracle-1/2026-12-08__19-33-11",
     "rc": 0,
     "agent": "oracle",
     "repeat": 1,
-    "seconds": 38.0
+    "seconds": 45.0
    },
    {
     "reward": 0.0,
-    "job_dir": "evidence/harbor/click-get-envvar-name-cf19179/nop-2/2026-12-04__22-29-43",
+    "job_dir": "evidence/harbor/click-get-envvar-name-cf19179/nop-2/2026-12-08__19-33-56",
     "rc": 0,
     "agent": "nop",
     "repeat": 2,
-    "seconds": 37.8
+    "seconds": 47.7
    },
    {
     "reward": 1.0,
-    "job_dir": "evidence/harbor/click-get-envvar-name-cf19179/oracle-2/2026-12-04__22-30-21",
+    "job_dir": "evidence/harbor/click-get-envvar-name-cf19179/oracle-2/2026-12-08__19-34-44",
     "rc": 0,
     "agent": "oracle",
     "repeat": 2,
-    "seconds": 38.2
+    "seconds": 48.5
    },
    {
     "reward": 0.0,
-    "job_dir": "evidence/harbor/click-get-envvar-name-cf19179/nop-3/2026-12-04__22-30-59",
+    "job_dir": "evidence/harbor/click-get-envvar-name-cf19179/nop-3/2026-12-08__19-35-32",
     "rc": 0,
     "agent": "nop",
     "repeat": 3,
-    "seconds": 38.8
+    "seconds": 45.9
    },
    {
     "reward": 1.0,
-    "job_dir": "evidence/harbor/click-get-envvar-name-cf19179/oracle-3/2026-12-04__22-31-38",
+    "job_dir": "evidence/harbor/click-get-envvar-name-cf19179/oracle-3/2026-12-08__19-36-18",
     "rc": 0,
     "agent": "oracle",
     "repeat": 3,
-    "seconds": 38.7
+    "seconds": 48.3
    }
   ],
   "G0": true,

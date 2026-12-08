@@ -127,3 +127,95 @@ def test_pass_root_context_is_root_not_parent(runner):
     assert result.exit_code == 0, result.output
     assert seen == {"root": True, "not_parent": True, "no_parent": True}
     assert result.output.strip() == "tool"
+
+
+def test_backcompat_pass_context_standalone_raises():
+    @click.pass_context
+    def standalone(ctx):
+        pass
+
+    with pytest.raises(RuntimeError) as exc_info:
+        standalone()
+
+    with pytest.raises(RuntimeError) as exc_info_direct:
+        click.get_current_context()
+
+    assert str(exc_info.value) == str(exc_info_direct.value)
+
+
+def test_backcompat_context_find_root_behavior(runner):
+    root_seen = []
+
+    @click.group()
+    @click.pass_context
+    def cli(ctx):
+        ctx.ensure_object(dict)
+        ctx.obj["root_key"] = "root_val"
+
+    @cli.group()
+    def g1():
+        pass
+
+    @g1.command()
+    @click.pass_context
+    def cmd(ctx):
+        root = ctx.find_root()
+        root_seen.append(root)
+        click.echo(root.obj["root_key"])
+
+    result = runner.invoke(cli, ["g1", "cmd"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "root_val"
+    assert root_seen[0].parent is None
+
+
+def test_backcompat_pass_context_and_obj_with_options_args(runner):
+    @click.group()
+    @click.pass_context
+    def cli(ctx):
+        ctx.obj = {"setting": "enabled"}
+
+    @cli.command()
+    @click.argument("name")
+    @click.option("--count", default=1, type=int)
+    @click.pass_context
+    @click.pass_obj
+    def run(obj, ctx, name, count):
+        click.echo(f"{name}:{count}:{obj['setting']}:{ctx.command.name}")
+
+    result = runner.invoke(cli, ["run", "test", "--count", "3"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "test:3:enabled:run"
+
+
+def test_backcompat_make_pass_decorator(runner):
+    class Config:
+        def __init__(self, val):
+            self.val = val
+
+    pass_config = click.make_pass_decorator(Config)
+
+    @click.group()
+    @click.pass_context
+    def cli(ctx):
+        ctx.obj = Config("hello")
+
+    @cli.command()
+    @pass_config
+    def show(config):
+        click.echo(config.val)
+
+    result = runner.invoke(cli, ["show"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "hello"
+
+
+def test_backcompat_get_current_context(runner):
+    @click.command()
+    def cli():
+        ctx = click.get_current_context()
+        click.echo(ctx.command.name)
+
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 0
+    assert result.output.strip() == "cli"

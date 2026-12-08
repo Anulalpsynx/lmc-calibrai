@@ -1,0 +1,651 @@
+{
+ "slug": "choice-type-aliases",
+ "candidate": {
+  "title": "Choice Parameter Type Aliases",
+  "slug": "choice-type-aliases",
+  "subsystem": "parameter_types",
+  "change_kind": "opt_in_behaviour_change",
+  "user_story": "As a CLI developer using click, I want to define alias mappings on click.Choice so that users can input shorthand or alternative names that resolve to canonical choice values.",
+  "behaviour_delta": "When 'aliases' is provided to Choice, input strings matching an alias key are resolved to the target canonical choice value during convert().",
+  "rules": [
+   "Default aliases is None, preserving existing Choice matching behavior.",
+   "aliases accepts a mapping of alias string to target canonical choice string (e.g. {'yml': 'yaml', 'j': 'json'}).",
+   "Target values in aliases must be valid choices present in the choices iterable; passing an unknown target choice raises ValueError during Choice.__init__.",
+   "Input matching an alias key (respecting case_sensitive) converts to the corresponding canonical choice string.",
+   "Choice.get_invalid_choice_message and help text formatting continue to display canonical choices."
+  ],
+  "interactions": [
+   "Alias lookup respects the case_sensitive setting of the Choice instance.",
+   "Integrates with Choice.convert and shell_complete."
+  ],
+  "api_surface": [
+   "click.Choice(choices: cabc.Iterable[_ValueT_co], case_sensitive: bool = True, aliases: cabc.Mapping[str, _ValueT_co] | None = None)"
+  ],
+  "new_identifiers": [
+   "aliases"
+  ],
+  "touched_modules": [
+   "types.py"
+  ],
+  "why_realistic": "Command line tools frequently support shortcuts or legacy synonyms for choices (such as 'yml' for 'yaml' or 'v' for 'verbose') without needing custom ParamType classes.",
+  "difficulty": "easy"
+ },
+ "status": "packaged",
+ "events": [
+  {
+   "stage": "instruction",
+   "criteria": 6,
+   "examples": 3
+  },
+  {
+   "stage": "implement",
+   "ok": true,
+   "iterations": 1
+  },
+  {
+   "stage": "testgen",
+   "tests": 6
+  },
+  {
+   "stage": "classify",
+   "round": 0,
+   "f2p": 6,
+   "fail_on_patch": 0,
+   "regressions": 0,
+   "already_passing": 0
+  },
+  {
+   "stage": "G5_alignment",
+   "unfair": 0,
+   "uncovered": [],
+   "unknown_names": []
+  },
+  {
+   "stage": "backcompat_tests",
+   "generated": 5,
+   "kept": 5
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 0,
+   "mutants": 24,
+   "killed": 20,
+   "score": 0.833
+  },
+  {
+   "stage": "G6_examples",
+   "checked": 3,
+   "ok": 3,
+   "corrected": 0,
+   "dropped": 0,
+   "unverified": 0
+  },
+  {
+   "stage": "packaged",
+   "task_id": "click-choice-type-aliases-cf19179",
+   "f2p": 6,
+   "mutation": 0.833
+  }
+ ],
+ "manual_fixes": 0,
+ "implement": {
+  "ok": true,
+  "iterations": 1,
+  "history": [
+   {
+    "iteration": 0,
+    "status": "ok",
+    "feedback": ""
+   }
+  ]
+ },
+ "criteria_map_writer": {
+  "AC1": [
+   "test_choice_aliases_init_success"
+  ],
+  "AC2": [
+   "test_choice_aliases_init_invalid_target"
+  ],
+  "AC3": [
+   "test_choice_aliases_convert_resolution"
+  ],
+  "AC4": [
+   "test_choice_aliases_case_insensitive"
+  ],
+  "AC5": [
+   "test_choice_aliases_case_sensitive_strict"
+  ],
+  "AC6": [
+   "test_choice_aliases_help_and_errors_omit_aliases"
+  ]
+ },
+ "G5": {
+  "unknown_api_names": [],
+  "unfair_dropped": [],
+  "criteria": [
+   "AC1",
+   "AC2",
+   "AC3",
+   "AC4",
+   "AC5",
+   "AC6"
+  ],
+  "uncovered_criteria": [],
+  "coverage": {
+   "AC1": [
+    "test_choice_aliases_init_success",
+    "test_choice_aliases_convert_resolution"
+   ],
+   "AC2": [
+    "test_choice_aliases_init_invalid_target"
+   ],
+   "AC3": [
+    "test_choice_aliases_convert_resolution",
+    "test_choice_aliases_init_success"
+   ],
+   "AC4": [
+    "test_choice_aliases_case_insensitive"
+   ],
+   "AC5": [
+    "test_choice_aliases_case_sensitive_strict"
+   ],
+   "AC6": [
+    "test_choice_aliases_help_and_errors_omit_aliases"
+   ]
+  },
+  "rationale": "All tests directly correspond to the specified requirements, acceptance criteria, and examples outlined in the task specification. There are no tests checking unspecified behaviors, unrequired error message formats, or contradictory requirements.",
+  "passed": true
+ },
+ "backcompat": {
+  "generated": 5,
+  "kept": [
+   "test_backcompat_choice_basic",
+   "test_backcompat_choice_case_insensitive",
+   "test_backcompat_choice_case_sensitive",
+   "test_backcompat_choice_help",
+   "test_backcompat_choice_invalid_error"
+  ]
+ },
+ "G4": {
+  "rounds": [
+   {
+    "round": 0,
+    "mutants": 24,
+    "killed": 20,
+    "score": 0.833
+   }
+  ],
+  "mutants": [
+   {
+    "id": 0,
+    "file": "src/click/types.py",
+    "line": 375,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 1,
+    "file": "src/click/types.py",
+    "line": 385,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_case_insensitive",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_case_sensitive_strict",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_convert_resolution",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_help_and_errors_omit_aliases",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_init_invalid_target",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_init_success"
+    ],
+    "p2p_failed": 211
+   },
+   {
+    "id": 2,
+    "file": "src/click/types.py",
+    "line": 387,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_init_invalid_target"
+    ],
+    "p2p_failed": 211
+   },
+   {
+    "id": 3,
+    "file": "src/click/types.py",
+    "line": 387,
+    "operator": "swap_comparison",
+    "description": "IsNot -> Is",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_init_invalid_target"
+    ],
+    "p2p_failed": 211
+   },
+   {
+    "id": 4,
+    "file": "src/click/types.py",
+    "line": 404,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.8333,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_init_invalid_target"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 5,
+    "file": "src/click/types.py",
+    "line": 405,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_case_insensitive",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_case_sensitive_strict",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_convert_resolution",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_help_and_errors_omit_aliases",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_init_invalid_target",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_init_success"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 6,
+    "file": "src/click/types.py",
+    "line": 406,
+    "operator": "swap_boolean",
+    "description": "And -> Or",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 7,
+    "file": "src/click/types.py",
+    "line": 406,
+    "operator": "swap_comparison",
+    "description": "NotIn -> In",
+    "reward": 0.8333,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_init_invalid_target"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 8,
+    "file": "src/click/types.py",
+    "line": 407,
+    "operator": "swap_comparison",
+    "description": "NotIn -> In",
+    "reward": 0.8333,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_init_invalid_target"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 9,
+    "file": "src/click/types.py",
+    "line": 408,
+    "operator": "swap_comparison",
+    "description": "NotIn -> In",
+    "reward": 0.8333,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_init_invalid_target"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 10,
+    "file": "src/click/types.py",
+    "line": 410,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.8333,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_init_invalid_target"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 11,
+    "file": "src/click/types.py",
+    "line": 411,
+    "operator": "change_constant",
+    "description": "constant ' is not one of the choices.' -> ''",
+    "reward": 0.8333,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_init_invalid_target"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 12,
+    "file": "src/click/types.py",
+    "line": 411,
+    "operator": "change_constant",
+    "description": "constant 'Alias target ' -> ''",
+    "reward": 0.8333,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_init_invalid_target"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 13,
+    "file": "src/click/types.py",
+    "line": 499,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_case_insensitive",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_case_sensitive_strict",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_convert_resolution",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_init_success"
+    ],
+    "p2p_failed": 23
+   },
+   {
+    "id": 14,
+    "file": "src/click/types.py",
+    "line": 499,
+    "operator": "swap_comparison",
+    "description": "IsNot -> Is",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_case_insensitive",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_case_sensitive_strict",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_convert_resolution",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_init_success"
+    ],
+    "p2p_failed": 23
+   },
+   {
+    "id": 15,
+    "file": "src/click/types.py",
+    "line": 501,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.1667,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_case_insensitive",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_case_sensitive_strict",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_convert_resolution",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_help_and_errors_omit_aliases",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_init_success"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 16,
+    "file": "src/click/types.py",
+    "line": 502,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.1667,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_case_insensitive",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_case_sensitive_strict",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_convert_resolution",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_help_and_errors_omit_aliases",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_init_success"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 17,
+    "file": "src/click/types.py",
+    "line": 502,
+    "operator": "swap_comparison",
+    "description": "Eq -> NotEq",
+    "reward": 0.1667,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_case_insensitive",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_case_sensitive_strict",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_convert_resolution",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_help_and_errors_omit_aliases",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_init_success"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 18,
+    "file": "src/click/types.py",
+    "line": 507,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.3333,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_case_insensitive",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_case_sensitive_strict",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_convert_resolution",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_init_success"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 19,
+    "file": "src/click/types.py",
+    "line": 507,
+    "operator": "swap_boolean",
+    "description": "Or -> And",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 20,
+    "file": "src/click/types.py",
+    "line": 507,
+    "operator": "swap_comparison",
+    "description": "Eq -> NotEq",
+    "reward": 0.6667,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_convert_resolution",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_init_success"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 21,
+    "file": "src/click/types.py",
+    "line": 507,
+    "operator": "swap_comparison",
+    "description": "Eq -> NotEq",
+    "reward": 0.6667,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_convert_resolution",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_init_success"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 22,
+    "file": "src/click/types.py",
+    "line": 510,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 0.3333,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_case_insensitive",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_case_sensitive_strict",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_convert_resolution",
+     "tests/test_factory_choice_type_aliases.py::test_choice_aliases_init_success"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 23,
+    "file": "src/click/types.py",
+    "line": 511,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   }
+  ],
+  "threshold": 0.8,
+  "score": 0.833,
+  "passed": true
+ },
+ "G6": {
+  "summary": {
+   "checked": 3,
+   "ok": 3,
+   "corrected": 0,
+   "dropped": 0,
+   "unverified": 0
+  },
+  "examples": [
+   {
+    "title": "Basic Alias Mapping",
+    "status": "ok",
+    "rc": 0,
+    "import_added": false
+   },
+   {
+    "title": "Invalid Alias Target Error",
+    "status": "ok",
+    "rc": 0,
+    "import_added": false
+   },
+   {
+    "title": "Case Insensitive Aliases",
+    "status": "ok",
+    "rc": 0,
+    "import_added": false
+   }
+  ]
+ },
+ "task_id": "click-choice-type-aliases-cf19179",
+ "task_dir": "tasks-seed13/click-choice-type-aliases-cf19179",
+ "f2p": [
+  "tests/test_factory_choice_type_aliases.py::test_choice_aliases_case_insensitive",
+  "tests/test_factory_choice_type_aliases.py::test_choice_aliases_case_sensitive_strict",
+  "tests/test_factory_choice_type_aliases.py::test_choice_aliases_convert_resolution",
+  "tests/test_factory_choice_type_aliases.py::test_choice_aliases_help_and_errors_omit_aliases",
+  "tests/test_factory_choice_type_aliases.py::test_choice_aliases_init_invalid_target",
+  "tests/test_factory_choice_type_aliases.py::test_choice_aliases_init_success"
+ ],
+ "feature_p2p": [
+  "tests/test_factory_choice_type_aliases.py::test_backcompat_choice_basic",
+  "tests/test_factory_choice_type_aliases.py::test_backcompat_choice_case_insensitive",
+  "tests/test_factory_choice_type_aliases.py::test_backcompat_choice_case_sensitive",
+  "tests/test_factory_choice_type_aliases.py::test_backcompat_choice_help",
+  "tests/test_factory_choice_type_aliases.py::test_backcompat_choice_invalid_error"
+ ],
+ "p2p_count": 2415,
+ "seconds": 336.9,
+ "model_calls": 41,
+ "models_by_stage": {
+  "filter_probe": "gemini-3.5-flash-lite",
+  "filter_exists": "gemini-3.5-flash-lite",
+  "instruct": "gemini-3.5-flash-lite",
+  "implement": "gemini-3.5-flash-lite",
+  "testgen": "gemini-3.5-flash-lite",
+  "align": "gemini-3.5-flash-lite",
+  "backcompat": "gemini-3.5-flash-lite"
+ },
+ "gates": {
+  "task": "click-choice-type-aliases-cf19179",
+  "lint": [],
+  "runs": [
+   {
+    "reward": 0.0,
+    "job_dir": "evidence/harbor/click-choice-type-aliases-cf19179/nop-1/2026-12-08__20-06-28",
+    "rc": 0,
+    "agent": "nop",
+    "repeat": 1,
+    "seconds": 43.5
+   },
+   {
+    "reward": 1.0,
+    "job_dir": "evidence/harbor/click-choice-type-aliases-cf19179/oracle-1/2026-12-08__20-07-12",
+    "rc": 0,
+    "agent": "oracle",
+    "repeat": 1,
+    "seconds": 43.1
+   },
+   {
+    "reward": 0.0,
+    "job_dir": "evidence/harbor/click-choice-type-aliases-cf19179/nop-2/2026-12-08__20-07-55",
+    "rc": 0,
+    "agent": "nop",
+    "repeat": 2,
+    "seconds": 46.3
+   },
+   {
+    "reward": 1.0,
+    "job_dir": "evidence/harbor/click-choice-type-aliases-cf19179/oracle-2/2026-12-08__20-08-41",
+    "rc": 0,
+    "agent": "oracle",
+    "repeat": 2,
+    "seconds": 46.2
+   },
+   {
+    "reward": 0.0,
+    "job_dir": "evidence/harbor/click-choice-type-aliases-cf19179/nop-3/2026-12-08__20-09-27",
+    "rc": 0,
+    "agent": "nop",
+    "repeat": 3,
+    "seconds": 46.2
+   },
+   {
+    "reward": 1.0,
+    "job_dir": "evidence/harbor/click-choice-type-aliases-cf19179/oracle-3/2026-12-08__20-10-14",
+    "rc": 0,
+    "agent": "oracle",
+    "repeat": 3,
+    "seconds": 48.5
+   }
+  ],
+  "G0": true,
+  "G1": true,
+  "G2": true,
+  "G3": true,
+  "lint_all_rules": [],
+  "nop_rewards": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "oracle_rewards": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ }
+}

@@ -29,7 +29,7 @@
   "why_realistic": "Often, a default value depends on another object in the context (e.g., a config object loaded by a parent group).",
   "difficulty": "medium"
  },
- "status": "packaged",
+ "status": "discarded",
  "events": [
   {
    "stage": "instruction",
@@ -99,6 +99,11 @@
    "unknown_names": []
   },
   {
+   "stage": "backcompat_tests",
+   "generated": 4,
+   "kept": 4
+  },
+  {
    "stage": "G4_mutation",
    "round": 0,
    "mutants": 24,
@@ -116,14 +121,26 @@
    "stage": "G4_mutation",
    "round": 2,
    "mutants": 24,
+   "killed": 6,
+   "score": 0.25
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 3,
+   "mutants": 24,
    "killed": 7,
    "score": 0.292
   },
   {
-   "stage": "packaged",
-   "task_id": "click-context-default-provider-cf19179",
-   "f2p": 7,
-   "mutation": 0.292
+   "stage": "G4_mutation",
+   "round": 4,
+   "mutants": 24,
+   "killed": 7,
+   "score": 0.292
+  },
+  {
+   "stage": "discarded",
+   "reason": "G4: mutation score 0.292 below 0.8 after 4 test-repair rounds"
   }
  ],
  "manual_fixes": 0,
@@ -195,6 +212,15 @@
   "rationale": "All provided tests directly correspond to the specification, requirements, and acceptance criteria (AC1 through AC5). There are no unfair tests, extraneous requirements, or contradictions with the prompt.",
   "passed": true
  },
+ "backcompat": {
+  "generated": 4,
+  "kept": [
+   "test_backcompat_default_map_overrides_static_default",
+   "test_backcompat_envvar_overrides_static_default",
+   "test_backcompat_explicit_argument_overrides_static_default",
+   "test_backcompat_static_default_value"
+  ]
+ },
  "G4": {
   "rounds": [
    {
@@ -212,6 +238,18 @@
    {
     "round": 2,
     "mutants": 24,
+    "killed": 6,
+    "score": 0.25
+   },
+   {
+    "round": 3,
+    "mutants": 24,
+    "killed": 7,
+    "score": 0.292
+   },
+   {
+    "round": 4,
+    "mutants": 24,
     "killed": 7,
     "score": 0.292
    }
@@ -219,28 +257,6 @@
   "mutants": [
    {
     "id": 0,
-    "file": "src/click/core.py",
-    "line": 2475,
-    "operator": "change_constant",
-    "description": "constant 'Get the default for the parameter. Tries\\n        :meth:`Context.lookup_default` first, then the local default.\\n\\n        :param ctx: Current context.\\n        :param call: If the default is a callable, call it. Disable to\\n            return the callable instead.\\n\\n        .. versionchanged:: 8.0.2\\n            Type casting is no longer performed when getting a default.\\n\\n        .. versionchanged:: 8.0.1\\n            Type casting can fail in resilient parsing mode. Invalid\\n            defaults will not prevent showing help text.\\n\\n        .. versionchanged:: 8.0\\n            Looks at ``ctx.default_map`` first.\\n\\n        .. versionchanged:: 8.0\\n            Added the ``call`` parameter.\\n        ' -> ''",
-    "reward": 1.0,
-    "killed": false,
-    "f2p_failed": [],
-    "p2p_failed": 0
-   },
-   {
-    "id": 1,
-    "file": "src/click/core.py",
-    "line": 2495,
-    "operator": "delete_statement",
-    "description": "deleted statement",
-    "reward": 1.0,
-    "killed": false,
-    "f2p_failed": [],
-    "p2p_failed": 0
-   },
-   {
-    "id": 2,
     "file": "src/click/core.py",
     "line": 2497,
     "operator": "negate_condition",
@@ -251,7 +267,7 @@
     "p2p_failed": 0
    },
    {
-    "id": 3,
+    "id": 1,
     "file": "src/click/core.py",
     "line": 2497,
     "operator": "swap_boolean",
@@ -262,7 +278,7 @@
     "p2p_failed": 0
    },
    {
-    "id": 4,
+    "id": 2,
     "file": "src/click/core.py",
     "line": 2497,
     "operator": "swap_comparison",
@@ -273,18 +289,18 @@
     "p2p_failed": 0
    },
    {
-    "id": 5,
+    "id": 3,
     "file": "src/click/core.py",
-    "line": 2498,
-    "operator": "delete_statement",
-    "description": "deleted statement",
+    "line": 2500,
+    "operator": "negate_condition",
+    "description": "negated condition",
     "reward": 1.0,
     "killed": false,
     "f2p_failed": [],
     "p2p_failed": 0
    },
    {
-    "id": 6,
+    "id": 4,
     "file": "src/click/core.py",
     "line": 2500,
     "operator": "swap_boolean",
@@ -295,7 +311,7 @@
     "p2p_failed": 0
    },
    {
-    "id": 7,
+    "id": 5,
     "file": "src/click/core.py",
     "line": 2502,
     "operator": "negate_condition",
@@ -306,7 +322,7 @@
     "p2p_failed": 0
    },
    {
-    "id": 8,
+    "id": 6,
     "file": "src/click/core.py",
     "line": 2502,
     "operator": "swap_boolean",
@@ -317,7 +333,7 @@
     "p2p_failed": 0
    },
    {
-    "id": 9,
+    "id": 7,
     "file": "src/click/core.py",
     "line": 2504,
     "operator": "change_constant",
@@ -328,7 +344,7 @@
     "p2p_failed": 0
    },
    {
-    "id": 10,
+    "id": 8,
     "file": "src/click/core.py",
     "line": 2504,
     "operator": "negate_condition",
@@ -339,7 +355,7 @@
     "p2p_failed": 0
    },
    {
-    "id": 11,
+    "id": 9,
     "file": "src/click/core.py",
     "line": 2504,
     "operator": "shift_boundary",
@@ -350,7 +366,7 @@
     "p2p_failed": 0
    },
    {
-    "id": 12,
+    "id": 10,
     "file": "src/click/core.py",
     "line": 2504,
     "operator": "swap_comparison",
@@ -361,11 +377,33 @@
     "p2p_failed": 0
    },
    {
-    "id": 13,
+    "id": 11,
     "file": "src/click/core.py",
     "line": 2505,
     "operator": "delete_statement",
     "description": "deleted statement",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 12,
+    "file": "src/click/core.py",
+    "line": 2507,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 13,
+    "file": "src/click/core.py",
+    "line": 2511,
+    "operator": "negate_condition",
+    "description": "negated condition",
     "reward": 1.0,
     "killed": false,
     "f2p_failed": [],
@@ -397,12 +435,13 @@
     "id": 16,
     "file": "src/click/core.py",
     "line": 3292,
-    "operator": "negate_condition",
-    "description": "negated condition",
-    "reward": 0.4286,
+    "operator": "swap_boolean",
+    "description": "Or -> And",
+    "reward": 0.375,
     "killed": true,
     "f2p_failed": [
-     "tests/test_factory_context_default_provider.py::test_ac1_callable_default_receives_context",
+     "tests/test_factory_context_default_provider.py::test_ac1_contextual_default_callable_invocation",
+     "tests/test_factory_context_default_provider.py::test_ac1_contextual_default_provider",
      "tests/test_factory_context_default_provider.py::test_contextual_default_accesses_context_features",
      "tests/test_factory_context_default_provider.py::test_contextual_default_callable_invocation",
      "tests/test_factory_context_default_provider.py::test_contextual_default_provider_basic"
@@ -412,18 +451,19 @@
    {
     "id": 17,
     "file": "src/click/core.py",
-    "line": 3292,
-    "operator": "swap_boolean",
-    "description": "Or -> And",
-    "reward": 0.4286,
+    "line": 3293,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.0,
     "killed": true,
     "f2p_failed": [
-     "tests/test_factory_context_default_provider.py::test_ac1_callable_default_receives_context",
+     "tests/test_factory_context_default_provider.py::test_ac1_contextual_default_callable_invocation",
+     "tests/test_factory_context_default_provider.py::test_ac1_contextual_default_provider",
      "tests/test_factory_context_default_provider.py::test_contextual_default_accesses_context_features",
      "tests/test_factory_context_default_provider.py::test_contextual_default_callable_invocation",
      "tests/test_factory_context_default_provider.py::test_contextual_default_provider_basic"
     ],
-    "p2p_failed": 0
+    "p2p_failed": 1
    },
    {
     "id": 18,
@@ -431,10 +471,11 @@
     "line": 3294,
     "operator": "change_constant",
     "description": "constant 0 -> 1",
-    "reward": 0.4286,
+    "reward": 0.375,
     "killed": true,
     "f2p_failed": [
-     "tests/test_factory_context_default_provider.py::test_ac1_callable_default_receives_context",
+     "tests/test_factory_context_default_provider.py::test_ac1_contextual_default_callable_invocation",
+     "tests/test_factory_context_default_provider.py::test_ac1_contextual_default_provider",
      "tests/test_factory_context_default_provider.py::test_contextual_default_accesses_context_features",
      "tests/test_factory_context_default_provider.py::test_contextual_default_callable_invocation",
      "tests/test_factory_context_default_provider.py::test_contextual_default_provider_basic"
@@ -445,22 +486,6 @@
     "id": 19,
     "file": "src/click/core.py",
     "line": 3294,
-    "operator": "negate_condition",
-    "description": "negated condition",
-    "reward": 0.0,
-    "killed": true,
-    "f2p_failed": [
-     "tests/test_factory_context_default_provider.py::test_ac1_callable_default_receives_context",
-     "tests/test_factory_context_default_provider.py::test_contextual_default_accesses_context_features",
-     "tests/test_factory_context_default_provider.py::test_contextual_default_callable_invocation",
-     "tests/test_factory_context_default_provider.py::test_contextual_default_provider_basic"
-    ],
-    "p2p_failed": 1
-   },
-   {
-    "id": 20,
-    "file": "src/click/core.py",
-    "line": 3294,
     "operator": "shift_boundary",
     "description": "boundary Gt -> GtE",
     "reward": 0.0,
@@ -469,7 +494,7 @@
     "p2p_failed": 1
    },
    {
-    "id": 21,
+    "id": 20,
     "file": "src/click/core.py",
     "line": 3294,
     "operator": "swap_comparison",
@@ -477,7 +502,8 @@
     "reward": 0.0,
     "killed": true,
     "f2p_failed": [
-     "tests/test_factory_context_default_provider.py::test_ac1_callable_default_receives_context",
+     "tests/test_factory_context_default_provider.py::test_ac1_contextual_default_callable_invocation",
+     "tests/test_factory_context_default_provider.py::test_ac1_contextual_default_provider",
      "tests/test_factory_context_default_provider.py::test_contextual_default_accesses_context_features",
      "tests/test_factory_context_default_provider.py::test_contextual_default_callable_invocation",
      "tests/test_factory_context_default_provider.py::test_contextual_default_provider_basic"
@@ -485,15 +511,35 @@
     "p2p_failed": 1
    },
    {
+    "id": 21,
+    "file": "src/click/core.py",
+    "line": 3295,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_context_default_provider.py::test_ac1_contextual_default_callable_invocation",
+     "tests/test_factory_context_default_provider.py::test_ac1_contextual_default_provider",
+     "tests/test_factory_context_default_provider.py::test_ac5_default_provider_exception",
+     "tests/test_factory_context_default_provider.py::test_contextual_default_accesses_context_features",
+     "tests/test_factory_context_default_provider.py::test_contextual_default_callable_invocation",
+     "tests/test_factory_context_default_provider.py::test_contextual_default_provider_basic",
+     "tests/test_factory_context_default_provider.py::test_default_provider_exception_handling",
+     "tests/test_factory_context_default_provider.py::test_default_provider_exception_raises_bad_parameter"
+    ],
+    "p2p_failed": 0
+   },
+   {
     "id": 22,
     "file": "src/click/core.py",
     "line": 3301,
     "operator": "negate_condition",
     "description": "negated condition",
-    "reward": 0.5714,
+    "reward": 0.625,
     "killed": true,
     "f2p_failed": [
-     "tests/test_factory_context_default_provider.py::test_ac5_exception_propagates_as_bad_parameter",
+     "tests/test_factory_context_default_provider.py::test_ac5_default_provider_exception",
      "tests/test_factory_context_default_provider.py::test_default_provider_exception_handling",
      "tests/test_factory_context_default_provider.py::test_default_provider_exception_raises_bad_parameter"
     ],
@@ -515,106 +561,7 @@
   "score": 0.292,
   "passed": false
  },
- "task_id": "click-context-default-provider-cf19179",
- "task_dir": "tasks-seed11/click-context-default-provider-cf19179",
- "f2p": [
-  "tests/test_factory_context_default_provider.py::test_ac1_callable_default_receives_context",
-  "tests/test_factory_context_default_provider.py::test_ac5_exception_propagates_as_bad_parameter",
-  "tests/test_factory_context_default_provider.py::test_contextual_default_accesses_context_features",
-  "tests/test_factory_context_default_provider.py::test_contextual_default_callable_invocation",
-  "tests/test_factory_context_default_provider.py::test_contextual_default_provider_basic",
-  "tests/test_factory_context_default_provider.py::test_default_provider_exception_handling",
-  "tests/test_factory_context_default_provider.py::test_default_provider_exception_raises_bad_parameter"
- ],
- "feature_p2p": [
-  "tests/test_factory_context_default_provider.py::test_ac2_cli_argument_prevents_default_provider_call",
-  "tests/test_factory_context_default_provider.py::test_ac3_envvar_prevents_default_provider_call",
-  "tests/test_factory_context_default_provider.py::test_ac4_default_map_takes_precedence",
-  "tests/test_factory_context_default_provider.py::test_cli_argument_overrides_contextual_default",
-  "tests/test_factory_context_default_provider.py::test_default_map_precedence_over_contextual_default",
-  "tests/test_factory_context_default_provider.py::test_envvar_overrides_contextual_default",
-  "tests/test_factory_context_default_provider.py::test_zero_arg_callable_default",
-  "tests/test_factory_context_default_provider.py::test_zero_arg_callable_default_with_explicit_arg"
- ],
- "p2p_count": 2418,
- "seconds": 761.6,
- "model_calls": 51,
- "models_by_stage": {
-  "filter_probe": "gemini-3.5-flash-lite",
-  "filter_exists": "gemini-3.5-flash-lite",
-  "instruct": "gemini-3.5-flash-lite",
-  "implement": "gemini-3.5-flash-lite",
-  "testgen": "gemini-3.5-flash-lite",
-  "arbitrate": "gemini-3.5-flash-lite",
-  "align": "gemini-3.5-flash-lite"
- },
- "gates": {
-  "task": "click-context-default-provider-cf19179",
-  "lint": [],
-  "runs": [
-   {
-    "reward": 0.0,
-    "job_dir": "evidence/harbor/click-context-default-provider-cf19179/nop-1/2026-12-04__23-16-36",
-    "rc": 0,
-    "agent": "nop",
-    "repeat": 1,
-    "seconds": 38.2
-   },
-   {
-    "reward": 1.0,
-    "job_dir": "evidence/harbor/click-context-default-provider-cf19179/oracle-1/2026-12-04__23-17-14",
-    "rc": 0,
-    "agent": "oracle",
-    "repeat": 1,
-    "seconds": 39.6
-   },
-   {
-    "reward": 0.0,
-    "job_dir": "evidence/harbor/click-context-default-provider-cf19179/nop-2/2026-12-04__23-17-54",
-    "rc": 0,
-    "agent": "nop",
-    "repeat": 2,
-    "seconds": 39.4
-   },
-   {
-    "reward": 1.0,
-    "job_dir": "evidence/harbor/click-context-default-provider-cf19179/oracle-2/2026-12-04__23-18-33",
-    "rc": 0,
-    "agent": "oracle",
-    "repeat": 2,
-    "seconds": 40.2
-   },
-   {
-    "reward": 0.0,
-    "job_dir": "evidence/harbor/click-context-default-provider-cf19179/nop-3/2026-12-04__23-19-13",
-    "rc": 0,
-    "agent": "nop",
-    "repeat": 3,
-    "seconds": 38.9
-   },
-   {
-    "reward": 1.0,
-    "job_dir": "evidence/harbor/click-context-default-provider-cf19179/oracle-3/2026-12-04__23-19-52",
-    "rc": 0,
-    "agent": "oracle",
-    "repeat": 3,
-    "seconds": 38.5
-   }
-  ],
-  "G0": true,
-  "G1": true,
-  "G2": true,
-  "G3": true,
-  "lint_all_rules": [],
-  "nop_rewards": [
-   0.0,
-   0.0,
-   0.0
-  ],
-  "oracle_rewards": [
-   1.0,
-   1.0,
-   1.0
-  ]
- }
+ "discard_reason": "G4: mutation score 0.292 below 0.8 after 4 test-repair rounds",
+ "seconds": 1649.8,
+ "model_calls": 39
 }

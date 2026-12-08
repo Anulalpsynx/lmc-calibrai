@@ -1,0 +1,8 @@
+[
+ "tests/test_factory_choice_type_aliases.py::test_choice_aliases_case_insensitive",
+ "tests/test_factory_choice_type_aliases.py::test_choice_aliases_case_sensitive_strict",
+ "tests/test_factory_choice_type_aliases.py::test_choice_aliases_convert_resolution",
+ "tests/test_factory_choice_type_aliases.py::test_choice_aliases_help_and_errors_omit_aliases",
+ "tests/test_factory_choice_type_aliases.py::test_choice_aliases_init_invalid_target",
+ "tests/test_factory_choice_type_aliases.py::test_choice_aliases_init_success"
+]

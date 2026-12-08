@@ -1,0 +1,18 @@
+{
+    "job_name": "2026-12-08__19-33-55",
+    "jobs_dir": "evidence/harbor/click-group-case-insensitive-cf19179/nop-2",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "tasks/click-group-case-insensitive-cf19179"
+        }
+    ]
+}

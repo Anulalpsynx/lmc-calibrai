@@ -1,6 +1,6 @@
-/home/user/work/click-task-factory/.venv/bin/harbor run -p tasks/click-pass-root-context-decorator-cf19179 -a nop -k 1 -o evidence/harbor/click-pass-root-context-decorator-cf19179/nop-3 --no-delete -y
+/home/user/repo/.venv/bin/harbor run -p tasks/click-pass-root-context-decorator-cf19179 -a nop -k 1 -o evidence/harbor/click-pass-root-context-decorator-cf19179/nop-3 --no-delete -y
 rc=0
-  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:33 0:00:00
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:37 0:00:00
 adhoc • nop
 ┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
 ┃ Trials ┃ Exceptions ┃  Mean ┃
@@ -15,15 +15,14 @@ adhoc • nop
 └────────┴───────┘
 
 Job Info
-Total runtime: 33s
+Total runtime: 37s
 Results written to 
-evidence/harbor/click-pass-root-context-decorator-cf19179/nop-3/2026-12-04__22-3
-7-49/result.json
+evidence/harbor/click-pass-root-context-decorator-cf19179/nop-3/2026-12-08__19-3
+9-49/result.json
 Inspect results by running `harbor view 
 evidence/harbor/click-pass-root-context-decorator-cf19179/nop-3`
 Share results by running `harbor upload 
-evidence/harbor/click-pass-root-context-decorator-cf19179/nop-3/2026-12-04__22-3
-7-49`
+evidence/harbor/click-pass-root-context-decorator-cf19179/nop-3/2026-12-08__19-3
+9-49`
 
 
-fatal: bad revision 'HEAD'

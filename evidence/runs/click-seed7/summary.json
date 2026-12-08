@@ -22,6 +22,6 @@
   }
  ],
  "failed_gates": [],
- "model_calls_this_run": 6,
- "seconds": 111.1
+ "model_calls_this_run": 0,
+ "seconds": 546.2
 }

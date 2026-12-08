@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "tasks/click-choice-prefix-matching-cf19179"
+    },
+    "trial_name": "click-choice-prefix-matching-cf1__2shWbBL",
+    "trials_dir": "evidence/harbor/click-choice-prefix-matching-cf19179/oracle-2/2026-12-08__19-39-13",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "37242814-ffd1-479d-a105-f9798b944bdf"
+}

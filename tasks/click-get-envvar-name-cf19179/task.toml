@@ -10,6 +10,7 @@ authors = [{ name = "Muhsin Villan" }, { name = "Anulal M G" }, { name = "Dhanya
 
 [metadata]
 acceptance_criteria = 6
+backcompat_tests = 4
 base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
 base_tag = "8.5.1"
 change_kind = "new_capability"
@@ -23,8 +24,9 @@ generator = "lmc-calibrai"
 generator_version = "0.1.0"
 license = "BSD-3-Clause"
 manual_fixes = 0
-mutation_score = 0.929
-pass_to_pass_count = 2410
+mutation_repair_rounds = 0
+mutation_score = 1.0
+pass_to_pass_count = 2414
 profile = "free"
 readiness_score = 0.765
 readiness_weight = 0.1524
@@ -38,6 +40,7 @@ variation_cell = "envvar_default_resolution/new_capability"
 [metadata.models_by_stage]
 align = "gemini-3.5-flash-lite"
 arbitrate = "gemini-3.5-flash-lite"
+backcompat = "gemini-3.5-flash"
 filter_exists = "gemini-3.5-flash-lite"
 filter_probe = "gemini-3.5-flash-lite"
 implement = "gemini-3.5-flash-lite"

@@ -1,0 +1,79 @@
+{
+ "key": "e93f400836e85eb643847ecdfb39d54deb9f5e9825ec9209583dd8ae2e10bbc2",
+ "stage": "arbitrate_cross-parameter-mutually-exclusive-depen_1",
+ "tier": "strong",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 2568,
+  "output_tokens": 95
+ },
+ "request": {
+  "stage": "arbitrate_cross-parameter-mutually-exclusive-depen_1",
+  "tier": "strong",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "A reference implementation and hidden tests were written independently from the same specification.\nThese tests fail against the reference implementation: ['test_parameter_source_defaults_ignored'].\nFor each failing test decide who is wrong: \"implementation\" (it deviates from the specification), \"test\" (the test\nchecks something the specification does not say, or contradicts it), or \"unclear\".\n\nSPECIFICATION:\n# Cross-Parameter Mutually Exclusive and Dependency Constraints\n\n## Context\n\nCommand-line interfaces frequently require complex validation rules where certain options or arguments cannot be used together or where providing one parameter requires another. Developers currently must write custom validation logic inside command callbacks, duplicating boilerplate and leading to inconsistent error messages. Adding built-in cross-parameter constraint methods to the Command class lets developers declare these rules declaratively so that Click automatically validates them and raises standard, precise errors.\n\n## Required behaviour\n\n1. Commands provide an add_exclusive_group method to declare sets of parameters that are mutually exclusive.\n2. Commands provide an add_dependency_rule method to declare that a primary parameter requires a required parameter to also be provided.\n3. Parameter identifiers can be passed as Parameter instances or as string names to exclusivity and dependency methods.\n4. Cross-parameter validation executes only after all individual parameter types have successfully parsed and converted their values.\n5. Validation checks whether parameters were explicitly provided by the user using ParameterSource, ignoring default or unprovided values unless explicitly set.\n6. Built-in help output, usage generation, and completion remain unaffected by exclusivity and dependency rules.\n7. Violations of exclusivity rules raise a BadParameter or UsageError with exact message format Parameters --foo and --bar cannot be used together.\n8. Violations of dependency rules raise a BadParameter or UsageError with exact message format Parameter --foo requires parameter --bar.\n\n## Public API\n\n- `Command.add_exclusive_group(self, *params: Parameter | str) -> None`\n  Declares that the given parameters are mutually exclusive. If more than one of the specified parameters is explicitly provided, validation fails.\n- `Command.add_dependency_rule(self, primary: Parameter | str, required: Parameter | str) -> None`\n  Declares that the primary parameter requires the required parameter. If the primary parameter is explicitly provided but the required parameter is not, validation fails.\n\n## Errors\n\n- Raising click.BadParameter or click.UsageError when mutual exclusivity is violated, with message format: 'Parameters --foo and --bar cannot be used together.'\n- Raising click.BadParameter or click.UsageError when dependency rules are violated, with message format: 'Parameter --foo requires parameter --bar.'\n\n## Examples\n\n### Mutually Exclusive Options\n\n```python\nimport click\n\n@click.command()\n@click.option('--foo', is_flag=True)\n@click.option('--bar', is_flag=True)\ndef cli(foo, bar):\n    click.echo('Success')\n\ncli.add_exclusive_group('--foo', '--bar')\n\nfrom click.testing import CliRunner\nrunner = CliRunner()\nresult = runner.invoke(cli, ['--foo', '--bar'])\nprint(result.output)\nprint(result.exit_code)\n```\n\nExpected:\n\n```\nError: Parameters --foo and --bar cannot be used together.\n2\n```\n\n### Dependent Options\n\n```python\nimport click\n\n@click.command()\n@click.option('--foo', is_flag=True)\n@click.option('--bar', is_flag=True)\ndef cli(foo, bar):\n    click.echo('Success')\n\ncli.add_dependency_rule('--foo', '--bar')\n\nfrom click.testing import CliRunner\nrunner = CliRunner()\nresult = runner.invoke(cli, ['--foo'])\nprint(result.output)\nprint(result.exit_code)\n```\n\nExpected:\n\n```\nError: Parameter --foo requires parameter --bar.\n2\n```\n\n## Acceptance criteria\n\n- AC1: Invoking a command with two mutually exclusive options provided together raises an error with message 'Parameters --foo and --bar cannot be used together.' and exit code 2.\n- AC2: Invoking a command with only one of several mutually exclusive options succeeds without error.\n- AC3: Invoking a command with a primary parameter provided without its required dependency option raises an error with message 'Parameter --foo requires parameter --bar.' and exit code 2.\n- AC4: Invoking a command with both a primary parameter and its required dependency option succeeds without error.\n- AC5: Exclusivity and dependency constraints correctly recognize parameter names passed as strings or Parameter instances.\n- AC6: Validation checks respect parameter sources, ensuring parameters taking default values do not falsely trigger exclusivity or dependency failures unless explicitly supplied by the user.\n- AC7: Help messages and command usage strings generated via --help remain completely unaffected by the addition of exclusivity or dependency rules.\n\n## Backward compatibility\n\nFully backward compatible. Existing commands without exclusivity groups or dependency rules retain their exact current parsing and validation behavior.\nAll of click's existing tests must keep passing, and behaviour that this document does not mention must not change.\n\n## Constraints\n\n- The repository is click at commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, checked out in `/app`.\n- Make all changes inside `src/click/`. Changes anywhere else (including tests) are discarded before grading.\n- Do not add third-party dependencies.\n- Anything the Public API section names as `click.<name>` must be importable from the top-level `click` package.\n\n## Out of scope\n\n- Conditional dependency chains involving complex boolean expressions beyond simple pairwise requirements.\n- Automatic generation of help text documentation explaining parameter dependencies and exclusivity constraints.\n\n\nTEST MODULE:\n```python\nimport click\nimport pytest\n\n\ndef test_exclusive_options_violation(runner):\n    @click.command()\n    @click.option('--foo', is_flag=True)\n    @click.option('--bar', is_flag=True)\n    def cli(foo, bar):\n        click.echo('Success')\n\n    cli.add_exclusive_group('--foo', '--bar')\n\n    result = runner.invoke(cli, ['--foo', '--bar'])\n    assert result.exit_code == 2\n    assert 'Parameters --foo and --bar cannot be used together.' in result.output\n\n\ndef test_exclusive_options_success(runner):\n    @click.command()\n    @click.option('--foo', is_flag=True)\n    @click.option('--bar', is_flag=True)\n    def cli(foo, bar):\n        click.echo('Success')\n\n    cli.add_exclusive_group('--foo', '--bar')\n\n    result = runner.invoke(cli, ['--foo'])\n    assert result.exit_code == 0\n    assert 'Success' in result.output\n\n\ndef test_dependency_rule_violation(runner):\n    @click.command()\n    @click.option('--foo', is_flag=True)\n    @click.option('--bar', is_flag=True)\n    def cli(foo, bar):\n        click.echo('Success')\n\n    cli.add_dependency_rule('--foo', '--bar')\n\n    result = runner.invoke(cli, ['--foo'])\n    assert result.exit_code == 2\n    assert 'Parameter --foo requires parameter --bar.' in result.output\n\n\ndef test_dependency_rule_success(runner):\n    @click.command()\n    @click.option('--foo', is_flag=True)\n    @click.option('--bar', is_flag=True)\n    def cli(foo, bar):\n        click.echo('Success')\n\n    cli.add_dependency_rule('--foo', '--bar')\n\n    result = runner.invoke(cli, ['--foo', '--bar'])\n    assert result.exit_code == 0\n    assert 'Success' in result.output\n\n\ndef test_parameter_identifiers_as_instances_and_strings(runner):\n    foo_opt = click.Option(['--foo'], is_flag=True)\n    bar_opt = click.Option(['--bar'], is_flag=True)\n    baz_opt = click.Option(['--baz'], is_flag=True)\n\n    @click.command(params=[foo_opt, bar_opt, baz_opt])\n    def cli(foo, bar, baz):\n        click.echo('Success')\n\n    cli.add_exclusive_group(foo_opt, '--bar')\n    cli.add_dependency_rule(baz_opt, foo_opt)\n\n    result1 = runner.invoke(cli, ['--foo', '--bar'])\n    assert result1.exit_code == 2\n\n    result2 = runner.invoke(cli, ['--baz'])\n    assert result2.exit_code == 2\n    assert 'Parameter --baz requires parameter --foo.' in result2.output\n\n\ndef test_parameter_source_defaults_ignored(runner):\n    @click.command()\n    @click.option('--foo', is_flag=True)\n    @click.option('--bar', is_flag=True, default=True)\n    def cli(foo, bar):\n        click.echo('Success')\n\n    cli.add_exclusive_group('--foo', '--bar')\n    cli.add_dependency_rule('--foo', '--bar')\n\n    # --bar is default=True, but not explicitly provided by user.\n    # So exclusivity with --foo should not trigger when only --foo is passed.\n    result = runner.invoke(cli, ['--foo'])\n    assert result.exit_code == 0\n    assert 'Success' in result.output\n\n\ndef test_help_output_unaffected(runner):\n    @click.command(help='A test command.')\n    @click.option('--foo', is_flag=True, help='Foo option.')\n    @click.option('--bar', is_flag=True, help='Bar option.')\n    def cli(foo, bar):\n        click.echo('Success')\n\n    cli.add_exclusive_group('--foo', '--bar')\n    cli.add_dependency_rule('--foo', '--bar')\n\n    result = runner.invoke(cli, ['--help'])\n    assert result.exit_code == 0\n    assert 'A test command.' in result.output\n    assert '--foo' in result.output\n    assert '--bar' in result.output\n\n```\n\nFAILURE OUTPUT:\nF                                                                        [100%]\n=================================== FAILURES ===================================\n____________________ test_parameter_source_defaults_ignored ____________________\ntests/test_factory_cross_parameter_mutually_exclusive_depen.py:94: in test_parameter_source_defaults_ignored\n    assert result.exit_code == 0\nE   assert 2 == 0\nE    +  where 2 = <Result SystemExit(2)>.exit_code\n1 failed\n\n"
+   }
+  ],
+  "schema": "Arbitration",
+  "schema_def": {
+   "$defs": {
+    "Verdict": {
+     "properties": {
+      "test": {
+       "title": "Test",
+       "type": "string"
+      },
+      "fault": {
+       "enum": [
+        "implementation",
+        "test",
+        "unclear"
+       ],
+       "title": "Fault",
+       "type": "string"
+      },
+      "rationale": {
+       "title": "Rationale",
+       "type": "string"
+      }
+     },
+     "required": [
+      "test",
+      "fault",
+      "rationale"
+     ],
+     "title": "Verdict",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "verdicts": {
+     "items": {
+      "$ref": "#/$defs/Verdict"
+     },
+     "title": "Verdicts",
+     "type": "array"
+    }
+   },
+   "required": [
+    "verdicts"
+   ],
+   "title": "Arbitration",
+   "type": "object"
+  }
+ },
+ "response_text": "{\"verdicts\": [{\"test\": \"test_parameter_source_defaults_ignored\", \"fault\": \"implementation\", \"rationale\": \"The specification and acceptance criteria AC6 explicitly state that validation checks must respect parameter sources, ensuring parameters taking default values do not falsely trigger exclusivity or dependency failures unless explicitly supplied by the user. The test correctly implements this expectation, but the reference implementation incorrectly triggers a failure because it checks parameter values or defaults rather than the ParameterSource.\"}]}",
+ "parsed": {
+  "verdicts": [
+   {
+    "test": "test_parameter_source_defaults_ignored",
+    "fault": "implementation",
+    "rationale": "The specification and acceptance criteria AC6 explicitly state that validation checks must respect parameter sources, ensuring parameters taking default values do not falsely trigger exclusivity or dependency failures unless explicitly supplied by the user. The test correctly implements this expectation, but the reference implementation incorrectly triggers a failure because it checks parameter values or defaults rather than the ParameterSource."
+   }
+  ]
+ }
+}

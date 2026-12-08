@@ -18,9 +18,9 @@
   }
  ],
  "elapsed_s_per_run": [
-  11.0,
-  6.2,
-  5.9
+  7.5,
+  7.9,
+  7.2
  ],
  "passing": [
   "tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success",

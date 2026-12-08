@@ -1,0 +1,531 @@
+{
+ "slug": "subcommand-invocation-interceptor",
+ "candidate": {
+  "title": "Subcommand Invocation Interceptor Hook",
+  "slug": "subcommand-invocation-interceptor",
+  "subsystem": "commands_groups_context",
+  "change_kind": "opt_in_behaviour_change",
+  "user_story": "As a CLI developer using click, I want an opt-in hook on Group to intercept or wrap subcommand invocations so that I can execute common setup or telemetry logic before any subcommand runs without duplicating code in every subcommand callback.",
+  "behaviour_delta": "Groups accept an optional interceptor callback that can wrap or inspect subcommand execution, receiving the context, the subcommand, and the invocation callback.",
+  "rules": [
+   "Enabled via a new parameter `subcommand_interceptor` on Group.__init__ and the @group decorator.",
+   "When set, calling a subcommand executes the interceptor instead of directly invoking the command callback, allowing the interceptor to invoke ctx.invoke(command) or perform pre/post actions.",
+   "Default behaviour when `subcommand_interceptor` is None remains completely unchanged."
+  ],
+  "interactions": [
+   "Interacts with Group.invoke and Context.invoke to wrap subcommand execution flow.",
+   "Preserves Context lifecycle, context passing, and error handling."
+  ],
+  "api_surface": [
+   "class Group(Group): def __init__(self, ..., subcommand_interceptor: t.Callable[[Context, Command, t.Callable[..., t.Any]], t.Any] | None = None) -> None",
+   "def group(name: str | _AnyCallable | None = None, cls: type[GrpType] | None = None, subcommand_interceptor: t.Callable[[Context, Command, t.Callable[..., t.Any]], t.Any] | None = None, **attrs: t.Any) -> Group | t.Callable[[_AnyCallable], Group | GrpType]"
+  ],
+  "new_identifiers": [
+   "subcommand_interceptor"
+  ],
+  "touched_modules": [
+   "core.py",
+   "decorators.py"
+  ],
+  "why_realistic": "Multi-command CLIs often need cross-cutting concerns like database connection management, timing, or authentication checks before running subcommands, and decorators on every subcommand or manual invocation overrides are cumbersome.",
+  "difficulty": "medium"
+ },
+ "status": "discarded",
+ "events": [
+  {
+   "stage": "instruction",
+   "criteria": 6,
+   "examples": 2
+  },
+  {
+   "stage": "implement",
+   "ok": true,
+   "iterations": 1
+  },
+  {
+   "stage": "testgen",
+   "tests": 6
+  },
+  {
+   "stage": "classify",
+   "round": 0,
+   "f2p": 5,
+   "fail_on_patch": 1,
+   "regressions": 0,
+   "already_passing": 0
+  },
+  {
+   "stage": "arbitrate",
+   "round": 0,
+   "implementation": [],
+   "test": [
+    "test_exception_propagation"
+   ]
+  },
+  {
+   "stage": "drop_unfair_failing_tests",
+   "round": 0,
+   "dropped": [
+    "test_exception_propagation"
+   ]
+  },
+  {
+   "stage": "classify",
+   "round": 1,
+   "f2p": 5,
+   "fail_on_patch": 0,
+   "regressions": 0,
+   "already_passing": 0
+  },
+  {
+   "stage": "G5_extra_tests",
+   "uncovered_after": [
+    "AC6"
+   ]
+  },
+  {
+   "stage": "G5_alignment",
+   "unfair": 0,
+   "uncovered": [
+    "AC6"
+   ],
+   "unknown_names": []
+  },
+  {
+   "stage": "backcompat_tests",
+   "generated": 3,
+   "kept": 3
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 0,
+   "mutants": 20,
+   "killed": 12,
+   "score": 0.6
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 1,
+   "mutants": 20,
+   "killed": 12,
+   "score": 0.6
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 2,
+   "mutants": 20,
+   "killed": 12,
+   "score": 0.6
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 3,
+   "mutants": 20,
+   "killed": 12,
+   "score": 0.6
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 4,
+   "mutants": 20,
+   "killed": 12,
+   "score": 0.6
+  },
+  {
+   "stage": "discarded",
+   "reason": "G4: mutation score 0.6 below 0.8 after 4 test-repair rounds"
+  }
+ ],
+ "manual_fixes": 0,
+ "implement": {
+  "ok": true,
+  "iterations": 1,
+  "history": [
+   {
+    "iteration": 0,
+    "status": "ok",
+    "feedback": ""
+   }
+  ]
+ },
+ "criteria_map_writer": {
+  "AC1": [
+   "test_group_interceptor_storage"
+  ],
+  "AC2": [
+   "test_interceptor_invocation"
+  ],
+  "AC3": [
+   "test_interceptor_arguments"
+  ],
+  "AC4": [
+   "test_invoke_callback_result"
+  ],
+  "AC5": [
+   "test_none_interceptor_fallback"
+  ],
+  "AC6": [
+   "test_exception_propagation"
+  ]
+ },
+ "G5": {
+  "unknown_api_names": [],
+  "unfair_dropped": [],
+  "criteria": [
+   "AC1",
+   "AC2",
+   "AC3",
+   "AC4",
+   "AC5",
+   "AC6"
+  ],
+  "uncovered_criteria": [
+   "AC6"
+  ],
+  "coverage": {
+   "AC1": [
+    "test_group_interceptor_storage"
+   ],
+   "AC2": [
+    "test_interceptor_invocation"
+   ],
+   "AC3": [
+    "test_interceptor_arguments"
+   ],
+   "AC4": [
+    "test_invoke_callback_result"
+   ],
+   "AC5": [
+    "test_none_interceptor_fallback"
+   ],
+   "AC6": []
+  },
+  "rationale": "All provided tests directly correspond to the specification, public API requirements, and acceptance criteria. There are no tests checking unspecified behaviors, formatting, or contradictory requirements.",
+  "passed": false
+ },
+ "backcompat": {
+  "generated": 3,
+  "kept": [
+   "test_backcompat_group_basic_execution",
+   "test_backcompat_group_subcommand_arguments",
+   "test_backcompat_group_subcommand_exception_propagation"
+  ]
+ },
+ "G4": {
+  "rounds": [
+   {
+    "round": 0,
+    "mutants": 20,
+    "killed": 12,
+    "score": 0.6
+   },
+   {
+    "round": 1,
+    "mutants": 20,
+    "killed": 12,
+    "score": 0.6
+   },
+   {
+    "round": 2,
+    "mutants": 20,
+    "killed": 12,
+    "score": 0.6
+   },
+   {
+    "round": 3,
+    "mutants": 20,
+    "killed": 12,
+    "score": 0.6
+   },
+   {
+    "round": 4,
+    "mutants": 20,
+    "killed": 12,
+    "score": 0.6
+   }
+  ],
+  "mutants": [
+   {
+    "id": 0,
+    "file": "src/click/core.py",
+    "line": 1781,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_ac1_group_subcommand_interceptor_storage",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_ac2_interceptor_execution_instead_of_direct",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_ac3_interceptor_receives_correct_arguments",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_ac4_invocation_callback_runs_subcommand_and_returns_result",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_ac5_none_interceptor_fallback_and_omission",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_ac6_exceptions_propagate_correctly",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_exception_propagation_in_interceptor",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_group_decorator_callable_name",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_group_decorator_variants",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_group_decorator_without_parentheses"
+    ],
+    "p2p_failed": 35
+   },
+   {
+    "id": 1,
+    "file": "src/click/core.py",
+    "line": 2061,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_ac2_interceptor_execution_instead_of_direct",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_ac4_invocation_callback_runs_subcommand_and_returns_result",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_ac5_none_interceptor_fallback_and_omission",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_ac6_exceptions_propagate_correctly",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_group_decorator_without_parentheses",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_interceptor_invocation",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_invoke_callback_result",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_none_interceptor_fallback"
+    ],
+    "p2p_failed": 27
+   },
+   {
+    "id": 2,
+    "file": "src/click/core.py",
+    "line": 2063,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_ac2_interceptor_execution_instead_of_direct",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_ac3_interceptor_receives_correct_arguments",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_ac4_invocation_callback_runs_subcommand_and_returns_result",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_ac5_none_interceptor_fallback_and_omission",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_ac6_exceptions_propagate_correctly",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_exception_propagation_in_interceptor",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_group_decorator_without_parentheses",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_interceptor_arguments",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_interceptor_invocation",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_none_interceptor_fallback"
+    ],
+    "p2p_failed": 28
+   },
+   {
+    "id": 3,
+    "file": "src/click/core.py",
+    "line": 2063,
+    "operator": "swap_comparison",
+    "description": "IsNot -> Is",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_ac2_interceptor_execution_instead_of_direct",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_ac3_interceptor_receives_correct_arguments",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_ac4_invocation_callback_runs_subcommand_and_returns_result",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_ac5_none_interceptor_fallback_and_omission",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_ac6_exceptions_propagate_correctly",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_exception_propagation_in_interceptor",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_group_decorator_without_parentheses",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_interceptor_arguments",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_interceptor_invocation",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_none_interceptor_fallback"
+    ],
+    "p2p_failed": 28
+   },
+   {
+    "id": 4,
+    "file": "src/click/core.py",
+    "line": 2064,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 0.4,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_ac2_interceptor_execution_instead_of_direct",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_ac3_interceptor_receives_correct_arguments",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_ac4_invocation_callback_runs_subcommand_and_returns_result",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_ac6_exceptions_propagate_correctly",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_exception_propagation_in_interceptor",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_group_decorator_without_parentheses",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_interceptor_arguments",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_interceptor_invocation",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_invoke_callback_result"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 5,
+    "file": "src/click/core.py",
+    "line": 2068,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_ac5_none_interceptor_fallback_and_omission",
+     "tests/test_factory_subcommand_invocation_interceptor.py::test_none_interceptor_fallback"
+    ],
+    "p2p_failed": 27
+   },
+   {
+    "id": 6,
+    "file": "src/click/core.py",
+    "line": 2093,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [],
+    "p2p_failed": 8
+   },
+   {
+    "id": 7,
+    "file": "src/click/core.py",
+    "line": 2101,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [],
+    "p2p_failed": 8
+   },
+   {
+    "id": 8,
+    "file": "src/click/core.py",
+    "line": 2103,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [],
+    "p2p_failed": 8
+   },
+   {
+    "id": 9,
+    "file": "src/click/core.py",
+    "line": 2103,
+    "operator": "swap_comparison",
+    "description": "IsNot -> Is",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [],
+    "p2p_failed": 8
+   },
+   {
+    "id": 10,
+    "file": "src/click/core.py",
+    "line": 2104,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 11,
+    "file": "src/click/core.py",
+    "line": 2106,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [],
+    "p2p_failed": 8
+   },
+   {
+    "id": 12,
+    "file": "src/click/core.py",
+    "line": 2107,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.0,
+    "killed": true,
+    "f2p_failed": [],
+    "p2p_failed": 2
+   },
+   {
+    "id": 13,
+    "file": "src/click/decorators.py",
+    "line": 274,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 14,
+    "file": "src/click/decorators.py",
+    "line": 274,
+    "operator": "swap_comparison",
+    "description": "Is -> IsNot",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 15,
+    "file": "src/click/decorators.py",
+    "line": 275,
+    "operator": "change_constant",
+    "description": "constant 'type[GrpType]' -> ''",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 16,
+    "file": "src/click/decorators.py",
+    "line": 275,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 17,
+    "file": "src/click/decorators.py",
+    "line": 277,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 18,
+    "file": "src/click/decorators.py",
+    "line": 278,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 19,
+    "file": "src/click/decorators.py",
+    "line": 280,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   }
+  ],
+  "threshold": 0.8,
+  "score": 0.6,
+  "passed": false
+ },
+ "discard_reason": "G4: mutation score 0.6 below 0.8 after 4 test-repair rounds",
+ "seconds": 1216.1,
+ "model_calls": 45
+}

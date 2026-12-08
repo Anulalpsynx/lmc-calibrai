@@ -85,11 +85,24 @@
    "unknown_names": []
   },
   {
+   "stage": "backcompat_tests",
+   "generated": 4,
+   "kept": 4
+  },
+  {
    "stage": "G4_mutation",
    "round": 0,
    "mutants": 21,
    "killed": 17,
    "score": 0.81
+  },
+  {
+   "stage": "G6_examples",
+   "checked": 2,
+   "ok": 2,
+   "corrected": 0,
+   "dropped": 0,
+   "unverified": 0
   },
   {
    "stage": "packaged",
@@ -157,6 +170,15 @@
   "rationale": "All tests thoroughly cover the acceptance criteria, public API, context and command parameters, and parameter source tracking specified in the task description without introducing unfair or unspecified expectations.",
   "passed": true
  },
+ "backcompat": {
+  "generated": 4,
+  "kept": [
+   "test_backcompat_auto_envvar_prefix_basic",
+   "test_backcompat_auto_envvar_prefix_nested_group",
+   "test_backcompat_context_default_init",
+   "test_backcompat_explicit_envvar_precedence"
+  ]
+ },
  "G4": {
   "rounds": [
    {
@@ -179,7 +201,7 @@
      "tests/test_factory_envvar_source_prefix_filter.py::test_ac1_context_and_command_accept_strict_envvar_prefix",
      "tests/test_factory_envvar_source_prefix_filter.py::test_context_and_command_accept_strict_envvar_prefix"
     ],
-    "p2p_failed": 75
+    "p2p_failed": 76
    },
    {
     "id": 1,
@@ -198,7 +220,7 @@
      "tests/test_factory_envvar_source_prefix_filter.py::test_strict_prefix_ignores_non_matching_auto_envvars",
      "tests/test_factory_envvar_source_prefix_filter.py::test_strict_prefix_ignores_unrelated_envvars"
     ],
-    "p2p_failed": 1323
+    "p2p_failed": 1327
    },
    {
     "id": 2,
@@ -217,7 +239,7 @@
      "tests/test_factory_envvar_source_prefix_filter.py::test_strict_prefix_ignores_non_matching_auto_envvars",
      "tests/test_factory_envvar_source_prefix_filter.py::test_strict_prefix_ignores_unrelated_envvars"
     ],
-    "p2p_failed": 1323
+    "p2p_failed": 1327
    },
    {
     "id": 3,
@@ -247,7 +269,7 @@
      "tests/test_factory_envvar_source_prefix_filter.py::test_strict_prefix_ignores_non_matching_auto_envvars",
      "tests/test_factory_envvar_source_prefix_filter.py::test_strict_prefix_ignores_unrelated_envvars"
     ],
-    "p2p_failed": 237
+    "p2p_failed": 240
    },
    {
     "id": 5,
@@ -317,7 +339,7 @@
     "f2p_failed": [
      "tests/test_factory_envvar_source_prefix_filter.py::test_ac3_strict_prefix_ignores_unrelated_envvars"
     ],
-    "p2p_failed": 75
+    "p2p_failed": 76
    },
    {
     "id": 10,
@@ -378,7 +400,7 @@
     "reward": 0.0,
     "killed": true,
     "f2p_failed": [],
-    "p2p_failed": 75
+    "p2p_failed": 76
    },
    {
     "id": 15,
@@ -391,7 +413,7 @@
     "f2p_failed": [
      "tests/test_factory_envvar_source_prefix_filter.py::test_ac3_strict_prefix_ignores_unrelated_envvars"
     ],
-    "p2p_failed": 149
+    "p2p_failed": 150
    },
    {
     "id": 16,
@@ -463,6 +485,29 @@
   "score": 0.81,
   "passed": true
  },
+ "G6": {
+  "summary": {
+   "checked": 2,
+   "ok": 2,
+   "corrected": 0,
+   "dropped": 0,
+   "unverified": 0
+  },
+  "examples": [
+   {
+    "title": "Default behavior without strict prefix filtering",
+    "status": "ok",
+    "rc": 0,
+    "import_added": false
+   },
+   {
+    "title": "Strict prefix filtering ignores unrelated environment variables",
+    "status": "ok",
+    "rc": 0,
+    "import_added": false
+   }
+  ]
+ },
  "task_id": "click-envvar-source-prefix-filter-cf19179",
  "task_dir": "tasks-seed11/click-envvar-source-prefix-filter-cf19179",
  "f2p": [
@@ -476,11 +521,15 @@
  ],
  "feature_p2p": [
   "tests/test_factory_envvar_source_prefix_filter.py::test_ac2_default_behavior_without_strict_prefix",
+  "tests/test_factory_envvar_source_prefix_filter.py::test_backcompat_auto_envvar_prefix_basic",
+  "tests/test_factory_envvar_source_prefix_filter.py::test_backcompat_auto_envvar_prefix_nested_group",
+  "tests/test_factory_envvar_source_prefix_filter.py::test_backcompat_context_default_init",
+  "tests/test_factory_envvar_source_prefix_filter.py::test_backcompat_explicit_envvar_precedence",
   "tests/test_factory_envvar_source_prefix_filter.py::test_default_behavior_without_strict_prefix"
  ],
- "p2p_count": 2412,
- "seconds": 312.3,
- "model_calls": 15,
+ "p2p_count": 2416,
+ "seconds": 442.1,
+ "model_calls": 5,
  "models_by_stage": {
   "filter_probe": "gemini-3.5-flash-lite",
   "filter_exists": "gemini-3.5-flash-lite",
@@ -489,7 +538,8 @@
   "testgen": "gemini-3.5-flash-lite",
   "arbitrate": "gemini-3.5-flash-lite",
   "repair": "gemini-3.5-flash-lite",
-  "align": "gemini-3.5-flash-lite"
+  "align": "gemini-3.5-flash-lite",
+  "backcompat": "gemini-3.5-flash-lite"
  },
  "gates": {
   "task": "click-envvar-source-prefix-filter-cf19179",
@@ -497,51 +547,51 @@
   "runs": [
    {
     "reward": 0.0,
-    "job_dir": "evidence/harbor/click-envvar-source-prefix-filter-cf19179/nop-1/2026-12-04__23-25-44",
+    "job_dir": "evidence/harbor/click-envvar-source-prefix-filter-cf19179/nop-1/2026-12-08__19-41-31",
     "rc": 0,
     "agent": "nop",
     "repeat": 1,
-    "seconds": 38.3
+    "seconds": 52.8
    },
    {
     "reward": 1.0,
-    "job_dir": "evidence/harbor/click-envvar-source-prefix-filter-cf19179/oracle-1/2026-12-04__23-26-22",
+    "job_dir": "evidence/harbor/click-envvar-source-prefix-filter-cf19179/oracle-1/2026-12-08__19-42-24",
     "rc": 0,
     "agent": "oracle",
     "repeat": 1,
-    "seconds": 38.5
+    "seconds": 50.9
    },
    {
     "reward": 0.0,
-    "job_dir": "evidence/harbor/click-envvar-source-prefix-filter-cf19179/nop-2/2026-12-04__23-27-01",
+    "job_dir": "evidence/harbor/click-envvar-source-prefix-filter-cf19179/nop-2/2026-12-08__19-43-14",
     "rc": 0,
     "agent": "nop",
     "repeat": 2,
-    "seconds": 37.9
+    "seconds": 49.7
    },
    {
     "reward": 1.0,
-    "job_dir": "evidence/harbor/click-envvar-source-prefix-filter-cf19179/oracle-2/2026-12-04__23-27-39",
+    "job_dir": "evidence/harbor/click-envvar-source-prefix-filter-cf19179/oracle-2/2026-12-08__19-44-05",
     "rc": 0,
     "agent": "oracle",
     "repeat": 2,
-    "seconds": 38.5
+    "seconds": 52.3
    },
    {
     "reward": 0.0,
-    "job_dir": "evidence/harbor/click-envvar-source-prefix-filter-cf19179/nop-3/2026-12-04__23-28-17",
+    "job_dir": "evidence/harbor/click-envvar-source-prefix-filter-cf19179/nop-3/2026-12-08__19-44-57",
     "rc": 0,
     "agent": "nop",
     "repeat": 3,
-    "seconds": 38.1
+    "seconds": 51.6
    },
    {
     "reward": 1.0,
-    "job_dir": "evidence/harbor/click-envvar-source-prefix-filter-cf19179/oracle-3/2026-12-04__23-28-55",
+    "job_dir": "evidence/harbor/click-envvar-source-prefix-filter-cf19179/oracle-3/2026-12-08__19-45-49",
     "rc": 0,
     "agent": "oracle",
     "repeat": 3,
-    "seconds": 37.8
+    "seconds": 54.6
    }
   ],
   "G0": true,

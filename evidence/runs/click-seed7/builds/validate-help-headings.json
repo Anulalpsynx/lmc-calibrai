@@ -60,11 +60,24 @@
    "unknown_names": []
   },
   {
+   "stage": "backcompat_tests",
+   "generated": 4,
+   "kept": 1
+  },
+  {
    "stage": "G4_mutation",
    "round": 0,
    "mutants": 16,
    "killed": 16,
    "score": 1.0
+  },
+  {
+   "stage": "G6_examples",
+   "checked": 4,
+   "ok": 3,
+   "corrected": 0,
+   "dropped": 1,
+   "unverified": 0
   },
   {
    "stage": "packaged",
@@ -157,6 +170,12 @@
   "rationale": "All provided tests directly correspond to and verify the requirements, acceptance criteria, and expected error messages specified in the task description without introducing any undocumented or contradictory checks.",
   "passed": true
  },
+ "backcompat": {
+  "generated": 4,
+  "kept": [
+   "test_backcompat_command_help_formatting"
+  ]
+ },
  "G4": {
   "rounds": [
    {
@@ -183,7 +202,7 @@
      "tests/test_factory_validate_help_headings.py::test_write_heading_leading_trailing_whitespace",
      "tests/test_factory_validate_help_headings.py::test_write_heading_newlines"
     ],
-    "p2p_failed": 148
+    "p2p_failed": 149
    },
    {
     "id": 1,
@@ -239,7 +258,7 @@
      "tests/test_factory_validate_help_headings.py::test_section_leading_trailing_whitespace",
      "tests/test_factory_validate_help_headings.py::test_write_heading_leading_trailing_whitespace"
     ],
-    "p2p_failed": 148
+    "p2p_failed": 149
    },
    {
     "id": 5,
@@ -253,7 +272,7 @@
      "tests/test_factory_validate_help_headings.py::test_section_leading_trailing_whitespace",
      "tests/test_factory_validate_help_headings.py::test_write_heading_leading_trailing_whitespace"
     ],
-    "p2p_failed": 148
+    "p2p_failed": 149
    },
    {
     "id": 6,
@@ -269,7 +288,7 @@
      "tests/test_factory_validate_help_headings.py::test_write_heading_leading_trailing_whitespace",
      "tests/test_factory_validate_help_headings.py::test_write_heading_newlines"
     ],
-    "p2p_failed": 148
+    "p2p_failed": 149
    },
    {
     "id": 7,
@@ -299,7 +318,7 @@
      "tests/test_factory_validate_help_headings.py::test_write_heading_leading_trailing_whitespace",
      "tests/test_factory_validate_help_headings.py::test_write_heading_newlines"
     ],
-    "p2p_failed": 148
+    "p2p_failed": 149
    },
    {
     "id": 9,
@@ -314,7 +333,7 @@
      "tests/test_factory_validate_help_headings.py::test_write_heading_leading_trailing_whitespace",
      "tests/test_factory_validate_help_headings.py::test_write_heading_newlines"
     ],
-    "p2p_failed": 148
+    "p2p_failed": 149
    },
    {
     "id": 10,
@@ -356,7 +375,7 @@
      "tests/test_factory_validate_help_headings.py::test_section_leading_trailing_whitespace",
      "tests/test_factory_validate_help_headings.py::test_write_heading_leading_trailing_whitespace"
     ],
-    "p2p_failed": 148
+    "p2p_failed": 149
    },
    {
     "id": 13,
@@ -370,7 +389,7 @@
      "tests/test_factory_validate_help_headings.py::test_section_leading_trailing_whitespace",
      "tests/test_factory_validate_help_headings.py::test_write_heading_leading_trailing_whitespace"
     ],
-    "p2p_failed": 148
+    "p2p_failed": 149
    },
    {
     "id": 14,
@@ -405,6 +424,41 @@
   "score": 1.0,
   "passed": true
  },
+ "G6": {
+  "summary": {
+   "checked": 4,
+   "ok": 3,
+   "corrected": 0,
+   "dropped": 1,
+   "unverified": 0
+  },
+  "examples": [
+   {
+    "title": "Valid heading writing",
+    "status": "ok",
+    "rc": 0,
+    "import_added": false
+   },
+   {
+    "title": "Empty heading raises ValueError",
+    "status": "ok",
+    "rc": 0,
+    "import_added": false
+   },
+   {
+    "title": "Newline in heading raises ValueError",
+    "status": "ok",
+    "rc": 0,
+    "import_added": false
+   },
+   {
+    "title": "Leading or trailing whitespace raises ValueError",
+    "status": "dropped",
+    "rc": 0,
+    "import_added": false
+   }
+  ]
+ },
  "task_id": "click-validate-help-headings-cf19179",
  "task_dir": "tasks/click-validate-help-headings-cf19179",
  "f2p": [
@@ -416,18 +470,20 @@
   "tests/test_factory_validate_help_headings.py::test_write_heading_newlines"
  ],
  "feature_p2p": [
+  "tests/test_factory_validate_help_headings.py::test_backcompat_command_help_formatting",
   "tests/test_factory_validate_help_headings.py::test_valid_headings_and_sections"
  ],
- "p2p_count": 2411,
- "seconds": 213.3,
- "model_calls": 23,
+ "p2p_count": 2412,
+ "seconds": 362.7,
+ "model_calls": 0,
  "models_by_stage": {
   "filter_probe": "gemini-3.5-flash-lite",
   "filter_exists": "gemini-3.5-flash-lite",
   "instruct": "gemini-3.5-flash-lite",
   "implement": "gemini-3.5-flash-lite",
   "testgen": "gemini-3.5-flash-lite",
-  "align": "gemini-3.5-flash-lite"
+  "align": "gemini-3.5-flash-lite",
+  "backcompat": "gemini-3.5-flash"
  },
  "gates": {
   "task": "click-validate-help-headings-cf19179",
@@ -435,51 +491,51 @@
   "runs": [
    {
     "reward": 0.0,
-    "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/nop-1/2026-12-04__22-33-46",
+    "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/nop-1/2026-12-08__19-32-25",
     "rc": 0,
     "agent": "nop",
     "repeat": 1,
-    "seconds": 37.9
+    "seconds": 46.1
    },
    {
     "reward": 1.0,
-    "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/oracle-1/2026-12-04__22-34-24",
+    "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/oracle-1/2026-12-08__19-33-11",
     "rc": 0,
     "agent": "oracle",
     "repeat": 1,
-    "seconds": 39.4
+    "seconds": 43.3
    },
    {
     "reward": 0.0,
-    "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/nop-2/2026-12-04__22-35-04",
+    "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/nop-2/2026-12-08__19-33-54",
     "rc": 0,
     "agent": "nop",
     "repeat": 2,
-    "seconds": 37.8
+    "seconds": 46.3
    },
    {
     "reward": 1.0,
-    "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/oracle-2/2026-12-04__22-35-41",
+    "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/oracle-2/2026-12-08__19-34-41",
     "rc": 0,
     "agent": "oracle",
     "repeat": 2,
-    "seconds": 37.5
+    "seconds": 44.6
    },
    {
     "reward": 0.0,
-    "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/nop-3/2026-12-04__22-36-19",
+    "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/nop-3/2026-12-08__19-35-25",
     "rc": 0,
     "agent": "nop",
     "repeat": 3,
-    "seconds": 38.3
+    "seconds": 45.2
    },
    {
     "reward": 1.0,
-    "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/oracle-3/2026-12-04__22-36-57",
+    "job_dir": "evidence/harbor/click-validate-help-headings-cf19179/oracle-3/2026-12-08__19-36-11",
     "rc": 0,
     "agent": "oracle",
     "repeat": 3,
-    "seconds": 37.8
+    "seconds": 47.0
    }
   ],
   "G0": true,

@@ -1,0 +1,18 @@
+{
+    "job_name": "2026-12-08__19-43-14",
+    "jobs_dir": "evidence/harbor/click-envvar-source-prefix-filter-cf19179/nop-2",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "tasks-seed11/click-envvar-source-prefix-filter-cf19179"
+        }
+    ]
+}

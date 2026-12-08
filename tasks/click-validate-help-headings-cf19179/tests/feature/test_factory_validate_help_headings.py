@@ -1,3 +1,4 @@
+import click
 import pytest
 
 
@@ -88,3 +89,21 @@ def test_valid_headings_and_sections():
     with formatter.section("Commands"):
         formatter.write_text("test")
     assert "Commands" in formatter.getvalue()
+
+
+
+
+
+
+def test_backcompat_command_help_formatting(runner):
+    @click.command()
+    @click.option("--name", help="The user name.")
+    def cli(name):
+        pass
+
+    result = runner.invoke(cli, ["--help"])
+    assert result.exit_code == 0
+    assert "Options:\n" in result.output
+    assert "--name" in result.output
+
+

@@ -145,3 +145,52 @@ def test_ac4_parameter_source_tracking_with_strict_prefix(runner):
     assert source_recorded[0] == ParameterSource.ENVIRONMENT
     if 'MYCLI_OTHER_VAR' in os.environ:
         del os.environ['MYCLI_OTHER_VAR']
+
+
+def test_backcompat_auto_envvar_prefix_basic(runner, monkeypatch):
+    monkeypatch.setenv("MYCLI_COUNT", "5")
+
+    @click.command()
+    @click.option("--count", type=int)
+    def cli(count):
+        click.echo(f"count: {count}")
+
+    result = runner.invoke(cli, auto_envvar_prefix="MYCLI")
+    assert result.exit_code == 0
+    assert result.output.strip() == "count: 5"
+
+
+def test_backcompat_auto_envvar_prefix_nested_group(runner, monkeypatch):
+    monkeypatch.setenv("MYGROUP_SUB_VALUE", "nested")
+
+    @click.group()
+    def cli():
+        pass
+
+    @cli.command()
+    @click.option("--value")
+    def sub(value):
+        click.echo(f"value: {value}")
+
+    result = runner.invoke(cli, ["sub"], auto_envvar_prefix="MYGROUP")
+    assert result.exit_code == 0
+    assert result.output.strip() == "value: nested"
+
+
+def test_backcompat_explicit_envvar_precedence(runner, monkeypatch):
+    monkeypatch.setenv("EXPLICIT_VAR", "explicit_val")
+    monkeypatch.setenv("MYCLI_OTHER", "auto_val")
+
+    @click.command()
+    @click.option("--other", envvar="EXPLICIT_VAR")
+    def cli(other):
+        click.echo(other)
+
+    result = runner.invoke(cli, auto_envvar_prefix="MYCLI")
+    assert result.exit_code == 0
+    assert result.output.strip() == "explicit_val"
+
+
+def test_backcompat_context_default_init(runner):
+    ctx = click.Context(click.Command("test"), auto_envvar_prefix="MYCLI")
+    assert ctx.auto_envvar_prefix == "MYCLI"

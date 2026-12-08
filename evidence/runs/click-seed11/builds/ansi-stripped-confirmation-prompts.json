@@ -28,7 +28,7 @@
   "why_realistic": "Developers often use styled text for confirmation prompts to highlight warnings, but raw escape sequences can leak or cause formatting issues if streams fallback or redirect unexpectedly.",
   "difficulty": "easy"
  },
- "status": "packaged",
+ "status": "discarded",
  "events": [
   {
    "stage": "instruction",
@@ -107,6 +107,11 @@
    "unknown_names": []
   },
   {
+   "stage": "backcompat_tests",
+   "generated": 5,
+   "kept": 4
+  },
+  {
    "stage": "G4_mutation",
    "round": 0,
    "mutants": 2,
@@ -128,10 +133,22 @@
    "score": 0.5
   },
   {
-   "stage": "packaged",
-   "task_id": "click-ansi-stripped-confirmation-prompts-cf19179",
-   "f2p": 7,
-   "mutation": 0.5
+   "stage": "G4_mutation",
+   "round": 3,
+   "mutants": 2,
+   "killed": 1,
+   "score": 0.5
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 4,
+   "mutants": 2,
+   "killed": 1,
+   "score": 0.5
+  },
+  {
+   "stage": "discarded",
+   "reason": "G4: mutation score 0.5 below 0.8 after 4 test-repair rounds"
   }
  ],
  "manual_fixes": 0,
@@ -198,6 +215,15 @@
   "rationale": "All provided tests directly correspond to and validate the acceptance criteria and specifications defined for the feature. They verify the correct behavior of strip_color=True with respect to ANSI code removal, default handling, input parsing, error messaging, and abort behavior without introducing unfair or unspecified expectations.",
   "passed": true
  },
+ "backcompat": {
+  "generated": 5,
+  "kept": [
+   "test_backcompat_confirm_abort",
+   "test_backcompat_confirm_default_inputs",
+   "test_backcompat_confirm_error_invalid_input",
+   "test_backcompat_confirm_honors_default"
+  ]
+ },
  "G4": {
   "rounds": [
    {
@@ -214,6 +240,18 @@
    },
    {
     "round": 2,
+    "mutants": 2,
+    "killed": 1,
+    "score": 0.5
+   },
+   {
+    "round": 3,
+    "mutants": 2,
+    "killed": 1,
+    "score": 0.5
+   },
+   {
+    "round": 4,
     "mutants": 2,
     "killed": 1,
     "score": 0.5
@@ -247,101 +285,7 @@
   "score": 0.5,
   "passed": false
  },
- "task_id": "click-ansi-stripped-confirmation-prompts-cf19179",
- "task_dir": "tasks-seed11/click-ansi-stripped-confirmation-prompts-cf19179",
- "f2p": [
-  "tests/test_factory_ansi_stripped_confirmation_prompts.py::test_confirm_error_invalid_input_with_strip_color",
-  "tests/test_factory_ansi_stripped_confirmation_prompts.py::test_confirm_strip_color_true_honors_default",
-  "tests/test_factory_ansi_stripped_confirmation_prompts.py::test_confirm_strip_color_true_honors_default_ac4",
-  "tests/test_factory_ansi_stripped_confirmation_prompts.py::test_confirm_strip_color_true_parses_valid_inputs",
-  "tests/test_factory_ansi_stripped_confirmation_prompts.py::test_confirm_strip_color_true_parses_valid_inputs_ac3",
-  "tests/test_factory_ansi_stripped_confirmation_prompts.py::test_confirm_strip_color_true_removes_ansi",
-  "tests/test_factory_ansi_stripped_confirmation_prompts.py::test_confirm_strip_color_true_removes_ansi_ac2"
- ],
- "feature_p2p": [
-  "tests/test_factory_ansi_stripped_confirmation_prompts.py::test_confirm_strip_color_true_abort",
-  "tests/test_factory_ansi_stripped_confirmation_prompts.py::test_confirm_strip_color_true_abort_ac5"
- ],
- "p2p_count": 2412,
- "seconds": 281.1,
- "model_calls": 23,
- "models_by_stage": {
-  "filter_probe": "gemini-3.5-flash-lite",
-  "filter_exists": "gemini-3.5-flash-lite",
-  "instruct": "gemini-3.5-flash-lite",
-  "implement": "gemini-3.5-flash-lite",
-  "testgen": "gemini-3.5-flash-lite",
-  "arbitrate": "gemini-3.5-flash-lite",
-  "repair": "gemini-3.5-flash-lite",
-  "align": "gemini-3.5-flash-lite"
- },
- "gates": {
-  "task": "click-ansi-stripped-confirmation-prompts-cf19179",
-  "lint": [],
-  "runs": [
-   {
-    "reward": 0.0,
-    "job_dir": "evidence/harbor/click-ansi-stripped-confirmation-prompts-cf19179/nop-1/2026-12-04__23-29-44",
-    "rc": 0,
-    "agent": "nop",
-    "repeat": 1,
-    "seconds": 38.7
-   },
-   {
-    "reward": 1.0,
-    "job_dir": "evidence/harbor/click-ansi-stripped-confirmation-prompts-cf19179/oracle-1/2026-12-04__23-30-23",
-    "rc": 0,
-    "agent": "oracle",
-    "repeat": 1,
-    "seconds": 39.2
-   },
-   {
-    "reward": 0.0,
-    "job_dir": "evidence/harbor/click-ansi-stripped-confirmation-prompts-cf19179/nop-2/2026-12-04__23-31-02",
-    "rc": 0,
-    "agent": "nop",
-    "repeat": 2,
-    "seconds": 38.5
-   },
-   {
-    "reward": 1.0,
-    "job_dir": "evidence/harbor/click-ansi-stripped-confirmation-prompts-cf19179/oracle-2/2026-12-04__23-31-41",
-    "rc": 0,
-    "agent": "oracle",
-    "repeat": 2,
-    "seconds": 39.8
-   },
-   {
-    "reward": 0.0,
-    "job_dir": "evidence/harbor/click-ansi-stripped-confirmation-prompts-cf19179/nop-3/2026-12-04__23-32-20",
-    "rc": 0,
-    "agent": "nop",
-    "repeat": 3,
-    "seconds": 38.4
-   },
-   {
-    "reward": 1.0,
-    "job_dir": "evidence/harbor/click-ansi-stripped-confirmation-prompts-cf19179/oracle-3/2026-12-04__23-32-59",
-    "rc": 0,
-    "agent": "oracle",
-    "repeat": 3,
-    "seconds": 38.6
-   }
-  ],
-  "G0": true,
-  "G1": true,
-  "G2": true,
-  "G3": true,
-  "lint_all_rules": [],
-  "nop_rewards": [
-   0.0,
-   0.0,
-   0.0
-  ],
-  "oracle_rewards": [
-   1.0,
-   1.0,
-   1.0
-  ]
- }
+ "discard_reason": "G4: mutation score 0.5 below 0.8 after 4 test-repair rounds",
+ "seconds": 627.7,
+ "model_calls": 28
 }

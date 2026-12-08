@@ -1,0 +1,79 @@
+{
+ "key": "15c8f216d24d32e783f5463c15c7d9f4d342a12ce72e95aa6b77854584542c6d",
+ "stage": "arbitrate_subcommand-invocation-interceptor_0",
+ "tier": "strong",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 2455,
+  "output_tokens": 142
+ },
+ "request": {
+  "stage": "arbitrate_subcommand-invocation-interceptor_0",
+  "tier": "strong",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "A reference implementation and hidden tests were written independently from the same specification.\nThese tests fail against the reference implementation: ['test_exception_propagation'].\nFor each failing test decide who is wrong: \"implementation\" (it deviates from the specification), \"test\" (the test\nchecks something the specification does not say, or contradicts it), or \"unclear\".\n\nSPECIFICATION:\n# Subcommand Invocation Interceptor Hook\n\n## Context\n\nCLI developers often need to execute setup, telemetry, or resource management logic before any subcommand runs within a command group. Without a centralized hook, developers must duplicate this boilerplate code across every subcommand callback or manually override internal group methods. Providing an opt-in subcommand interceptor on groups allows clean, centralized wrapping of subcommand execution.\n\n## Required behaviour\n\n1. Groups accept an optional subcommand_interceptor callable parameter via Group.__init__ and the @group decorator.\n2. When a subcommand is invoked on a group possessing a subcommand_interceptor, the group executes the interceptor instead of directly invoking the subcommand callback.\n3. The subcommand interceptor receives three positional arguments: the current Context object, the Command object representing the subcommand, and an invocation callback callable that executes the subcommand when called.\n4. When the subcommand_interceptor parameter is None, group execution falls back to the default subcommand invocation behaviour without modification.\n5. The invocation callback passed to the interceptor accepts arbitrary arguments and keyword arguments and correctly invokes the subcommand within the Context lifecycle, preserving standard context passing and error handling.\n\n## Public API\n\n- `click.Group(..., subcommand_interceptor: t.Callable[[Context, Command, t.Callable[..., t.Any]], t.Any] | None = None) -> None`\n  Initializes a Group with an optional subcommand interceptor hook.\n- `click.group(name: str | _AnyCallable | None = None, cls: type[GrpType] | None = None, subcommand_interceptor: t.Callable[[Context, Command, t.Callable[..., t.Any]], t.Any] | None = None, **attrs: t.Any) -> Group | t.Callable[[_AnyCallable], Group | GrpType]`\n  Creates a Group decorator supporting the subcommand_interceptor parameter.\n\n## Errors\n\n- Exceptions raised inside the subcommand interceptor or within the invoked subcommand propagate normally according to standard Click error handling conventions, such as click.BadParameter or click.UsageError.\n\n## Examples\n\n### Using subcommand_interceptor for setup logic\n\n```python\nimport click\n\ndef my_interceptor(ctx, cmd, invoke):\n    click.echo(\"interceptor setup\")\n    return invoke()\n\n@click.group(subcommand_interceptor=my_interceptor)\n@click.pass_context\ndef cli(ctx):\n    pass\n\n@cli.command()\ndef hello():\n    click.echo(\"Hello world!\")\n\nfrom click.testing import CliRunner\nrunner = CliRunner()\nresult = runner.invoke(cli, [\"hello\"])\nprint(result.output)\n```\n\nExpected:\n\n```\ninterceptor setup\nHello world!\n```\n\n### Default behavior when subcommand_interceptor is None\n\n```python\nimport click\n\n@click.group()\n@click.pass_context\ndef cli(ctx):\n    pass\n\n@cli.command()\ndef hello():\n    click.echo(\"Hello default!\")\n\nfrom click.testing import CliRunner\nrunner = CliRunner()\nresult = runner.invoke(cli, [\"hello\"])\nprint(result.output)\n```\n\nExpected:\n\n```\nHello default!\n```\n\n## Acceptance criteria\n\n- AC1: Instantiating a Group with subcommand_interceptor successfully stores the callable on the group instance.\n- AC2: Invoking a subcommand when subcommand_interceptor is set invokes the interceptor callable instead of directly executing the command callback.\n- AC3: The interceptor callable receives the correct Context, Command, and invocation callback as its three positional arguments.\n- AC4: Calling the invocation callback inside the interceptor successfully runs the subcommand and returns its result.\n- AC5: Omitting subcommand_interceptor or setting it to None preserves standard default command invocation behaviour completely unchanged.\n- AC6: Exceptions raised within the subcommand or interceptor propagate correctly through the Click runner with appropriate exit codes and output.\n\n## Backward compatibility\n\nFully backward compatible. The subcommand_interceptor parameter defaults to None, ensuring existing groups retain their exact current execution flow without any behavior change.\nAll of click's existing tests must keep passing, and behaviour that this document does not mention must not change.\n\n## Constraints\n\n- The repository is click at commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, checked out in `/app`.\n- Make all changes inside `src/click/`. Changes anywhere else (including tests) are discarded before grading.\n- Do not add third-party dependencies.\n- Anything the Public API section names as `click.<name>` must be importable from the top-level `click` package.\n\n## Out of scope\n\n- Automatic argument modification or token rewriting inside the interceptor.\n- Async interceptor or async command invocation support.\n\n\nTEST MODULE:\n```python\nimport click\nimport pytest\n\n\ndef test_group_interceptor_storage(runner):\n    def dummy_interceptor(ctx, cmd, invoke):\n        return invoke()\n\n    group_init = click.Group(subcommand_interceptor=dummy_interceptor)\n    assert group_init.subcommand_interceptor is dummy_interceptor\n\n    @click.group(subcommand_interceptor=dummy_interceptor)\n    def group_dec():\n        pass\n\n    assert group_dec.subcommand_interceptor is dummy_interceptor\n\n\ndef test_interceptor_invocation(runner):\n    def interceptor(ctx, cmd, invoke):\n        click.echo(\"interceptor setup\")\n        return invoke()\n\n    @click.group(subcommand_interceptor=interceptor)\n    def cli():\n        pass\n\n    @cli.command()\n    def hello():\n        click.echo(\"Hello world!\")\n\n    result = runner.invoke(cli, [\"hello\"])\n    assert result.exit_code == 0\n    assert result.output == \"interceptor setup\\nHello world!\\n\"\n\n\ndef test_interceptor_arguments(runner):\n    captured = {}\n\n    def interceptor(ctx, cmd, invoke):\n        captured[\"ctx\"] = ctx\n        captured[\"cmd\"] = cmd\n        captured[\"invoke\"] = invoke\n        return invoke()\n\n    @click.group(subcommand_interceptor=interceptor)\n    def cli():\n        pass\n\n    @cli.command()\n    def hello():\n        pass\n\n    result = runner.invoke(cli, [\"hello\"])\n    assert result.exit_code == 0\n    assert isinstance(captured[\"ctx\"], click.Context)\n    assert isinstance(captured[\"cmd\"], click.Command)\n    assert callable(captured[\"invoke\"])\n\n\ndef test_invoke_callback_result(runner):\n    def interceptor(ctx, cmd, invoke):\n        res = invoke()\n        return res\n\n    @click.group(subcommand_interceptor=interceptor)\n    def cli():\n        pass\n\n    @cli.command()\n    def hello():\n        return \"custom_return_value\"\n\n    @cli.command()\n    @click.argument(\"val\")\n    def echo_arg(val):\n        click.echo(val)\n\n    result = runner.invoke(cli, [\"echo-arg\", \"test-val\"])\n    assert result.exit_code == 0\n    assert \"test-val\\n\" in result.output\n\n\ndef test_none_interceptor_fallback(runner):\n    @click.group(subcommand_interceptor=None)\n    def cli():\n        pass\n\n    @cli.command()\n    def hello():\n        click.echo(\"Hello default!\")\n\n    result = runner.invoke(cli, [\"hello\"])\n    assert result.exit_code == 0\n    assert result.output == \"Hello default!\\n\"\n\n    @click.group()\n    def cli_omitted():\n        pass\n\n    @cli_omitted.command()\n    def hello_omitted():\n        click.echo(\"Hello omitted!\")\n\n    result_omitted = runner.invoke(cli_omitted, [\"hello-omitted\"])\n    assert result_omitted.exit_code == 0\n    assert result_omitted.output == \"Hello omitted!\\n\"\n\n\ndef test_exception_propagation(runner):\n    def bad_interceptor(ctx, cmd, invoke):\n        raise click.BadParameter(\"invalid interceptor setup\", param_hint=\"--foo\")\n\n    @click.group(subcommand_interceptor=bad_interceptor)\n    def cli():\n        pass\n\n    @cli.command()\n    def hello():\n        click.echo(\"Should not reach\")\n\n    result = runner.invoke(cli, [\"hello\"])\n    assert result.exit_code != 0\n    assert \"invalid interceptor setup\" in result.output\n\n    def cmd_error_interceptor(ctx, cmd, invoke):\n        return invoke()\n\n    @click.group(subcommand_interceptor=cmd_error_interceptor)\n    def cli2():\n        pass\n\n    @cli2.command()\n    def fail_cmd():\n        raise click.UsageError(\"cmd usage error\")\n\n    result2 = runner.invoke(cli2, [\"fail-cmd\"])\n    assert result2.exit_code != 0\n    assert \"cmd usage error\" in result2.output\n\n```\n\nFAILURE OUTPUT:\nF                                                                        [100%]\n=================================== FAILURES ===================================\n__________________________ test_exception_propagation __________________________\ntests/test_factory_subcommand_invocation_interceptor.py:139: in test_exception_propagation\n    assert \"cmd usage error\" in result2.output\nE   assert 'cmd usage error' in \"Usage: cli2 [OPTIONS] COMMAND [ARGS]...\\nTry 'cli2 --help' for help.\\n\\nError: No such command 'fail-cmd'. Did you mean 'fail'?\\n\"\nE    +  where \"Usage: cli2 [OPTIONS] COMMAND [ARGS]...\\nTry 'cli2 --help' for help.\\n\\nError: No such command 'fail-cmd'. Did you mean 'fail'?\\n\" = <Result SystemExit(2)>.output\n1 failed\n\n"
+   }
+  ],
+  "schema": "Arbitration",
+  "schema_def": {
+   "$defs": {
+    "Verdict": {
+     "properties": {
+      "test": {
+       "title": "Test",
+       "type": "string"
+      },
+      "fault": {
+       "enum": [
+        "implementation",
+        "test",
+        "unclear"
+       ],
+       "title": "Fault",
+       "type": "string"
+      },
+      "rationale": {
+       "title": "Rationale",
+       "type": "string"
+      }
+     },
+     "required": [
+      "test",
+      "fault",
+      "rationale"
+     ],
+     "title": "Verdict",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "verdicts": {
+     "items": {
+      "$ref": "#/$defs/Verdict"
+     },
+     "title": "Verdicts",
+     "type": "array"
+    }
+   },
+   "required": [
+    "verdicts"
+   ],
+   "title": "Arbitration",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"verdicts\": [\n    {\n      \"test\": \"test_exception_propagation\",\n      \"fault\": \"test\",\n      \"rationale\": \"The test defines a subcommand named 'fail_cmd' (which converts to 'fail-cmd' via Click's automatic naming convention or needs to be explicitly named or invoked as 'fail-cmd'), but it invokes it as `runner.invoke(cli2, [\\\"fail-cmd\\\"])` while the subcommand function name is `fail_cmd`, leading to Click's 'No such command' error instead of executing the command and raising the expected UsageError.\"\n    }\n  ]\n}",
+ "parsed": {
+  "verdicts": [
+   {
+    "test": "test_exception_propagation",
+    "fault": "test",
+    "rationale": "The test defines a subcommand named 'fail_cmd' (which converts to 'fail-cmd' via Click's automatic naming convention or needs to be explicitly named or invoked as 'fail-cmd'), but it invokes it as `runner.invoke(cli2, [\"fail-cmd\"])` while the subcommand function name is `fail_cmd`, leading to Click's 'No such command' error instead of executing the command and raising the expected UsageError."
+   }
+  ]
+ }
+}

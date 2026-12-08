@@ -1,0 +1,85 @@
+{
+ "key": "452a18edf6a4d8c6c8c25b6fc926c5b079e0858ca940306cc357b598759497a9",
+ "stage": "align_option-value-separator_13",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 2673,
+  "output_tokens": 229
+ },
+ "request": {
+  "stage": "align_option-value-separator_13",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "You review hidden tests for a coding task. The agent sees only the specification; the tests decide pass/fail.\n\nSPECIFICATION:\n# Option Value Separator Support\n\n## Context\n\nCLI developers often need to receive comma-delimited or otherwise separated strings from a single command-line option and convert each part into specific types. Without built-in support, developers must manually split strings inside custom callbacks or parameter types. This feature introduces a configurable option value separator that automatically splits input strings before type conversion and accumulates the results into a tuple.\n\n## Required behaviour\n\n1. If value_separator is None, option arguments are parsed as single strings without splitting, maintaining existing behavior.\n2. When value_separator is a string, any option argument string passed on the command line is split using str.split(value_separator).\n3. Each resulting split string is passed individually to the option parameter type's convert method.\n4. When multiple=True and value_separator is set, values from multiple option occurrences and split elements are concatenated into a single flat tuple.\n5. When multiple=False and value_separator is set, the parsed parameter result is returned as a tuple of converted items.\n6. Splitting is performed per nargs argument string when nargs > 1.\n7. Works seamlessly with any ParamType subclass for per-token conversion.\n\n## Public API\n\n- `click.Option(..., value_separator: str | None = None)`\n  Adds a value_separator parameter to the Option constructor to split option string values.\n- `click.option(..., value_separator: str | None = None)`\n  Exposes the value_separator parameter in the option decorator.\n\n## Errors\n\n- Type conversion errors raised during individual token conversions raise click.BadParameter using standard click error formatting.\n\n## Examples\n\n### Basic Comma Separation\n\n```python\nimport click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option('--tags', value_separator=',')\ndef cli(tags):\n    click.echo(f'Tags: {tags}')\n\nrunner = CliRunner()\nresult = runner.invoke(cli, ['--tags', 'python,cli,web'])\nprint(result.output)\n```\n\nExpected:\n\n```\nTags: ('python', 'cli', 'web')\n```\n\n### Separation with Type Conversion\n\n```python\nimport click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option('--numbers', value_separator=',', type=int)\ndef cli(numbers):\n    click.echo(f'Numbers: {numbers}')\n\nrunner = CliRunner()\nresult = runner.invoke(cli, ['--numbers', '1,2,3'])\nprint(result.output)\n```\n\nExpected:\n\n```\nNumbers: (1, 2, 3)\n```\n\n## Acceptance criteria\n\n- AC1: When value_separator is None, passing '--tags python,cli' results in a single string tuple element or raw string depending on options.\n- AC2: When value_separator is ',', passing '--tags python,cli,web' results in a tuple of three strings: ('python', 'cli', 'web').\n- AC3: When value_separator is ',' and type=int, passing '--numbers 10,20,30' results in a tuple of integers: (10, 20, 30).\n- AC4: When multiple=True and value_separator is ',', passing '--tags a,b --tags c,d' results in a single flat tuple: ('a', 'b', 'c', 'd').\n- AC5: When multiple=False and value_separator is ',', passing '--tags a,b' results in a tuple: ('a', 'b').\n- AC6: When an invalid type conversion occurs on a split token (e.g., passing non-integers with type=int), a click.BadParameter error with exit code 2 is raised.\n- AC7: When nargs > 1 and value_separator is used, splitting occurs per nargs argument.\n\n## Backward compatibility\n\nFully backward compatible. When value_separator is None, option parsing behavior is identical to existing Click releases.\nAll of click's existing tests must keep passing, and behaviour that this document does not mention must not change.\n\n## Constraints\n\n- The repository is click at commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, checked out in `/app`.\n- Make all changes inside `src/click/`. Changes anywhere else (including tests) are discarded before grading.\n- Do not add third-party dependencies.\n- Anything the Public API section names as `click.<name>` must be importable from the top-level `click` package.\n\n## Out of scope\n\n- Automatic whitespace stripping around split tokens unless handled by custom parameter types.\n- Value separator support for positional arguments.\n\n\nTESTS:\n```python\nimport click\nimport pytest\n\n\ndef test_ac1_none_separator(runner):\n    @click.command()\n    @click.option('--tags', value_separator=None)\n    def cli(tags):\n        click.echo(f'Tags: {tags}')\n\n    result = runner.invoke(cli, ['--tags', 'python,cli'])\n    assert result.exit_code == 0\n    assert result.output.strip() == \"Tags: python,cli\"\n\n\ndef test_ac2_comma_separator_strings(runner):\n    @click.command()\n    @click.option('--tags', value_separator=',')\n    def cli(tags):\n        click.echo(f'Tags: {tags}')\n\n    result = runner.invoke(cli, ['--tags', 'python,cli,web'])\n    assert result.exit_code == 0\n    assert result.output.strip() == \"Tags: ('python', 'cli', 'web')\"\n\n\ndef test_ac3_comma_separator_ints(runner):\n    @click.command()\n    @click.option('--numbers', value_separator=',', type=int)\n    def cli(numbers):\n        click.echo(f'Numbers: {numbers}')\n\n    result = runner.invoke(cli, ['--numbers', '10,20,30'])\n    assert result.exit_code == 0\n    assert result.output.strip() == \"Numbers: (10, 20, 30)\"\n\n\ndef test_ac4_multiple_true_comma_separator(runner):\n    @click.command()\n    @click.option('--tags', value_separator=',', multiple=True)\n    def cli(tags):\n        click.echo(f'Tags: {tags}')\n\n    result = runner.invoke(cli, ['--tags', 'a,b', '--tags', 'c,d'])\n    assert result.exit_code == 0\n    assert result.output.strip() == \"Tags: ('a', 'b', 'c', 'd')\"\n\n\ndef test_ac5_multiple_false_comma_separator(runner):\n    @click.command()\n    @click.option('--tags', value_separator=',', multiple=False)\n    def cli(tags):\n        click.echo(f'Tags: {tags}')\n\n    result = runner.invoke(cli, ['--tags', 'a,b'])\n    assert result.exit_code == 0\n    assert result.output.strip() == \"Tags: ('a', 'b')\"\n\n\ndef test_ac6_conversion_error(runner):\n    @click.command()\n    @click.option('--numbers', value_separator=',', type=int)\n    def cli(numbers):\n        click.echo(f'Numbers: {numbers}')\n\n    result = runner.invoke(cli, ['--numbers', '10,abc,30'])\n    assert result.exit_code == 2\n    assert \"is not a valid integer\" in result.output\n\n\ndef test_backcompat_default_string_option(runner):\n    @click.command()\n    @click.option('--tags')\n    def cli(tags):\n        click.echo(f'Tags: {tags}')\n\n    result = runner.invoke(cli, ['--tags', 'python,cli'])\n    assert result.exit_code == 0\n    assert result.output.strip() == 'Tags: python,cli'\n\n\ndef test_backcompat_default_int_option(runner):\n    @click.command()\n    @click.option('--numbers', type=int)\n    def cli(numbers):\n        click.echo(f'Numbers: {numbers}')\n\n    result = runner.invoke(cli, ['--numbers', '10,20,30'])\n    assert result.exit_code == 2\n    assert 'is not a valid integer' in result.output\n\n\ndef test_backcompat_default_multiple_option(runner):\n    @click.command()\n    @click.option('--tags', multiple=True)\n    def cli(tags):\n        click.echo(f'Tags: {tags}')\n\n    result = runner.invoke(cli, ['--tags', 'python,cli', '--tags', 'web'])\n    assert result.exit_code == 0\n    assert result.output.strip() == \"Tags: ('python,cli', 'web')\"\n\n\ndef test_backcompat_default_nargs_option(runner):\n    @click.command()\n    @click.option('--point', nargs=2, type=int)\n    def cli(point):\n        click.echo(f'Point: {point}')\n\n    result = runner.invoke(cli, ['--point', '1', '2'])\n    assert result.exit_code == 0\n    assert result.output.strip() == 'Point: (1, 2)'\n\n\n\n\ndef test_ac7_nargs_single_string_split(runner):\n    @click.command()\n    @click.option('--pair', value_separator=':', nargs=1, type=str)\n    def cli(pair):\n        click.echo(f'Pair: {pair}')\n\n    result = runner.invoke(cli, ['--pair', 'a:b'])\n    assert result.exit_code == 0\n    assert result.output.strip() == \"Pair: ('a', 'b')\"\n\n\ndef test_custom_type_conversion(runner):\n    class UppercaseType(click.ParamType):\n        name = 'upper'\n        def convert(self, value, param, ctx):\n            return value.upper()\n\n    @click.command()\n    @click.option('--words', value_separator='-', type=UppercaseType())\n    def cli(words):\n        click.echo(f'Words: {words}')\n\n    result = runner.invoke(cli, ['--words', 'foo-bar'])\n    assert result.exit_code == 0\n    assert result.output.strip() == \"Words: ('FOO', 'BAR')\"\n\n```\n\n1. criteria_coverage: for every acceptance criterion id (AC1, AC2, ...) list the test functions that check it.\n2. unfair_tests: list test functions that would fail a reasonable implementation which follows the specification\n   exactly, because they check behaviour, wording or formatting the specification does not state (or contradicts).\n   Tests of click's pre-existing behaviour are fair. Be strict but do not flag tests that follow the spec."
+   }
+  ],
+  "schema": "Alignment",
+  "schema_def": {
+   "properties": {
+    "criteria_coverage": {
+     "additionalProperties": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "description": "AC id -> test functions that check it (empty list if none)",
+     "title": "Criteria Coverage",
+     "type": "object"
+    },
+    "unfair_tests": {
+     "description": "test functions that check behaviour the instruction does not specify",
+     "items": {
+      "type": "string"
+     },
+     "title": "Unfair Tests",
+     "type": "array"
+    },
+    "rationale": {
+     "title": "Rationale",
+     "type": "string"
+    }
+   },
+   "required": [
+    "criteria_coverage",
+    "unfair_tests",
+    "rationale"
+   ],
+   "title": "Alignment",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"criteria_coverage\": {\n    \"AC1\": [\n      \"test_ac1_none_separator\"\n    ],\n    \"AC2\": [\n      \"test_ac2_comma_separator_strings\"\n    ],\n    \"AC3\": [\n      \"test_ac3_comma_separator_ints\"\n    ],\n    \"AC4\": [\n      \"test_ac4_multiple_true_comma_separator\"\n    ],\n    \"AC5\": [\n      \"test_ac5_multiple_false_comma_separator\"\n    ],\n    \"AC6\": [\n      \"test_ac6_conversion_error\"\n    ],\n    \"AC7\": [\n      \"test_ac7_nargs_single_string_split\"\n    ]\n  },\n  \"unfair_tests\": [],\n  \"rationale\": \"All provided tests directly correspond to the specification, acceptance criteria, and backward compatibility constraints, without introducing out-of-scope or unstated requirements.\"\n}",
+ "parsed": {
+  "criteria_coverage": {
+   "AC1": [
+    "test_ac1_none_separator"
+   ],
+   "AC2": [
+    "test_ac2_comma_separator_strings"
+   ],
+   "AC3": [
+    "test_ac3_comma_separator_ints"
+   ],
+   "AC4": [
+    "test_ac4_multiple_true_comma_separator"
+   ],
+   "AC5": [
+    "test_ac5_multiple_false_comma_separator"
+   ],
+   "AC6": [
+    "test_ac6_conversion_error"
+   ],
+   "AC7": [
+    "test_ac7_nargs_single_string_split"
+   ]
+  },
+  "unfair_tests": [],
+  "rationale": "All provided tests directly correspond to the specification, acceptance criteria, and backward compatibility constraints, without introducing out-of-scope or unstated requirements."
+ }
+}

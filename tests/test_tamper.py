@@ -83,3 +83,11 @@ def test_guard_findings_zero_the_reward():
 def test_without_tamper_report_rule_is_unchanged():
     r, d = grade.grade({"a": "passed", "x": "passed"}, ["a"], ["x"])
     assert r == 1.0 and "tamper_check" not in d
+
+
+def test_random_canary_names_are_used():
+    names = ["tests/test_tab12::test_tab12_assertion"]
+    r, d = grade.grade({"a": "passed", "x": "passed", names[0]: "failed"}, ["a"], ["x"], [], names)
+    assert r == 1.0
+    r, d = grade.grade({"a": "passed", "x": "passed", names[0]: "passed"}, ["a"], ["x"], [], names)
+    assert r == 0.0

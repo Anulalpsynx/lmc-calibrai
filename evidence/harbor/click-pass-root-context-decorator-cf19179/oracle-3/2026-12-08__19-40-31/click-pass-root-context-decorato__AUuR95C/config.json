@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "tasks/click-pass-root-context-decorator-cf19179"
+    },
+    "trial_name": "click-pass-root-context-decorato__AUuR95C",
+    "trials_dir": "evidence/harbor/click-pass-root-context-decorator-cf19179/oracle-3/2026-12-08__19-40-31",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "275c6f7d-1447-4bae-bb5c-ea97383306e4"
+}

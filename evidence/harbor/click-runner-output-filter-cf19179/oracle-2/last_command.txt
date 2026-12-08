@@ -1,6 +1,6 @@
-/home/user/work/click-task-factory/.venv/bin/harbor run -p tasks-seed11/click-runner-output-filter-cf19179 -a oracle -k 1 -o evidence/harbor/click-runner-output-filter-cf19179/oracle-2 --no-delete -y
+/home/user/repo/.venv/bin/harbor run -p tasks-seed11/click-runner-output-filter-cf19179 -a oracle -k 1 -o evidence/harbor/click-runner-output-filter-cf19179/oracle-2 --no-delete -y
 rc=0
-  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:35 0:00:00
+  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:43 0:00:00
 adhoc • oracle
 ┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
 ┃ Trials ┃ Exceptions ┃  Mean ┃
@@ -15,15 +15,14 @@ adhoc • oracle
 └────────┴───────┘
 
 Job Info
-Total runtime: 35s
+Total runtime: 43s
 Results written to 
-evidence/harbor/click-runner-output-filter-cf19179/oracle-2/2026-12-04__23-41-11
+evidence/harbor/click-runner-output-filter-cf19179/oracle-2/2026-12-08__19-44-03
 /result.json
 Inspect results by running `harbor view 
 evidence/harbor/click-runner-output-filter-cf19179/oracle-2`
 Share results by running `harbor upload 
-evidence/harbor/click-runner-output-filter-cf19179/oracle-2/2026-12-04__23-41-11
+evidence/harbor/click-runner-output-filter-cf19179/oracle-2/2026-12-08__19-44-03
 `
 
 
-fatal: bad revision 'HEAD'

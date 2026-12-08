@@ -1,0 +1,54 @@
+{
+ "key": "f409a112962c34c380b51f079c552eb81e52bc61632c6051f164d70978599329",
+ "stage": "filter_probe_cross-parameter-mutually-exclusive-depen",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 462,
+  "output_tokens": 165
+ },
+ "request": {
+  "stage": "filter_probe_cross-parameter-mutually-exclusive-depen",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Write a short Python script that uses ONLY click's existing public API\n(click 8.5.1; nothing the proposal adds) to print the CURRENT behaviour most relevant to this proposal, so we can see\nwhether click already does it. Use click.testing.CliRunner for commands and print the output. No network, no TTY.\nExercise the user-visible behaviour the proposal describes WITHOUT using any new parameter or name (for example: if it\nadds a flag to show something in help, print the help without the flag; if it adds a lookup rule, try the lookup).\nAlso give marker_if_already_supported: a substring the output would contain only if click already behaves that way.\n\nProposed feature: Cross-Parameter Mutually Exclusive Dependency Constraint\nBehaviour change: Commands can declare validation rules specifying that certain parameters are mutually exclusive or dependent on others, enforced automatically during argument parsing.\nRules: [\"Parameters can be declared as mutually exclusive, raising a `BadParameter` or `UsageError` with exact message format: 'Parameters --foo and --bar cannot be used together.' when both are provided.\", 'Parameters can be declared as mutually dependent, raising an error if one is provided without the other.', 'Validation runs only after all individual parameter types have successfully converted their values.', 'Built-in help output and usage generation remain unaffected by exclusivity rules.']"
+   }
+  ],
+  "schema": "Probe",
+  "schema_def": {
+   "properties": {
+    "code": {
+     "description": "a short Python script using ONLY click's existing API that prints the current behaviour most relevant to the proposal (e.g. help output, a resolved value, an error message)",
+     "title": "Code",
+     "type": "string"
+    },
+    "what_it_shows": {
+     "title": "What It Shows",
+     "type": "string"
+    },
+    "marker_if_already_supported": {
+     "description": "a short exact substring the probe output WOULD contain if click already had the proposed behaviour, and would NOT contain otherwise (e.g. '[required]', 'hello ran'); empty if no such marker",
+     "title": "Marker If Already Supported",
+     "type": "string"
+    }
+   },
+   "required": [
+    "code",
+    "what_it_shows",
+    "marker_if_already_supported"
+   ],
+   "title": "Probe",
+   "type": "object"
+  }
+ },
+ "response_text": "{\"code\":\"import click\\nfrom click.testing import CliRunner\\n\\n@click.command()\\n@click.option('--foo', is_flag=True)\\n@click.option('--bar', is_flag=True)\\ndef cli(foo, bar):\\n    if foo and bar:\\n        raise click.BadParameter('Parameters --foo and --bar cannot be used together.')\\n    click.echo('success')\\n\\nrunner = CliRunner()\\nresult = runner.invoke(cli, ['--foo', '--bar'])\\nprint(result.output)\\n\",\"what_it_shows\":\"Shows that click requires manual Python logic to enforce mutual exclusivity and raise the specific BadParameter error message.\",\"marker_if_already_supported\":\"\"}",
+ "parsed": {
+  "code": "import click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option('--foo', is_flag=True)\n@click.option('--bar', is_flag=True)\ndef cli(foo, bar):\n    if foo and bar:\n        raise click.BadParameter('Parameters --foo and --bar cannot be used together.')\n    click.echo('success')\n\nrunner = CliRunner()\nresult = runner.invoke(cli, ['--foo', '--bar'])\nprint(result.output)\n",
+  "what_it_shows": "Shows that click requires manual Python logic to enforce mutual exclusivity and raise the specific BadParameter error message.",
+  "marker_if_already_supported": ""
+ }
+}

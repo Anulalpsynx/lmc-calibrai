@@ -67,3 +67,14 @@ def test_generate_mutants(tmp_path: Path):
     for m in ms:
         compile(m.source, "m.py", "exec")  # every mutant is valid Python
     assert len({m.source for m in ms}) == len(ms)
+
+
+def test_docstrings_are_not_mutated():
+    import ast as _ast
+    from factory.mutate import _Collector
+    src = 'def f(x):\n    """Doc string."""\n    return x + 1\n'
+    c = _Collector({1, 2, 3})
+    c.visit(_ast.parse(src))
+    ops = [(op, getattr(n, "lineno", 0)) for op, n, _ in c.sites]
+    assert not any(line == 2 for _, line in ops)
+    assert ("return_none", 3) in ops

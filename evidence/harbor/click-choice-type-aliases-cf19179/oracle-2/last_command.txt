@@ -1,0 +1,27 @@
+/home/user/repo/.venv/bin/harbor run -p tasks-seed13/click-choice-type-aliases-cf19179 -a oracle -k 1 -o evidence/harbor/click-choice-type-aliases-cf19179/oracle-2 --no-delete -y
+rc=0
+  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:41 0:00:00
+adhoc • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 41s
+Results written to 
+evidence/harbor/click-choice-type-aliases-cf19179/oracle-2/2026-12-08__20-08-41/
+result.json
+Inspect results by running `harbor view 
+evidence/harbor/click-choice-type-aliases-cf19179/oracle-2`
+Share results by running `harbor upload 
+evidence/harbor/click-choice-type-aliases-cf19179/oracle-2/2026-12-08__20-08-41`
+
+

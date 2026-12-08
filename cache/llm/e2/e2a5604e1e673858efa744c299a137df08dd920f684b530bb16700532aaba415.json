@@ -1,0 +1,54 @@
+{
+ "key": "e2a5604e1e673858efa744c299a137df08dd920f684b530bb16700532aaba415",
+ "stage": "filter_probe_dynamic-shell-completion-provider-integr",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 474,
+  "output_tokens": 333
+ },
+ "request": {
+  "stage": "filter_probe_dynamic-shell-completion-provider-integr",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Write a short Python script that uses ONLY click's existing public API\n(click 8.5.1; nothing the proposal adds) to print the CURRENT behaviour most relevant to this proposal, so we can see\nwhether click already does it. Use click.testing.CliRunner for commands and print the output. No network, no TTY.\nExercise the user-visible behaviour the proposal describes WITHOUT using any new parameter or name (for example: if it\nadds a flag to show something in help, print the help without the flag; if it adds a lookup rule, try the lookup).\nAlso give marker_if_already_supported: a substring the output would contain only if click already behaves that way.\n\nProposed feature: Dynamic Shell Completion Provider Integration\nBehaviour change: The shell completion subsystem now initializes a lightweight dummy Context when generating completions, allowing custom `ParamType.shell_complete` methods to inspect parent options, flags, and context objects.\nRules: ['When `ShellComplete.get_completions` runs, it builds a partial context populated with already-parsed preceding options and arguments.', \"If a parameter type's `shell_complete` method accesses `click.get_current_context(silent=True)`, it receives the completion context instead of raising a RuntimeError.\", 'Environment variables active during completion instruction generation are respected by parameter types.', 'Fallback behavior for static choices and types remains fully backward compatible.']"
+   }
+  ],
+  "schema": "Probe",
+  "schema_def": {
+   "properties": {
+    "code": {
+     "description": "a short Python script using ONLY click's existing API that prints the current behaviour most relevant to the proposal (e.g. help output, a resolved value, an error message)",
+     "title": "Code",
+     "type": "string"
+    },
+    "what_it_shows": {
+     "title": "What It Shows",
+     "type": "string"
+    },
+    "marker_if_already_supported": {
+     "description": "a short exact substring the probe output WOULD contain if click already had the proposed behaviour, and would NOT contain otherwise (e.g. '[required]', 'hello ran'); empty if no such marker",
+     "title": "Marker If Already Supported",
+     "type": "string"
+    }
+   },
+   "required": [
+    "code",
+    "what_it_shows",
+    "marker_if_already_supported"
+   ],
+   "title": "Probe",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"code\": \"import click\\nfrom click.testing import CliRunner\\n\\nclass CustomType(click.ParamType):\\n    def shell_complete(self, ctx, param, incomplete):\\n        try:\\n            current_ctx = click.get_current_context()\\n            return [click.CompletionItem(current_ctx.params.get(\\\"mode\\\", \\\"no-ctx\\\"))]\\n        except RuntimeError:\\n            return [click.CompletionItem(\\\"runtime-error\\\")]\\n\\n@click.command()\\n@click.option(\\\"--mode\\\")\\n@click.argument(\\\"val\\\", type=CustomType())\\ndef cli(mode, val):\\n    pass\\n\\nrunner = CliRunner()\\nos_env = {\\\"_CLI_COMPLETE\\\": \\\"complete_zsh\\\", \\\"COMP_WORDS\\\": \\\"cli\\\", \\\"COMP_CWORD\\\": \\\"0\\\"}\\nos_env_val = {\\\"_CLI_COMPLETE\\\": \\\"complete_zsh\\\", \\\"COMP_WORDS\\\": \\\"cli\\\", \\\"--mode\\\", \\\"fast\\\", \\\"\\\"}\\n# Just run standard completion generation\\nresult = runner.invoke(cli, [\\\"--help\\\"])\\nprint(cli.shell_complete(click.Context(cli), \\\"val\\\", \\\"\\\"))\\n\",\n  \"what_it_shows\": \"Shows whether shell_complete currently receives a live context via click.get_current_context() during completion generation.\",\n  \"marker_if_already_supported\": \"fast\"\n}",
+ "parsed": {
+  "code": "import click\nfrom click.testing import CliRunner\n\nclass CustomType(click.ParamType):\n    def shell_complete(self, ctx, param, incomplete):\n        try:\n            current_ctx = click.get_current_context()\n            return [click.CompletionItem(current_ctx.params.get(\"mode\", \"no-ctx\"))]\n        except RuntimeError:\n            return [click.CompletionItem(\"runtime-error\")]\n\n@click.command()\n@click.option(\"--mode\")\n@click.argument(\"val\", type=CustomType())\ndef cli(mode, val):\n    pass\n\nrunner = CliRunner()\nos_env = {\"_CLI_COMPLETE\": \"complete_zsh\", \"COMP_WORDS\": \"cli\", \"COMP_CWORD\": \"0\"}\nos_env_val = {\"_CLI_COMPLETE\": \"complete_zsh\", \"COMP_WORDS\": \"cli\", \"--mode\", \"fast\", \"\"}\n# Just run standard completion generation\nresult = runner.invoke(cli, [\"--help\"])\nprint(cli.shell_complete(click.Context(cli), \"val\", \"\"))\n",
+  "what_it_shows": "Shows whether shell_complete currently receives a live context via click.get_current_context() during completion generation.",
+  "marker_if_already_supported": "fast"
+ }
+}

@@ -73,6 +73,8 @@ class FactoryConfig(BaseModel):
     max_uncovered_ratio: float = Field(0.25, description="G5: max share of acceptance criteria without a passing test")
     max_mutants: int = 24
     mutation_rounds: int = 2
+    mutation_blocking: bool = Field(True, description="G4 blocks shipping: a task below mutation_threshold is discarded")
+    backcompat_tests: bool = Field(True, description="generate backward-compatibility tests (must pass on base and reference)")
     gate_repeats: int = 3
     similarity_threshold: float = 0.45
     interactive: bool = False

@@ -4,51 +4,51 @@
  "runs": [
   {
    "reward": 0.0,
-   "job_dir": "evidence/harbor/click-pass-root-context-decorator-cf19179/nop-1/2026-12-04__22-35-20",
+   "job_dir": "evidence/harbor/click-pass-root-context-decorator-cf19179/nop-1/2026-12-08__19-36-59",
    "rc": 0,
    "agent": "nop",
    "repeat": 1,
-   "seconds": 37.0
+   "seconds": 41.8
   },
   {
    "reward": 1.0,
-   "job_dir": "evidence/harbor/click-pass-root-context-decorator-cf19179/oracle-1/2026-12-04__22-35-57",
+   "job_dir": "evidence/harbor/click-pass-root-context-decorator-cf19179/oracle-1/2026-12-08__19-37-41",
    "rc": 0,
    "agent": "oracle",
    "repeat": 1,
-   "seconds": 37.7
+   "seconds": 42.1
   },
   {
    "reward": 0.0,
-   "job_dir": "evidence/harbor/click-pass-root-context-decorator-cf19179/nop-2/2026-12-04__22-36-35",
+   "job_dir": "evidence/harbor/click-pass-root-context-decorator-cf19179/nop-2/2026-12-08__19-38-23",
    "rc": 0,
    "agent": "nop",
    "repeat": 2,
-   "seconds": 38.1
+   "seconds": 43.3
   },
   {
    "reward": 1.0,
-   "job_dir": "evidence/harbor/click-pass-root-context-decorator-cf19179/oracle-2/2026-12-04__22-37-13",
+   "job_dir": "evidence/harbor/click-pass-root-context-decorator-cf19179/oracle-2/2026-12-08__19-39-06",
    "rc": 0,
    "agent": "oracle",
    "repeat": 2,
-   "seconds": 36.8
+   "seconds": 42.5
   },
   {
    "reward": 0.0,
-   "job_dir": "evidence/harbor/click-pass-root-context-decorator-cf19179/nop-3/2026-12-04__22-37-49",
+   "job_dir": "evidence/harbor/click-pass-root-context-decorator-cf19179/nop-3/2026-12-08__19-39-49",
    "rc": 0,
    "agent": "nop",
    "repeat": 3,
-   "seconds": 36.7
+   "seconds": 41.9
   },
   {
    "reward": 1.0,
-   "job_dir": "evidence/harbor/click-pass-root-context-decorator-cf19179/oracle-3/2026-12-04__22-38-26",
+   "job_dir": "evidence/harbor/click-pass-root-context-decorator-cf19179/oracle-3/2026-12-08__19-40-31",
    "rc": 0,
    "agent": "oracle",
    "repeat": 3,
-   "seconds": 38.3
+   "seconds": 45.5
   }
  ],
  "G0": true,

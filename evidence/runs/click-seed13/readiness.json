@@ -1,0 +1,234 @@
+{
+ "method": {
+  "tests": 0.35,
+  "api": 0.2,
+  "extension": 0.2,
+  "coupling": 0.1,
+  "activity": 0.15
+ },
+ "subsystems": {
+  "parameter_types": {
+   "modules": [
+    "types.py"
+   ],
+   "coverage_pct": 93.6,
+   "mapped_tests": 177,
+   "runtime_share": 0.152,
+   "excluded_tests": 0,
+   "public_names": 14,
+   "doc_ratio": 0.31,
+   "public_classes": 22,
+   "public_methods": 48,
+   "callback_mentions": 1,
+   "fan_in": 18,
+   "fan_out": 6,
+   "churn_12m_lines": 762,
+   "scores": {
+    "tests": 0.845,
+    "api": 0.683,
+    "extension": 0.745,
+    "coupling": 0.2,
+    "activity": 0.508
+   },
+   "readiness": 0.677,
+   "ideation_weight": 0.1348,
+   "narrative": "This subsystem has decent test coverage and moderate API stability, making it well-suited for adding custom types, format validators, or custom coercion rules."
+  },
+  "option_argument_parsing": {
+   "modules": [
+    "parser.py",
+    "core.py"
+   ],
+   "coverage_pct": 95.0,
+   "mapped_tests": 802,
+   "runtime_share": 0.241,
+   "excluded_tests": 0,
+   "public_names": 8,
+   "doc_ratio": 0.58,
+   "public_classes": 8,
+   "public_methods": 124,
+   "callback_mentions": 88,
+   "fan_in": 24,
+   "fan_out": 32,
+   "churn_12m_lines": 1779,
+   "scores": {
+    "tests": 0.97,
+    "api": 0.553,
+    "extension": 0.833,
+    "coupling": 0.0,
+    "activity": 1.0
+   },
+   "readiness": 0.767,
+   "ideation_weight": 0.1528,
+   "narrative": "Boasting exceptionally high test coverage, heavy recent activity, and zero coupling issues, this is an ideal core ground for complex parsing features and advanced flag behaviors."
+  },
+  "commands_groups_context": {
+   "modules": [
+    "core.py",
+    "decorators.py",
+    "globals.py"
+   ],
+   "coverage_pct": 88.8,
+   "mapped_tests": 164,
+   "runtime_share": 0.047,
+   "excluded_tests": 0,
+   "public_names": 21,
+   "doc_ratio": 0.61,
+   "public_classes": 8,
+   "public_methods": 114,
+   "callback_mentions": 107,
+   "fan_in": 40,
+   "fan_out": 34,
+   "churn_12m_lines": 1848,
+   "scores": {
+    "tests": 0.795,
+    "api": 0.844,
+    "extension": 0.833,
+    "coupling": 0.0,
+    "activity": 1.0
+   },
+   "readiness": 0.764,
+   "ideation_weight": 0.1522,
+   "narrative": "With robust test backing and very active recent development, this subsystem is prime for features touching command nesting, execution flow, and context lifecycle management."
+  },
+  "help_formatting": {
+   "modules": [
+    "formatting.py",
+    "_textwrap.py",
+    "core.py"
+   ],
+   "coverage_pct": 86.9,
+   "mapped_tests": 75,
+   "runtime_share": 0.016,
+   "excluded_tests": 0,
+   "public_names": 10,
+   "doc_ratio": 0.62,
+   "public_classes": 10,
+   "public_methods": 128,
+   "callback_mentions": 88,
+   "fan_in": 26,
+   "fan_out": 30,
+   "churn_12m_lines": 1918,
+   "scores": {
+    "tests": 0.641,
+    "api": 0.649,
+    "extension": 0.917,
+    "coupling": 0.0,
+    "activity": 1.0
+   },
+   "readiness": 0.688,
+   "ideation_weight": 0.137,
+   "narrative": "High extension points and strong recent activity provide a solid base for customizing help output layouts, custom formatters, or rich documentation rendering."
+  },
+  "prompts_termui": {
+   "modules": [
+    "termui.py",
+    "_termui_impl.py",
+    "utils.py"
+   ],
+   "coverage_pct": 79.7,
+   "mapped_tests": 807,
+   "runtime_share": 0.265,
+   "excluded_tests": 24,
+   "public_names": 17,
+   "doc_ratio": 0.4,
+   "public_classes": 2,
+   "public_methods": 33,
+   "callback_mentions": 0,
+   "fan_in": 38,
+   "fan_out": 30,
+   "churn_12m_lines": 1442,
+   "scores": {
+    "tests": 0.398,
+    "api": 0.761,
+    "extension": 0.248,
+    "coupling": 0.0,
+    "activity": 0.961
+   },
+   "readiness": 0.485,
+   "ideation_weight": 0.0966,
+   "narrative": "Despite active churn, lower test coverage and some excluded tests mean feature work here on terminal UI prompts requires extra caution and additional test writing."
+  },
+  "testing_utilities": {
+   "modules": [
+    "testing.py"
+   ],
+   "coverage_pct": 95.7,
+   "mapped_tests": 44,
+   "runtime_share": 0.015,
+   "excluded_tests": 0,
+   "public_names": 0,
+   "doc_ratio": 0.36,
+   "public_classes": 5,
+   "public_methods": 27,
+   "callback_mentions": 0,
+   "fan_in": 0,
+   "fan_out": 5,
+   "churn_12m_lines": 393,
+   "scores": {
+    "tests": 0.645,
+    "api": 0.143,
+    "extension": 0.343,
+    "coupling": 0.833,
+    "activity": 0.262
+   },
+   "readiness": 0.445,
+   "ideation_weight": 0.0886,
+   "narrative": "High coupling and lower recent activity limit its readiness, though it can still accommodate straightforward enhancements to test runners or invocation helpers."
+  },
+  "shell_completion": {
+   "modules": [
+    "shell_completion.py"
+   ],
+   "coverage_pct": 89.9,
+   "mapped_tests": 58,
+   "runtime_share": 0.015,
+   "excluded_tests": 0,
+   "public_names": 0,
+   "doc_ratio": 0.46,
+   "public_classes": 6,
+   "public_methods": 18,
+   "callback_mentions": 1,
+   "fan_in": 0,
+   "fan_out": 8,
+   "churn_12m_lines": 293,
+   "scores": {
+    "tests": 0.632,
+    "api": 0.185,
+    "extension": 0.345,
+    "coupling": 0.733,
+    "activity": 0.195
+   },
+   "readiness": 0.43,
+   "ideation_weight": 0.0856,
+   "narrative": "Lower activity and higher coupling constrain its readiness, but it remains suitable for targeted additions to shell script generators and completion logic."
+  },
+  "envvar_default_resolution": {
+   "modules": [
+    "core.py"
+   ],
+   "coverage_pct": 93.0,
+   "mapped_tests": 831,
+   "runtime_share": 0.258,
+   "excluded_tests": 0,
+   "public_names": 8,
+   "doc_ratio": 0.61,
+   "public_classes": 8,
+   "public_methods": 114,
+   "callback_mentions": 88,
+   "fan_in": 21,
+   "fan_out": 26,
+   "churn_12m_lines": 1742,
+   "scores": {
+    "tests": 0.958,
+    "api": 0.563,
+    "extension": 0.833,
+    "coupling": 0.0,
+    "activity": 1.0
+   },
+   "readiness": 0.765,
+   "ideation_weight": 0.1524,
+   "narrative": "Backed by an extensive test suite and very high recent activity with zero coupling, this is a prime candidate for refining environment variable lookup hierarchies and default value strategies."
+  }
+ }
+}

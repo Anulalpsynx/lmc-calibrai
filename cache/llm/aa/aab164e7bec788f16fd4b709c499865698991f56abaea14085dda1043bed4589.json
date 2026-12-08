@@ -1,0 +1,79 @@
+{
+ "key": "aab164e7bec788f16fd4b709c499865698991f56abaea14085dda1043bed4589",
+ "stage": "arbitrate_option-value-separator_0",
+ "tier": "strong",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 2246,
+  "output_tokens": 151
+ },
+ "request": {
+  "stage": "arbitrate_option-value-separator_0",
+  "tier": "strong",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "A reference implementation and hidden tests were written independently from the same specification.\nThese tests fail against the reference implementation: ['test_ac7_nargs_greater_than_one'].\nFor each failing test decide who is wrong: \"implementation\" (it deviates from the specification), \"test\" (the test\nchecks something the specification does not say, or contradicts it), or \"unclear\".\n\nSPECIFICATION:\n# Option Value Separator Support\n\n## Context\n\nCLI developers often need to receive comma-delimited or otherwise separated strings from a single command-line option and convert each part into specific types. Without built-in support, developers must manually split strings inside custom callbacks or parameter types. This feature introduces a configurable option value separator that automatically splits input strings before type conversion and accumulates the results into a tuple.\n\n## Required behaviour\n\n1. If value_separator is None, option arguments are parsed as single strings without splitting, maintaining existing behavior.\n2. When value_separator is a string, any option argument string passed on the command line is split using str.split(value_separator).\n3. Each resulting split string is passed individually to the option parameter type's convert method.\n4. When multiple=True and value_separator is set, values from multiple option occurrences and split elements are concatenated into a single flat tuple.\n5. When multiple=False and value_separator is set, the parsed parameter result is returned as a tuple of converted items.\n6. Splitting is performed per nargs argument string when nargs > 1.\n7. Works seamlessly with any ParamType subclass for per-token conversion.\n\n## Public API\n\n- `click.Option(..., value_separator: str | None = None)`\n  Adds a value_separator parameter to the Option constructor to split option string values.\n- `click.option(..., value_separator: str | None = None)`\n  Exposes the value_separator parameter in the option decorator.\n\n## Errors\n\n- Type conversion errors raised during individual token conversions raise click.BadParameter using standard click error formatting.\n\n## Examples\n\n### Basic Comma Separation\n\n```python\nimport click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option('--tags', value_separator=',')\ndef cli(tags):\n    click.echo(f'Tags: {tags}')\n\nrunner = CliRunner()\nresult = runner.invoke(cli, ['--tags', 'python,cli,web'])\nprint(result.output)\n```\n\nExpected:\n\n```\nTags: ('python', 'cli', 'web')\n```\n\n### Separation with Type Conversion\n\n```python\nimport click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option('--numbers', value_separator=',', type=int)\ndef cli(numbers):\n    click.echo(f'Numbers: {numbers}')\n\nrunner = CliRunner()\nresult = runner.invoke(cli, ['--numbers', '1,2,3'])\nprint(result.output)\n```\n\nExpected:\n\n```\nNumbers: (1, 2, 3)\n```\n\n## Acceptance criteria\n\n- AC1: When value_separator is None, passing '--tags python,cli' results in a single string tuple element or raw string depending on options.\n- AC2: When value_separator is ',', passing '--tags python,cli,web' results in a tuple of three strings: ('python', 'cli', 'web').\n- AC3: When value_separator is ',' and type=int, passing '--numbers 10,20,30' results in a tuple of integers: (10, 20, 30).\n- AC4: When multiple=True and value_separator is ',', passing '--tags a,b --tags c,d' results in a single flat tuple: ('a', 'b', 'c', 'd').\n- AC5: When multiple=False and value_separator is ',', passing '--tags a,b' results in a tuple: ('a', 'b').\n- AC6: When an invalid type conversion occurs on a split token (e.g., passing non-integers with type=int), a click.BadParameter error with exit code 2 is raised.\n- AC7: When nargs > 1 and value_separator is used, splitting occurs per nargs argument.\n\n## Backward compatibility\n\nFully backward compatible. When value_separator is None, option parsing behavior is identical to existing Click releases.\nAll of click's existing tests must keep passing, and behaviour that this document does not mention must not change.\n\n## Constraints\n\n- The repository is click at commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, checked out in `/app`.\n- Make all changes inside `src/click/`. Changes anywhere else (including tests) are discarded before grading.\n- Do not add third-party dependencies.\n- Anything the Public API section names as `click.<name>` must be importable from the top-level `click` package.\n\n## Out of scope\n\n- Automatic whitespace stripping around split tokens unless handled by custom parameter types.\n- Value separator support for positional arguments.\n\n\nTEST MODULE:\n```python\nimport click\nimport pytest\n\n\ndef test_ac1_none_separator(runner):\n    @click.command()\n    @click.option('--tags', value_separator=None)\n    def cli(tags):\n        click.echo(f'Tags: {tags}')\n\n    result = runner.invoke(cli, ['--tags', 'python,cli'])\n    assert result.exit_code == 0\n    assert result.output.strip() == \"Tags: python,cli\"\n\n\ndef test_ac2_comma_separator_strings(runner):\n    @click.command()\n    @click.option('--tags', value_separator=',')\n    def cli(tags):\n        click.echo(f'Tags: {tags}')\n\n    result = runner.invoke(cli, ['--tags', 'python,cli,web'])\n    assert result.exit_code == 0\n    assert result.output.strip() == \"Tags: ('python', 'cli', 'web')\"\n\n\ndef test_ac3_comma_separator_ints(runner):\n    @click.command()\n    @click.option('--numbers', value_separator=',', type=int)\n    def cli(numbers):\n        click.echo(f'Numbers: {numbers}')\n\n    result = runner.invoke(cli, ['--numbers', '10,20,30'])\n    assert result.exit_code == 0\n    assert result.output.strip() == \"Numbers: (10, 20, 30)\"\n\n\ndef test_ac4_multiple_true_comma_separator(runner):\n    @click.command()\n    @click.option('--tags', value_separator=',', multiple=True)\n    def cli(tags):\n        click.echo(f'Tags: {tags}')\n\n    result = runner.invoke(cli, ['--tags', 'a,b', '--tags', 'c,d'])\n    assert result.exit_code == 0\n    assert result.output.strip() == \"Tags: ('a', 'b', 'c', 'd')\"\n\n\ndef test_ac5_multiple_false_comma_separator(runner):\n    @click.command()\n    @click.option('--tags', value_separator=',', multiple=False)\n    def cli(tags):\n        click.echo(f'Tags: {tags}')\n\n    result = runner.invoke(cli, ['--tags', 'a,b'])\n    assert result.exit_code == 0\n    assert result.output.strip() == \"Tags: ('a', 'b')\"\n\n\ndef test_ac6_conversion_error(runner):\n    @click.command()\n    @click.option('--numbers', value_separator=',', type=int)\n    def cli(numbers):\n        click.echo(f'Numbers: {numbers}')\n\n    result = runner.invoke(cli, ['--numbers', '10,abc,30'])\n    assert result.exit_code == 2\n    assert \"is not a valid integer\" in result.output\n\n\ndef test_ac7_nargs_greater_than_one(runner):\n    @click.command()\n    @click.option('--pair', value_separator=',', nargs=2)\n    def cli(pair):\n        click.echo(f'Pair: {pair}')\n\n    result = runner.invoke(cli, ['--pair', '1,2', '3,4'])\n    assert result.exit_code == 0\n    assert result.output.strip() == \"Pair: (('1', '2'), ('3', '4'))\"\n\n```\n\nFAILURE OUTPUT:\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_______________________ test_ac7_nargs_greater_than_one ________________________\ntests/test_factory_option_value_separator.py:79: in test_ac7_nargs_greater_than_one\n    assert result.output.strip() == \"Pair: (('1', '2'), ('3', '4'))\"\nE   assert \"Pair: ('1,2', '3,4')\" == \"Pair: (('1',..., ('3', '4'))\"\nE     \nE     - Pair: (('1', '2'), ('3', '4'))\nE     + Pair: ('1,2', '3,4')\n1 failed\n\n"
+   }
+  ],
+  "schema": "Arbitration",
+  "schema_def": {
+   "$defs": {
+    "Verdict": {
+     "properties": {
+      "test": {
+       "title": "Test",
+       "type": "string"
+      },
+      "fault": {
+       "enum": [
+        "implementation",
+        "test",
+        "unclear"
+       ],
+       "title": "Fault",
+       "type": "string"
+      },
+      "rationale": {
+       "title": "Rationale",
+       "type": "string"
+      }
+     },
+     "required": [
+      "test",
+      "fault",
+      "rationale"
+     ],
+     "title": "Verdict",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "verdicts": {
+     "items": {
+      "$ref": "#/$defs/Verdict"
+     },
+     "title": "Verdicts",
+     "type": "array"
+    }
+   },
+   "required": [
+    "verdicts"
+   ],
+   "title": "Arbitration",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"verdicts\": [\n    {\n      \"test\": \"test_ac7_nargs_greater_than_one\",\n      \"fault\": \"implementation\",\n      \"rationale\": \"Requirement 6 and Acceptance Criteria AC7 explicitly state: 'Splitting is performed per nargs argument string when nargs > 1.' When passing '--pair 1,2 3,4' with nargs=2, there are two argument strings ('1,2' and '3,4'), each of which should be split by the separator into tuples, resulting in (('1', '2'), ('3', '4')). The implementation failed to split per nargs argument string.\"\n    }\n  ]\n}",
+ "parsed": {
+  "verdicts": [
+   {
+    "test": "test_ac7_nargs_greater_than_one",
+    "fault": "implementation",
+    "rationale": "Requirement 6 and Acceptance Criteria AC7 explicitly state: 'Splitting is performed per nargs argument string when nargs > 1.' When passing '--pair 1,2 3,4' with nargs=2, there are two argument strings ('1,2' and '3,4'), each of which should be split by the separator into tuples, resulting in (('1', '2'), ('3', '4')). The implementation failed to split per nargs argument string."
+   }
+  ]
+ }
+}

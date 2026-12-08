@@ -177,3 +177,94 @@ def test_nested_group_independence(runner):
     res2 = runner.invoke(parent, ['CHILD', 'TEST'])
     assert res2.exit_code != 0
     assert "No such command 'TEST'" in res2.output
+
+
+def test_backcompat_default_group_resolution(runner):
+    @click.group()
+    def cli():
+        pass
+
+    @cli.command()
+    def status():
+        click.echo("ok")
+
+    res_exact = runner.invoke(cli, ["status"])
+    assert res_exact.exit_code == 0
+    assert res_exact.output == "ok\n"
+
+    res_upper = runner.invoke(cli, ["STATUS"])
+    assert res_upper.exit_code == 2
+    assert "Error: No such command 'STATUS'." in res_upper.output
+
+    res_mixed = runner.invoke(cli, ["Status"])
+    assert res_mixed.exit_code == 2
+    assert "Error: No such command 'Status'." in res_mixed.output
+
+
+def test_backcompat_get_command_and_list_commands():
+    cli = click.Group()
+
+    @cli.command("lower_cmd")
+    def cmd1():
+        pass
+
+    @cli.command("UPPER_CMD")
+    def cmd2():
+        pass
+
+    ctx = click.Context(cli)
+    assert cli.list_commands(ctx) == ["UPPER_CMD", "lower_cmd"]
+
+    assert cli.get_command(ctx, "lower_cmd") is cmd1
+    assert cli.get_command(ctx, "UPPER_CMD") is cmd2
+
+    assert cli.get_command(ctx, "LOWER_CMD") is None
+    assert cli.get_command(ctx, "upper_cmd") is None
+
+
+def test_backcompat_chained_commands_casing(runner):
+    @click.group(chain=True)
+    def cli():
+        pass
+
+    @cli.command()
+    def first():
+        click.echo("1")
+
+    @cli.command()
+    def second():
+        click.echo("2")
+
+    res_exact = runner.invoke(cli, ["first", "second"])
+    assert res_exact.exit_code == 0
+    assert res_exact.output == "1\n2\n"
+
+    res_wrong = runner.invoke(cli, ["FIRST", "second"])
+    assert res_wrong.exit_code == 2
+    assert "Error: No such command 'FIRST'." in res_wrong.output
+
+
+def test_backcompat_nested_groups_casing(runner):
+    @click.group()
+    def parent():
+        pass
+
+    @parent.group()
+    def child():
+        pass
+
+    @child.command()
+    def run():
+        click.echo("running")
+
+    res_parent = runner.invoke(parent, ["CHILD", "run"])
+    assert res_parent.exit_code == 2
+    assert "Error: No such command 'CHILD'." in res_parent.output
+
+    res_child = runner.invoke(parent, ["child", "RUN"])
+    assert res_child.exit_code == 2
+    assert "Error: No such command 'RUN'." in res_child.output
+
+    res_ok = runner.invoke(parent, ["child", "run"])
+    assert res_ok.exit_code == 0
+    assert res_ok.output == "running\n"

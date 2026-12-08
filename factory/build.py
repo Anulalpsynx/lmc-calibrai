@@ -244,6 +244,37 @@ def build_task(ctx: Ctx, cand: Candidate, idx: int) -> dict:
     patch = src_diff(wt, ad.source_dir)
     (bdir / "solution.patch").write_text(patch)
 
+    # review hardening: extra hidden tests from an independent review (hardening/<slug>.py), kept only if
+    # they fail on the base commit and pass on the reference
+    extra = hardening.load(cand.slug)
+    if extra:
+        hard_code = hardening.merge(code, extra)
+        cls_h = _classify(ctx, wt, {feature_rel: hard_code}, feature_rel)
+        added = sorted(set(cls_h["f2p"]) - set(cls["f2p"]))
+        if added and not (cls_h["fail_on_patch"] or cls_h["regressions"] or cls_h["collect_errors"]):
+            code, cls = hard_code, cls_h
+        else:
+            added = []
+        rec["review_hardening"] = {"tests_added": added}
+        event("review_hardening", tests_added=len(added))
+
+    # Backward compatibility: tests that pin click's current default behaviour on the code the feature touches.
+    # Kept only if they pass on the base commit AND on the reference, so they join pass_to_pass: an
+    # implementation that changes default behaviour then scores 0.0. Mutants that change defaults are killed too.
+    if cfg.backcompat_tests:
+        bc = testgen.generate_backcompat(ctx.llm, instruction, api_ctx, cand.new_identifiers, code, cand.slug)
+        bc_code = testgen.merge_tests(code, bc.code) if bc.code else code
+        cls_bc = _classify(ctx, wt, {feature_rel: bc_code}, feature_rel)
+        new_names = set(testgen.test_functions(bc_code)) - set(testgen.test_functions(code))
+        keep = {f for f in new_names if f in _funcs(cls_bc["feature_p2p"])}
+        if keep and not (cls_bc["regressions"] or cls_bc["collect_errors"]):
+            code = testgen.drop_functions(bc_code, new_names - keep)
+            cls = _classify(ctx, wt, {feature_rel: code}, feature_rel)
+        else:
+            keep = set()
+        rec["backcompat"] = {"generated": len(new_names), "kept": sorted(keep)}
+        event("backcompat_tests", generated=len(new_names), kept=len(keep))
+
     # G4 mutation testing (fast path: same test.sh in the base image), up to N test-writer rounds
     mutants = mutate.generate(wt, patch, cfg.max_mutants, cfg.seed + idx)
     mres = []
@@ -284,20 +315,9 @@ def build_task(ctx: Ctx, cand: Candidate, idx: int) -> dict:
 
     if len(cls["f2p"]) < cfg.min_f2p or cls["fail_on_patch"] or cls["regressions"]:
         return discard("final classification failed after mutation rounds")
-
-    # review hardening: extra hidden tests from an independent review (hardening/<slug>.py), kept only if
-    # they fail on the base commit and pass on the reference
-    extra = hardening.load(cand.slug)
-    if extra:
-        hard_code = hardening.merge(code, extra)
-        cls_h = _classify(ctx, wt, {feature_rel: hard_code}, feature_rel)
-        added = sorted(set(cls_h["f2p"]) - set(cls["f2p"]))
-        if added and not (cls_h["fail_on_patch"] or cls_h["regressions"] or cls_h["collect_errors"]):
-            code, cls = hard_code, cls_h
-        else:
-            added = []
-        rec["review_hardening"] = {"tests_added": added}
-        event("review_hardening", tests_added=len(added))
+    if cfg.mutation_blocking and not rec["G4"]["passed"]:
+        return discard(f"G4: mutation score {rec['G4']['score']} below {cfg.mutation_threshold} after "
+                       f"{len(mut_rounds) - 1} test-repair rounds")
 
     # G6: run every specification example against the reference; correct wrong expected outputs
     g6 = examples.check(ctx.tags["base"], wt / ad.source_dir, f"{ad.workdir}/{ad.source_dir}", ad.workdir, spec)
@@ -340,6 +360,9 @@ def build_task(ctx: Ctx, cand: Candidate, idx: int) -> dict:
     }
     if rec.get("review_hardening", {}).get("tests_added"):
         meta["review_hardening_tests"] = len(rec["review_hardening"]["tests_added"])
+    if "backcompat" in rec:
+        meta["backcompat_tests"] = len(rec["backcompat"]["kept"])
+    meta["mutation_repair_rounds"] = len(mut_rounds) - 1
     desc = cand.user_story.strip()
     tdir = package.write_task(ctx.tasks_dir, ad, tid, base_commit, instruction, patch, feature_rel, code,
                               cls["f2p"], p2p, meta, ctx.cfg.authors, desc)

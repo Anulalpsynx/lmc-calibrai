@@ -1,0 +1,54 @@
+{
+ "key": "ffcc09d7b1c55690ee1e650ba93db5acb2ba0f7dd8f1ea7d0a74275cd25962fc",
+ "stage": "filter_probe_option-value-separator",
+ "tier": "fast",
+ "backend": "openai_compatible",
+ "model": "gemini-3.5-flash-lite",
+ "usage": {
+  "input_tokens": 514,
+  "output_tokens": 154
+ },
+ "request": {
+  "stage": "filter_probe_option-value-separator",
+  "tier": "fast",
+  "profile": "free",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Write a short Python script that uses ONLY click's existing public API\n(click 8.5.1; nothing the proposal adds) to print the CURRENT behaviour most relevant to this proposal, so we can see\nwhether click already does it. Use click.testing.CliRunner for commands and print the output. No network, no TTY.\nExercise the user-visible behaviour the proposal describes WITHOUT using any new parameter or name (for example: if it\nadds a flag to show something in help, print the help without the flag; if it adds a lookup rule, try the lookup).\nAlso give marker_if_already_supported: a substring the output would contain only if click already behaves that way.\n\nProposed feature: Option Value Separator Support\nBehaviour change: When 'value_separator' is specified on an Option, command-line value strings for that option are split by the separator string into individual tokens prior to ParamType conversion and accumulated into a tuple.\nRules: ['If value_separator is None (the default), option arguments are parsed as single strings without splitting, maintaining existing behavior.', \"When value_separator is a string (e.g., ','), any option argument string passed on CLI is split using str.split(value_separator).\", \"Each resulting split string is passed individually to the option parameter type's convert method.\", 'When multiple=True and value_separator is set, values from multiple option occurrences and split elements are concatenated into a single flat tuple.', 'When multiple=False and value_separator is set, the parsed parameter result is returned as a tuple of converted items.']"
+   }
+  ],
+  "schema": "Probe",
+  "schema_def": {
+   "properties": {
+    "code": {
+     "description": "a short Python script using ONLY click's existing API that prints the current behaviour most relevant to the proposal (e.g. help output, a resolved value, an error message)",
+     "title": "Code",
+     "type": "string"
+    },
+    "what_it_shows": {
+     "title": "What It Shows",
+     "type": "string"
+    },
+    "marker_if_already_supported": {
+     "description": "a short exact substring the probe output WOULD contain if click already had the proposed behaviour, and would NOT contain otherwise (e.g. '[required]', 'hello ran'); empty if no such marker",
+     "title": "Marker If Already Supported",
+     "type": "string"
+    }
+   },
+   "required": [
+    "code",
+    "what_it_shows",
+    "marker_if_already_supported"
+   ],
+   "title": "Probe",
+   "type": "object"
+  }
+ },
+ "response_text": "{\n  \"code\": \"import click\\nfrom click.testing import CliRunner\\n\\n@click.command()\\n@click.option(\\\"--tag\\\", multiple=True)\\ndef cli(tag):\\n    print(repr(tag))\\n\\nrunner = CliRunner()\\nresult = runner.invoke(cli, [\\\"--tag\\\", \\\"foo,bar\\\", \\\"--tag\\\", \\\"baz\\\"])\\nprint(result.output)\\n\",\n  \"what_it_shows\": \"Shows that currently, click treats comma-separated values as a single literal string rather than splitting them into individual items.\",\n  \"marker_if_already_supported\": \"'('foo', 'bar', 'baz')'\"\n}",
+ "parsed": {
+  "code": "import click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option(\"--tag\", multiple=True)\ndef cli(tag):\n    print(repr(tag))\n\nrunner = CliRunner()\nresult = runner.invoke(cli, [\"--tag\", \"foo,bar\", \"--tag\", \"baz\"])\nprint(result.output)\n",
+  "what_it_shows": "Shows that currently, click treats comma-separated values as a single literal string rather than splitting them into individual items.",
+  "marker_if_already_supported": "'('foo', 'bar', 'baz')'"
+ }
+}

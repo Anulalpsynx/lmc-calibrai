@@ -1,0 +1,34 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..eb69f1d 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -24,6 +24,7 @@ from .decorators import help_option as help_option
+ from .decorators import make_pass_decorator as make_pass_decorator
+ from .decorators import option as option
+ from .decorators import pass_context as pass_context
++from .decorators import pass_root_context as pass_root_context
+ from .decorators import pass_obj as pass_obj
+ from .decorators import password_option as password_option
+ from .decorators import version_option as version_option
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 0c7b6c4..bea0ed4 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -36,6 +36,17 @@ def pass_context(f: t.Callable[te.Concatenate[Context, P], R]) -> t.Callable[P,
+     return update_wrapper(new_func, f)
+ 
+ 
++def pass_root_context(f: t.Callable[te.Concatenate[Context, P], R]) -> t.Callable[P, R]:
++    """Marks a callback as wanting to receive the root context
++    object as first argument.
++    """
++
++    def new_func(*args: P.args, **kwargs: P.kwargs) -> R:
++        return f((get_current_context().parent or get_current_context()), *args, **kwargs)
++
++    return update_wrapper(new_func, f)
++
++
+ def pass_obj(f: t.Callable[te.Concatenate[T, P], R]) -> t.Callable[P, R]:
+     """Similar to :func:`pass_context`, but only pass the object on the
+     context onwards (:attr:`Context.obj`).  This is useful if that object

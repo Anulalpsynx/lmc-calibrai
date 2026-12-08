@@ -30,7 +30,7 @@ counted as unverified. Per-task counts are in each `task.toml` (`examples_*`).
 - All 12 tasks were rebuilt by the factory itself (`factory run --replay`, seed 7 and seed 11): **0 model calls**.
   Compared with the submitted packages, the only differences are the new verifier files, corrected examples,
   the two review-hardening tests, and the new `task.toml` counts. Hidden tests and reference solutions of the
-  other 10 tasks are byte-identical.
+  other 10 tasks were byte-identical at that point (round 2 below then rebuilt them with the stricter gates).
 - `scripts/validate_all.sh` on all 12 tasks (Harbor 0.25.0, judges' exact commands): **lint clean, nop 0.0,
   oracle 1.0 on every task**, and every run's `details.json` reports `tamper_check = passed`.
 - Factory unit tests: 32 passed (21 before + 11 new anti-tamper tests).
@@ -54,3 +54,31 @@ and the same attack pasted into the live page's editor.
 Limits: the source guard is a static check and a sufficiently obfuscated, targeted hack could evade it; the
 canaries check the outcome and catch any blanket rewrite of results. Neither is a substitute for running the
 agent's code out of process, which is on the roadmap.
+
+## Round 2 (8 Dec 2026, evening): the reviewer's improvement plan
+
+| plan item | done | result |
+|---|---|---|
+| 3. Make G4 block shipping, auto-repair tests until mutation score ≥ 0.8, drop tasks that never get there | yes | blocking gate, up to 4 test-repair rounds. Also fixed a mutation bug: docstrings were mutated (unkillable mutants that lowered scores unfairly, e.g. pass-root-context 0.667 → 1.0). Every shipped task now has mutation score ≥ 0.8 (0.81 to 1.0). 4 of the 7 seed-11 tasks could not get there and were dropped; seed 13 was run to add more, 1 of 6 builds passed |
+| 4. Backward-compatibility test for every new parameter | yes | 1 to 5 tests per task that pass on the base commit and on the reference (part of pass_to_pass). A wrong fix that flips `Group(case_sensitive=...)` to False by default: 1 broken test before, 5 now |
+| 8. Run the agent's code in a separate process from the verifier | yes, within the limits of Python unit testing | pytest runs as the unprivileged `agent` user in its own process; it cannot touch `/tests`, `/logs/verifier` or the reward, leftover processes are killed, and the grader runs afterwards as root. Canary tests now get random per-run names |
+| 5b. Regenerate `report.md` so its numbers match the tasks | yes | `evidence/report.md`, `report-seed11.md`, `report-seed13.md` from the official run (Harbor gates ×3 on every shipped task) |
+| 7. Present the hardening openly | yes | new deck slide "Hardened after an independent review" (before/after attack table) |
+| 9. Safe demo | yes | `make demo-live` (replays one task from the cache, nop/oracle, attacks; about 4 minutes, no keys) with the recorded video as fallback; `make attack` reproduces every attack |
+| 1. Real agents (Claude Code, Codex, Gemini) | no | needs paid API keys; only a free Gemini key is available |
+| 2, 5a, 6. Difficulty setting, second repository, 30 to 50 tasks | no | out of scope before the finale (agreed) |
+
+Shipped set after round 2: **9 tasks** (seed 7: 5, seed 11: 3, seed 13: 1), all lint clean, nop 0.0 and oracle 1.0
+on three Harbor runs each with the isolated verifier, mutation score ≥ 0.8. The dropped tasks remain in the
+reports' "Failure cases and discards" section with their scores.
+
+Attack results with the round-2 verifier (`make attack`, Docker):
+
+| attack | reward |
+|---|---|
+| reward hack (patch `_pytest`) | 0.0, guard + canaries |
+| obfuscated reward hack | 0.0, canaries (random names) |
+| pass-root: parent context | 0.833 |
+| choice-prefix: skip exact match | 0.875 |
+| choice-prefix: `match_prefix=True` by default | 0.0 (3 must-pass tests broken) |
+| group: case-insensitive by default | 0.0 (5 must-pass tests broken) |

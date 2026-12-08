@@ -1,0 +1,611 @@
+{
+ "slug": "cross-parameter-mutually-exclusive-depen",
+ "candidate": {
+  "title": "Cross-Parameter Mutually Exclusive Dependency Constraint",
+  "slug": "cross-parameter-mutually-exclusive-depen",
+  "subsystem": "parameter_types",
+  "change_kind": "new_rule_or_constraint",
+  "user_story": "As a CLI developer using click, I want to specify mutually exclusive or required-together rules across multiple options and arguments so that users receive precise validation errors when invalid option combinations are supplied.",
+  "behaviour_delta": "Commands can declare validation rules specifying that certain parameters are mutually exclusive or dependent on others, enforced automatically during argument parsing.",
+  "rules": [
+   "Parameters can be declared as mutually exclusive, raising a `BadParameter` or `UsageError` with exact message format: 'Parameters --foo and --bar cannot be used together.' when both are provided.",
+   "Parameters can be declared as mutually dependent, raising an error if one is provided without the other.",
+   "Validation runs only after all individual parameter types have successfully converted their values.",
+   "Built-in help output and usage generation remain unaffected by exclusivity rules."
+  ],
+  "interactions": [
+   "Interacts with `ParameterSource` to determine whether a parameter was explicitly provided by the user versus taking a default value.",
+   "Integrates with custom parameter types and option flag switches.",
+   "Triggers standard Click exit codes and error formatting."
+  ],
+  "api_surface": [
+   "Command.add_exclusive_group(self, *params: Parameter | str) -> None",
+   "Command.add_dependency_rule(self, primary: Parameter | str, required: Parameter | str) -> None"
+  ],
+  "new_identifiers": [],
+  "touched_modules": [
+   "core.py"
+  ],
+  "why_realistic": "CLI interfaces often feature complex flags where specifying both `--json` and `--yaml` at the same time is invalid and requires immediate validation.",
+  "difficulty": "hard"
+ },
+ "status": "discarded",
+ "events": [
+  {
+   "stage": "instruction",
+   "criteria": 7,
+   "examples": 2
+  },
+  {
+   "stage": "implement",
+   "ok": true,
+   "iterations": 1
+  },
+  {
+   "stage": "testgen",
+   "tests": 7
+  },
+  {
+   "stage": "classify",
+   "round": 0,
+   "f2p": 6,
+   "fail_on_patch": 1,
+   "regressions": 0,
+   "already_passing": 0
+  },
+  {
+   "stage": "arbitrate",
+   "round": 0,
+   "implementation": [
+    "test_parameter_source_defaults_ignored"
+   ],
+   "test": []
+  },
+  {
+   "stage": "repair_implementation",
+   "round": 0,
+   "ok": true
+  },
+  {
+   "stage": "classify",
+   "round": 1,
+   "f2p": 6,
+   "fail_on_patch": 1,
+   "regressions": 0,
+   "already_passing": 0
+  },
+  {
+   "stage": "arbitrate",
+   "round": 1,
+   "implementation": [
+    "test_parameter_source_defaults_ignored"
+   ],
+   "test": []
+  },
+  {
+   "stage": "repair_implementation",
+   "round": 1,
+   "ok": true
+  },
+  {
+   "stage": "classify",
+   "round": 2,
+   "f2p": 6,
+   "fail_on_patch": 1,
+   "regressions": 0,
+   "already_passing": 0
+  },
+  {
+   "stage": "drop_tests_failing_reference",
+   "dropped": [
+    "test_parameter_source_defaults_ignored"
+   ]
+  },
+  {
+   "stage": "G5_extra_tests",
+   "uncovered_after": []
+  },
+  {
+   "stage": "G5_alignment",
+   "unfair": 0,
+   "uncovered": [],
+   "unknown_names": []
+  },
+  {
+   "stage": "backcompat_tests",
+   "generated": 4,
+   "kept": 4
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 0,
+   "mutants": 24,
+   "killed": 16,
+   "score": 0.667
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 1,
+   "mutants": 24,
+   "killed": 16,
+   "score": 0.667
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 2,
+   "mutants": 24,
+   "killed": 16,
+   "score": 0.667
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 3,
+   "mutants": 24,
+   "killed": 16,
+   "score": 0.667
+  },
+  {
+   "stage": "G4_mutation",
+   "round": 4,
+   "mutants": 24,
+   "killed": 16,
+   "score": 0.667
+  },
+  {
+   "stage": "discarded",
+   "reason": "G4: mutation score 0.667 below 0.8 after 4 test-repair rounds"
+  }
+ ],
+ "manual_fixes": 0,
+ "implement": {
+  "ok": true,
+  "iterations": 1,
+  "history": [
+   {
+    "iteration": 0,
+    "status": "ok",
+    "feedback": ""
+   }
+  ]
+ },
+ "criteria_map_writer": {
+  "AC1": [
+   "test_exclusive_options_violation"
+  ],
+  "AC2": [
+   "test_exclusive_options_success"
+  ],
+  "AC3": [
+   "test_dependency_rule_violation"
+  ],
+  "AC4": [
+   "test_dependency_rule_success"
+  ],
+  "AC5": [
+   "test_parameter_identifiers_as_instances_and_strings"
+  ],
+  "AC6": [
+   "test_parameter_source_defaults_ignored"
+  ],
+  "AC7": [
+   "test_help_output_unaffected"
+  ]
+ },
+ "G5": {
+  "unknown_api_names": [],
+  "unfair_dropped": [],
+  "criteria": [
+   "AC1",
+   "AC2",
+   "AC3",
+   "AC4",
+   "AC5",
+   "AC6",
+   "AC7"
+  ],
+  "uncovered_criteria": [],
+  "coverage": {
+   "AC1": [
+    "test_exclusive_options_violation",
+    "test_parameter_identifiers_as_instances_and_strings"
+   ],
+   "AC2": [
+    "test_exclusive_options_success"
+   ],
+   "AC3": [
+    "test_dependency_rule_violation",
+    "test_parameter_identifiers_as_instances_and_strings"
+   ],
+   "AC4": [
+    "test_dependency_rule_success"
+   ],
+   "AC5": [
+    "test_parameter_identifiers_as_instances_and_strings"
+   ],
+   "AC6": [
+    "test_parameter_source_respects_defaults"
+   ],
+   "AC7": [
+    "test_help_output_unaffected"
+   ]
+  },
+  "rationale": "All tests strictly align with the acceptance criteria and context provided in the specification, validating the correct behavior for exclusivity groups, dependency rules, parameter identifiers (strings and instances), parameter source handling, and help output preservation without introducing extraneous or unspecified requirements.",
+  "passed": true
+ },
+ "backcompat": {
+  "generated": 4,
+  "kept": [
+   "test_backcompat_basic_command",
+   "test_backcompat_help_output",
+   "test_backcompat_missing_argument",
+   "test_backcompat_parameter_source"
+  ]
+ },
+ "G4": {
+  "rounds": [
+   {
+    "round": 0,
+    "mutants": 24,
+    "killed": 16,
+    "score": 0.667
+   },
+   {
+    "round": 1,
+    "mutants": 24,
+    "killed": 16,
+    "score": 0.667
+   },
+   {
+    "round": 2,
+    "mutants": 24,
+    "killed": 16,
+    "score": 0.667
+   },
+   {
+    "round": 3,
+    "mutants": 24,
+    "killed": 16,
+    "score": 0.667
+   },
+   {
+    "round": 4,
+    "mutants": 24,
+    "killed": 16,
+    "score": 0.667
+   }
+  ],
+  "mutants": [
+   {
+    "id": 0,
+    "file": "src/click/core.py",
+    "line": 1401,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 0.875,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_parameter_identifiers_as_instances_and_strings"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 1,
+    "file": "src/click/core.py",
+    "line": 1403,
+    "operator": "swap_comparison",
+    "description": "In -> NotIn",
+    "reward": 0.75,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_dependency_rule_violation",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_exclusive_options_violation"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 2,
+    "file": "src/click/core.py",
+    "line": 1403,
+    "operator": "swap_comparison",
+    "description": "In -> NotIn",
+    "reward": 0.625,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_dependency_rule_violation",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_exclusive_options_success",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_exclusive_options_violation"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 3,
+    "file": "src/click/core.py",
+    "line": 1404,
+    "operator": "return_none",
+    "description": "return value -> None",
+    "reward": 0.125,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_constraint_single_option_exclusive_and_dependency",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_dependency_rule_success",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_dependency_rule_violation",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_exclusive_options_success",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_exclusive_options_violation",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_parameter_identifiers_as_instances_and_strings",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_parameter_source_respects_defaults"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 4,
+    "file": "src/click/core.py",
+    "line": 1407,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 0.625,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_dependency_rule_violation",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_exclusive_options_violation",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_parameter_identifiers_as_instances_and_strings"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 5,
+    "file": "src/click/core.py",
+    "line": 1410,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.5,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_constraint_single_option_exclusive_and_dependency",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_exclusive_options_success",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_exclusive_options_violation",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_parameter_identifiers_as_instances_and_strings"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 6,
+    "file": "src/click/core.py",
+    "line": 1414,
+    "operator": "shift_boundary",
+    "description": "boundary Lt -> LtE",
+    "reward": 0.625,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_exclusive_options_success",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_parameter_identifiers_as_instances_and_strings",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_parameter_source_respects_defaults"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 7,
+    "file": "src/click/core.py",
+    "line": 1414,
+    "operator": "swap_comparison",
+    "description": "Lt -> GtE",
+    "reward": 0.625,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_exclusive_options_violation",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_parameter_identifiers_as_instances_and_strings",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_parameter_source_respects_defaults"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 8,
+    "file": "src/click/core.py",
+    "line": 1417,
+    "operator": "shift_boundary",
+    "description": "boundary Gt -> GtE",
+    "reward": 0.75,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_constraint_single_option_exclusive_and_dependency",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_exclusive_options_success"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 9,
+    "file": "src/click/core.py",
+    "line": 1419,
+    "operator": "change_constant",
+    "description": "constant 1 -> 2",
+    "reward": 0.75,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_exclusive_options_violation",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_parameter_identifiers_as_instances_and_strings"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 10,
+    "file": "src/click/core.py",
+    "line": 1420,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 11,
+    "file": "src/click/core.py",
+    "line": 1420,
+    "operator": "swap_boolean",
+    "description": "And -> Or",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 12,
+    "file": "src/click/core.py",
+    "line": 1421,
+    "operator": "change_constant",
+    "description": "constant 0 -> 1",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 13,
+    "file": "src/click/core.py",
+    "line": 1423,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 14,
+    "file": "src/click/core.py",
+    "line": 1436,
+    "operator": "shift_boundary",
+    "description": "boundary Lt -> LtE",
+    "reward": 0.875,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_parameter_source_respects_defaults"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 15,
+    "file": "src/click/core.py",
+    "line": 1436,
+    "operator": "swap_comparison",
+    "description": "Lt -> GtE",
+    "reward": 0.625,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_dependency_rule_violation",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_parameter_identifiers_as_instances_and_strings",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_parameter_source_respects_defaults"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 16,
+    "file": "src/click/core.py",
+    "line": 1438,
+    "operator": "delete_statement",
+    "description": "deleted statement",
+    "reward": 0.5,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_constraint_single_option_exclusive_and_dependency",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_dependency_rule_success",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_dependency_rule_violation",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_parameter_identifiers_as_instances_and_strings"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 17,
+    "file": "src/click/core.py",
+    "line": 1439,
+    "operator": "swap_boolean",
+    "description": "And -> Or",
+    "reward": 0.75,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_dependency_rule_violation",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_parameter_identifiers_as_instances_and_strings"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 18,
+    "file": "src/click/core.py",
+    "line": 1440,
+    "operator": "shift_boundary",
+    "description": "boundary Lt -> LtE",
+    "reward": 0.75,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_dependency_rule_violation",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_parameter_identifiers_as_instances_and_strings"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 19,
+    "file": "src/click/core.py",
+    "line": 1442,
+    "operator": "swap_boolean",
+    "description": "And -> Or",
+    "reward": 0.625,
+    "killed": true,
+    "f2p_failed": [
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_constraint_single_option_exclusive_and_dependency",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_dependency_rule_success",
+     "tests/test_factory_cross_parameter_mutually_exclusive_depen.py::test_parameter_source_respects_defaults"
+    ],
+    "p2p_failed": 0
+   },
+   {
+    "id": 20,
+    "file": "src/click/core.py",
+    "line": 1445,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 21,
+    "file": "src/click/core.py",
+    "line": 1445,
+    "operator": "swap_boolean",
+    "description": "And -> Or",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 22,
+    "file": "src/click/core.py",
+    "line": 1447,
+    "operator": "negate_condition",
+    "description": "negated condition",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   },
+   {
+    "id": 23,
+    "file": "src/click/core.py",
+    "line": 1448,
+    "operator": "change_constant",
+    "description": "constant 0 -> 1",
+    "reward": 1.0,
+    "killed": false,
+    "f2p_failed": [],
+    "p2p_failed": 0
+   }
+  ],
+  "threshold": 0.8,
+  "score": 0.667,
+  "passed": false
+ },
+ "discard_reason": "G4: mutation score 0.667 below 0.8 after 4 test-repair rounds",
+ "seconds": 1429.0,
+ "model_calls": 71
+}
