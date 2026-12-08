@@ -5,6 +5,7 @@ import io, json, os, shutil, sys, time, zipfile
 
 APP = "/app"
 _BASE_ZIP = "/click-base.zip"
+_ENV = dict(os.environ)
 
 
 def _metadata():
@@ -16,6 +17,8 @@ def _metadata():
 
 
 def reset():
+    os.environ.clear()
+    os.environ.update(_ENV)
     _metadata()
     for sub in ("src", "tests"):
         shutil.rmtree(os.path.join(APP, sub), ignore_errors=True)
@@ -27,7 +30,7 @@ def reset():
 def _purge():
     for name, mod in list(sys.modules.items()):
         f = getattr(mod, "__file__", None) or ""
-        if f.startswith(APP) or name == "click" or name.startswith("click.") or name in ("conftest",) or name.startswith("tests"):
+        if f.startswith(APP) or name == "click" or name.startswith("click.") or name in ("conftest",) or name.startswith("tests") or name.startswith("test_"):
             del sys.modules[name]
 
 
