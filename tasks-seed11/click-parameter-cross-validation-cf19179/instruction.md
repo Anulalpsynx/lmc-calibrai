@@ -47,7 +47,7 @@ if __name__ == '__main__':
 Expected:
 
 ```
-click.exceptions.BadParameter: Error: Parameter '--foo' is mutually exclusive with '--bar'.
+click.exceptions.BadParameter: Parameter '--foo' is mutually exclusive with '--bar'.
 ```
 
 ### Conditionally Required Options
@@ -68,7 +68,7 @@ if __name__ == '__main__':
 Expected:
 
 ```
-click.exceptions.MissingParameter: Error: Parameter '--username' requires '--password' to be provided.
+click.exceptions.MissingParameter: Parameter '--username' requires '--password' to be provided.
 ```
 
 ## Acceptance criteria

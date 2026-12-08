@@ -117,7 +117,7 @@ RUN git checkout -q --detach {base_commit} \\
         )
 
     def verifier_files(self) -> dict[str, str]:
-        return {n: (TEMPLATES / n).read_text() for n in ("test.sh", "grade.py", "factory_report.py")}
+        return {n: (TEMPLATES / n).read_text() for n in ("test.sh", "grade.py", "factory_report.py", "tamper_guard.py", "verifier_canary.py")}
 
     def solve_sh(self) -> str:
         return (TEMPLATES / "solve.sh").read_text()

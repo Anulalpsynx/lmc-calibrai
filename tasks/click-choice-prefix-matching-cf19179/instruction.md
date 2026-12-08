@@ -46,7 +46,10 @@ Expected:
 
 ```
 2
-Error: Invalid value for '--option': 'gr' is not one of 'red', 'green', 'blue'.
+Usage: cli [OPTIONS]
+Try 'cli --help' for help.
+
+Error: Invalid value for '--color': 'gr' is not one of 'red', 'green', 'blue'.
 ```
 
 ### Unambiguous prefix match when enabled
@@ -92,6 +95,9 @@ Expected:
 
 ```
 2
+Usage: cli [OPTIONS]
+Try 'cli --help' for help.
+
 Error: Invalid value for '--color': 'gr' is ambiguous (green, grape).
 ```
 

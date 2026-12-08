@@ -25,6 +25,7 @@ CLI developers using click often build deeply nested command groups where subcom
 ### Accessing root context in a deeply nested subcommand
 
 ```python
+import click.testing
 import click
 
 @click.group()
@@ -57,6 +58,7 @@ Debug is True
 ### Combining pass_root_context with options
 
 ```python
+import click.testing
 import click
 
 @click.group()

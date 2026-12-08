@@ -41,7 +41,7 @@ Usage: cli [OPTIONS]
 Options:
   --help  Show this message and exit.
 
-Copyright 2026 ACME Corp.
+  Copyright 2026 ACME Corp.
 ```
 
 ### Framed Epilog
@@ -66,9 +66,9 @@ Usage: cli [OPTIONS]
 Options:
   --help  Show this message and exit.
 
-+----------------------------+
-| Copyright 2026 ACME Corp.  |
-+----------------------------+
++---------------------------+
+| Copyright 2026 ACME Corp. |
++---------------------------+
 ```
 
 ## Acceptance criteria

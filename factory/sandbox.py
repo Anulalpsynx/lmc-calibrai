@@ -82,7 +82,9 @@ def run_verifier(
     mounts = [(tests, "/tests", "ro"), (logs, "/logs", "rw")]
     if src is not None:
         mounts.append((src, f"{adapter.workdir}/{adapter.source_dir}", "ro"))
-    p = run_container(image, "bash /tests/test.sh", mounts=mounts, timeout=timeout, workdir=adapter.workdir)
+    # FACTORY_SANDBOX=1: the build gates run the same test.sh without the anti-tamper steps, so their logs
+    # (which feed model prompts and the replay cache) are unchanged; Harbor runs always include them.
+    p = run_container(image, "FACTORY_SANDBOX=1 bash /tests/test.sh", mounts=mounts, timeout=timeout, workdir=adapter.workdir)
     v = logs / "verifier"
     out = {"rc": p.rc, "results": {}, "reward": None, "details": {}, "log": ""}
     if (v / "results.json").exists():

@@ -11,7 +11,7 @@ from pathlib import Path
 
 from rich.console import Console
 
-from . import align, implement, instruct, mutate, package, testgen
+from . import align, examples, hardening, implement, instruct, mutate, package, testgen
 from .models import Arbitration, Candidate
 from .repomap import api_summary
 from .sandbox import failure_output, make_worktree, reset_worktree, run_verifier, src_diff
@@ -285,6 +285,26 @@ def build_task(ctx: Ctx, cand: Candidate, idx: int) -> dict:
     if len(cls["f2p"]) < cfg.min_f2p or cls["fail_on_patch"] or cls["regressions"]:
         return discard("final classification failed after mutation rounds")
 
+    # review hardening: extra hidden tests from an independent review (hardening/<slug>.py), kept only if
+    # they fail on the base commit and pass on the reference
+    extra = hardening.load(cand.slug)
+    if extra:
+        hard_code = hardening.merge(code, extra)
+        cls_h = _classify(ctx, wt, {feature_rel: hard_code}, feature_rel)
+        added = sorted(set(cls_h["f2p"]) - set(cls["f2p"]))
+        if added and not (cls_h["fail_on_patch"] or cls_h["regressions"] or cls_h["collect_errors"]):
+            code, cls = hard_code, cls_h
+        else:
+            added = []
+        rec["review_hardening"] = {"tests_added": added}
+        event("review_hardening", tests_added=len(added))
+
+    # G6: run every specification example against the reference; correct wrong expected outputs
+    g6 = examples.check(ctx.tags["base"], wt / ad.source_dir, f"{ad.workdir}/{ad.source_dir}", ad.workdir, spec)
+    rec["G6"] = {"summary": g6["summary"], "examples": g6["examples"]}
+    event("G6_examples", **g6["summary"])
+    instruction = instruct.render(g6["spec"], base_commit, ad.package_dir)
+
     # 9. package
     tid = package.task_id(ad, cand.slug, base_commit)
     p2p = sorted(set(ctx.baseline["passing"]) | set(cls["feature_p2p"]))
@@ -313,7 +333,13 @@ def build_task(ctx: Ctx, cand: Candidate, idx: int) -> dict:
         "touched_modules": cand.touched_modules,
         "models_by_stage": models,
         "manual_fixes": 0,
+        "examples_checked": g6["summary"]["checked"],
+        "examples_corrected": g6["summary"]["corrected"],
+        "examples_dropped": g6["summary"]["dropped"],
+        "examples_unverified": g6["summary"]["unverified"],
     }
+    if rec.get("review_hardening", {}).get("tests_added"):
+        meta["review_hardening_tests"] = len(rec["review_hardening"]["tests_added"])
     desc = cand.user_story.strip()
     tdir = package.write_task(ctx.tasks_dir, ad, tid, base_commit, instruction, patch, feature_rel, code,
                               cls["f2p"], p2p, meta, ctx.cfg.authors, desc)

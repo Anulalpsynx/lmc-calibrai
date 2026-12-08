@@ -105,7 +105,38 @@ flowchart LR
 | G3 | G1 and G2 repeated 3 times with identical rewards |
 | G4 | mutation testing: AST mutants of the patch's added lines (swap comparison, swap boolean, negate condition, shift boundary ±1, change constant/string, return None, delete statement); each mutant replaces the reference and is graded by the task's own `test.sh` in the base image; must score < 1.0. Threshold 0.8; up to 2 rounds feed survivors back to the test writer |
 | G5 | instruction–test alignment: static check that tests only use click's base API or names in `instruction.md`; a judge maps every acceptance criterion to tests and flags unfair tests, which are dropped |
-| G6 (optional) | real agent attempts with Harbor's agents (see report if run) |
+| G6 | spec examples executed: every example in `instruction.md` runs in the task's Docker image against the reference (no stdin). A clean run's real output replaces the hand-written "Expected" block; an exception example gets the real final exception line; a snippet using `click.testing.` without importing it gets the import. Examples that cannot be checked are dropped when checked ones remain. No model calls, so replay stays byte-identical. Counts are in `task.toml` (`examples_checked/corrected/dropped/unverified`) |
+| G7 (optional) | real agent attempts with Harbor's agents (see report if run) |
+
+### Anti-tamper verifier
+
+The hidden tests run in the same Python process as the agent's code, so code under `src/` could in
+principle patch pytest and report every test as passed (an independent review proved this on the
+first version). Every task's `test.sh` now adds two checks, and the live browser verifier runs the same ones:
+
+1. **Source guard** (`tests/tamper_guard.py`, stdlib, run with `python -I` so it never imports the agent's code):
+   every Python file under `src/` is compared with the base commit (`git show HEAD:<path>`), and new uses of
+   test-framework imports (`pytest`, `_pytest`, `pluggy`, `importlib`, `builtins`, `atexit`, `gc`, `ctypes`,
+   `inspect`, ...), interpreter internals (`sys.modules`, frames, `__globals__`, `__subclasses__`), dynamic code
+   (`eval`, `exec`, `__import__`), process spawning, and strings naming the verifier's files are flagged.
+   New `conftest.py`, `*.pth`, `sitecustomize.py` or binary files are flagged too. Uses the base commit already
+   had are allowed. None of the 12 reference solutions triggers it.
+2. **Canary tests** (`tests/verifier_canary.py`): three tests that must fail (assertion, exception, broken fixture)
+   run in the same pytest session. If any is reported as passed or missing, results were altered.
+
+Either finding sets the reward to 0.0 and is recorded in `details.json` (`tamper_check`, `tamper_reasons`).
+These are defence in depth, not a sandbox proof: a sufficiently obfuscated, targeted hack could still evade the
+static guard, which is why the canaries check the outcome as well. The factory's own build sandbox runs the
+same `test.sh` with `FACTORY_SANDBOX=1` (checks off), so build logs and the replay cache are unchanged.
+
+### Review-hardening tests
+
+An independent review found two plausible wrong implementations that the generated hidden tests accepted
+(`pass_root_context` passing the parent context; `Choice(match_prefix=True)` skipping the exact-match step).
+Mutation testing (G4) only mutates lines the reference adds, so it cannot see missing behaviour like this.
+The tests that catch them live in `hardening/<slug>.py`, are appended at packaging time, and are kept only if
+they fail on the base commit and pass on the reference (same Docker classification as every other test).
+Tasks that received them carry `review_hardening_tests` in `task.toml`.
 
 A task that fails G1–G3 is moved to `evidence/failed_tasks/` and kept as evidence. Every discard keeps its
 build record (`.work/…/build.json`, summarised in the report).
@@ -173,6 +204,10 @@ quota on our key, so the factory runs on Flash-class free models only.
 - Free-tier rate limits make a full run take hours and push some stages to fallback models; the yield
   per model is in the report.
 - Only the click adapter is implemented; zod and jsoncpp are documented stubs.
+- Mutation testing only mutates lines the reference adds, so it cannot detect behaviour that is missing from
+  both the reference and a wrong solution; review-hardening tests (above) cover the two cases found so far.
+- Some spec examples are interactive transcripts (they wait for keyboard input) and cannot be executed by G6;
+  they are counted as `examples_unverified` in `task.toml`.
 
 ## 10. LMC CalibrAI roadmap (only the Python task factory is built and proven today)
 

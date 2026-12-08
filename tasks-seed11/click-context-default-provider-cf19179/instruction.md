@@ -26,6 +26,7 @@ CLI developers often need option defaults that depend on runtime context, such a
 ### Using Context Object to Provide Default
 
 ```python
+import click.testing
 import click
 
 @click.command()
@@ -48,6 +49,7 @@ User: admin
 ### Default Map Precedence over Contextual Default
 
 ```python
+import click.testing
 import click
 
 @click.command()

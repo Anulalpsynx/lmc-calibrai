@@ -38,7 +38,7 @@ print(formatter.getvalue())
 Expected:
 
 ```
-  Options:
+Options:
 ```
 
 ### Empty heading raises ValueError
@@ -73,23 +73,6 @@ Expected:
 
 ```
 Help section heading cannot contain newline characters.
-```
-
-### Leading or trailing whitespace raises ValueError
-
-```python
-from click.formatting import HelpFormatter
-formatter = HelpFormatter()
-try:
-    formatter.section(' Options ')
-except ValueError as e:
-    print(e)
-```
-
-Expected:
-
-```
-Help section heading cannot have leading or trailing whitespace.
 ```
 
 ## Acceptance criteria

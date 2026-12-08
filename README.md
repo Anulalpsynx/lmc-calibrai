@@ -26,13 +26,16 @@ click 8.5.1 ──► bootstrap ─► readiness ─► ideation ─► filters 
  (cf19179)       (baseline    (subsystem   (seeded      (bug-fix,   (spec with      (edit loop in     (separate
                   x3 Docker)   scores)      grid)        upstream,   exact API)      Docker)           context)
                                                         distinct)
-          ─► F2P/P2P split ─► repair loop ─► G5 alignment ─► G4 mutation ─► package ─► G0 lint ─► G1 nop=0.0 ─► G2 oracle=1.0 ─► G3 x3
+          ─► F2P/P2P split ─► repair loop ─► G5 alignment ─► G4 mutation ─► package ─► G6 examples ─► G0 lint ─► G1 nop=0.0 ─► G2 oracle=1.0 ─► G3 x3
 ```
 
 ## Quick start (5 commands)
 
 Requirements: Docker running, git, Python 3.12+, [uv](https://docs.astral.sh/uv/). On **Windows**, use
 WSL2 (Ubuntu) with Docker Desktop's WSL integration enabled and run everything inside the WSL shell.
+
+If you clone on Windows itself (outside WSL), long file names need `git -c core.longpaths=true clone <this repo>`.
+The long development-run logs are packed in `evidence/dev-runs.zip`.
 
 ```bash
 git clone <this repo> && cd lmc-calibrai
@@ -51,6 +54,16 @@ make generate                   # = factory run --config configs/click.yaml
 make report                     # evidence/report.md + evidence/report.html
 ```
 
+## Terms used here
+
+| term | meaning |
+|---|---|
+| **F2P** (fail to pass) | hidden feature tests: fail on the untouched code, must pass once the feature is built |
+| **P2P** (pass to pass) | click's existing tests (2,410): every one must keep passing, otherwise the reward is 0.0 |
+| **nop / oracle** | reference agents: nop changes nothing (must score 0.0), oracle applies the reference solution (must score 1.0) |
+| **G0–G6** | the automatic gates every task passes before it ships (lint, nop, oracle, repeat, mutation, alignment, spec examples); see [`TECHNICAL.md`](TECHNICAL.md) §4 |
+| **Anti-tamper** | the verifier rejects agent code that hooks into pytest, and canary tests that must fail catch forged results (§4) |
+
 ## What is in this repository
 
 | path | contents |
@@ -60,6 +73,8 @@ make report                     # evidence/report.md + evidence/report.html
 | `evidence/report.md`, `report.html` | definitive run: funnel, per-task table, mutation, readiness, variation, failures, repeatability |
 | `evidence/report-seed11.md`, `.html` | the same for the second seed |
 | `evidence/harbor/` | raw Harbor job outputs of the judges' commands for every task in `tasks/` |
+| `hardening/` | review-hardening hidden tests (added after an independent review; see TECHNICAL.md §4) |
+| `web/` | source of the live in-browser prototype (GitHub Pages `/app/`); `scripts/build_web_tasks.py` builds its task data |
 | `evidence/runs/` | per-run records: candidates, filter log, builds, gates, model usage (`usage.jsonl`) |
 | `cache/llm/` | every model response, content-addressed, so `make replay` needs no keys |
 | `docs/` | demo script, deck content; `scripts/build_deck.py` fills the official slide template |
@@ -78,6 +93,8 @@ tasks/click-<slug>-cf19179/
     ├── test.sh                 # copies feature tests into click's tests/, runs the full suite, ALWAYS writes a reward
     ├── grade.py                # reward rule: any P2P failure -> 0.0, else passed F2P / total F2P
     ├── factory_report.py       # stdlib pytest plugin: node id -> outcome JSON
+    ├── tamper_guard.py         # anti-tamper: flags new pytest/interpreter hooks in src/ vs the base commit
+    ├── verifier_canary.py      # anti-tamper: tests that must fail; a "pass" means results were forged
     ├── feature/test_factory_<slug>.py   # hidden feature tests
     ├── fail_to_pass.json       # SWE-bench style
     └── pass_to_pass.json       # every baseline-passing click test (2,410) + feature tests that pass on base
@@ -114,4 +131,5 @@ correctness: every shipped task passes the same gates.
 
 See [`evidence/report.md`](evidence/report.md) (or `report.html`) for the funnel, per-task table,
 mutation scores, readiness table, variation matrix, similarity heatmap, failures and repeatability.
-Raw Harbor job outputs are in `evidence/harbor/`. Design and declarations: [`TECHNICAL.md`](TECHNICAL.md).
+Raw Harbor job outputs are in `evidence/harbor/`. Changes after the independent review (anti-tamper verifier,
+review-hardening tests, gate G6) and their attack-test evidence: [`evidence/review-hardening.md`](evidence/review-hardening.md). Design and declarations: [`TECHNICAL.md`](TECHNICAL.md).

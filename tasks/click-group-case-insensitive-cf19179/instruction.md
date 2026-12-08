@@ -93,7 +93,10 @@ Expected:
 
 ```
 Exact: lower build
-Ambiguous output: Error: Subcommand 'Build' is ambiguous. Possible matches: BUILD, build
+Ambiguous output: Usage: root [OPTIONS] COMMAND [ARGS]...
+Try 'root --help' for help.
+
+Error: Subcommand 'Build' is ambiguous. Possible matches: BUILD, build
 Ambiguous exit: 2
 ```
 
@@ -128,7 +131,10 @@ Expected:
 
 ```
 res1: Test passed
-res2: Error: No such command 'TEST'.
+res2: Usage: parent CHILD [OPTIONS] COMMAND [ARGS]...
+Try 'parent CHILD --help' for help.
+
+Error: No such command 'TEST'.
 ```
 
 ## Acceptance criteria
