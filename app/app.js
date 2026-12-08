@@ -61,7 +61,7 @@ function select(t){
   const m = t.metadata;
   $("#taskhead").innerHTML = `<div class="card taskhead"><h2>${esc(short(t.name))}</h2><div>${esc(t.description)}</div>
    <div class="chips"><span class="chip">change: ${esc(m.change_kind)}</span><span class="chip">difficulty: ${esc(m.difficulty)}</span><span class="chip">subsystem: ${esc(m.subsystem)}</span>
-   <span class="chip">readiness ${m.readiness_score}</span><span class="chip">mutation score ${m.mutation_score}</span><span class="chip">${t.f2p.length} fail→pass tests</span><span class="chip">${t.p2p_count.toLocaleString()} pass→pass tests</span><span class="chip">manual fixes: ${m.manual_fixes}</span>${m.examples_checked != null ? `<span class="chip">spec examples executed: ${m.examples_checked - (m.examples_unverified || 0)}/${m.examples_checked}</span>` : ""}${m.review_hardening_tests ? `<span class="chip">review-hardening tests: ${m.review_hardening_tests}</span>` : ""}<span class="chip">seed ${t.seed}</span></div></div>`;
+   <span class="chip">readiness ${m.readiness_score}</span><span class="chip">mutation score ${m.mutation_score}</span><span class="chip">${t.f2p.length} fail→pass tests</span><span class="chip">${t.p2p_count.toLocaleString()} pass→pass tests</span><span class="chip">manual fixes: ${m.manual_fixes}</span>${m.examples_checked != null ? `<span class="chip">spec examples executed: ${m.examples_checked - (m.examples_unverified || 0)}/${m.examples_checked}</span>` : ""}${m.review_hardening_tests ? `<span class="chip">review-hardening tests: ${m.review_hardening_tests}</span>` : ""}${m.backcompat_tests ? `<span class="chip">backward-compat tests: ${m.backcompat_tests}</span>` : ""}<span class="chip">seed ${t.seed}</span></div></div>`;
   renderTab(); setButtons();
 }
 function renderTab(){
@@ -72,7 +72,7 @@ function renderTab(){
   else if (tab === "tests") h = Object.entries(t.feature_tests).map(([p, c]) => `<p class="muted">${esc(p)} (hidden from the agent; copied in only at grading time)</p><pre>${esc(c)}</pre>`).join("");
   else if (tab === "evidence") {
     const runs = Object.entries(t.harbor || {});
-    h = runs.length ? `<p class="muted">Recorded <code>harbor run</code> results (judges' exact commands, Docker) for this task, re-run on 8 Dec 2026 with the anti-tamper verifier (all 12 tasks: lint clean, nop 0.0, oracle 1.0):</p><table><tr><th>Run</th><th>Agent</th><th>Reward</th></tr>` +
+    h = runs.length ? `<p class="muted">Recorded <code>harbor run</code> results (judges' exact commands, Docker) for this task, re-run on 8 Dec 2026 with the isolated anti-tamper verifier (every shipped task: lint clean, nop 0.0, oracle 1.0):</p><table><tr><th>Run</th><th>Agent</th><th>Reward</th></tr>` +
       runs.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${k.startsWith("nop") ? "nop (changes nothing)" : "oracle (reference solution)"}</td><td class="${(k.startsWith("nop") ? v === 0 : v === 1) ? "pass" : "fail"}">${v}</td></tr>`).join("") + "</table>"
       : `<p>All gates passed in the seed-11 run: harbor lint clean, nop [0.0, 0.0, 0.0], oracle [1.0, 1.0, 1.0]. See <a href="https://github.com/Anulalpsynx/lmc-calibrai/blob/main/evidence/report-seed11.md" target="_blank">report-seed11.md</a>.</p>`;
   }

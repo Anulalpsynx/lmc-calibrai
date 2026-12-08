@@ -27,7 +27,7 @@
     An AI agent scores <b>0</b> if it changes nothing and <b>1</b> if it builds the feature without breaking anything.</p>
     <p class="lead"><b>Try it here:</b> pick a task the factory generated, then run its hidden verifier live in your browser. Real Python 3.12 and pytest run on the real click source via WebAssembly, so nothing is simulated.</p>
     <div class="stats">
-      <div><b>12</b><span>validated tasks (2 seeds)</span></div>
+      <div><b>9</b><span>validated tasks (3 seeds, mutation ≥ 0.8)</span></div>
       <div><b>0.0 / 1.0</b><span>nop / oracle, 3 runs each</span></div>
       <div><b>2,410</b><span>existing click tests kept green</span></div>
       <div><b>0</b><span>manual fixes</span></div>
@@ -38,7 +38,8 @@
         <dt>Hidden tests (fail → pass, F2P)</dt><dd>New tests for the requested feature. They fail on the untouched code and must pass once the feature is built. The agent never sees them.</dd>
         <dt>Existing tests (pass → pass, P2P)</dt><dd>click's own test suite. Every one must still pass, otherwise the reward is 0.0 (no regressions allowed).</dd>
         <dt>nop / oracle</dt><dd>Two reference agents: <i>nop</i> changes nothing (must score 0.0), <i>oracle</i> applies the reference solution (must score 1.0). Together they prove a task is solvable and not already solved.</dd>
-        <dt>Gates G0–G6</dt><dd>Automatic checks every task passes before it ships: readiness, filters, reference build, hidden-test classification, mutation check, test/spec alignment, and running every spec example against the reference.</dd>
+        <dt>Gates G0–G6</dt><dd>Automatic checks every task passes before it ships: lint, nop, oracle, repeat ×3, mutation check (blocking, score ≥ 0.8), test/spec alignment, and running every spec example against the reference.</dd>
+        <dt>Backward-compatibility tests</dt><dd>Extra hidden tests that pin click's current default behaviour. They pass before and after the feature, so an agent that changes existing behaviour scores 0.0.</dd>
         <dt>Mutation score</dt><dd>Share of small deliberate bugs in the reference solution that the hidden tests catch.</dd>
       </dl>
     </details>
